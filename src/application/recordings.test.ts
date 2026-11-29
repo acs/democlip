@@ -205,9 +205,21 @@ describe('Recordings', () => {
 
     const list = await recordings.list();
 
-    expect(list.map(recording => recording.id)).toEqual(['a', 'b', 'r1']);
-    expect(list.map(recording => recording.state)).toEqual(['finished', 'finished', 'in-progress']);
+    expect(list.map(recording => recording.id)).toEqual(['r1', 'b', 'a']);
+    expect(list.map(recording => recording.state)).toEqual(['in-progress', 'finished', 'finished']);
     expect(list[1]!.duration).toBe(7);
+  });
+
+  it('lists a project’s recordings newest first', async () => {
+    const { store, recordings } = build();
+    store.seed('old', snapshotWith(2), { projectId: 'p1', profile: ClipProfile.DEFAULT.stored(), createdAt: 500 });
+    store.seed('newest', snapshotWith(2), { projectId: 'p1', profile: ClipProfile.DEFAULT.stored(), createdAt: 900 });
+    store.seed('middle', snapshotWith(2), { projectId: 'p1', profile: ClipProfile.DEFAULT.stored(), createdAt: 700 });
+    store.seed('elsewhere', snapshotWith(2), { projectId: 'p2', profile: ClipProfile.DEFAULT.stored(), createdAt: 950 });
+
+    const mine = await recordings.listProject('p1');
+
+    expect(mine.map(recording => recording.id)).toEqual(['newest', 'middle', 'old']);
   });
 
   it('does not count an empty draft as a recording', async () => {
