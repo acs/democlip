@@ -229,6 +229,11 @@ test('the title card is a real head of the timeline, and the file is exactly tha
   expect(await cardSeconds()).toBe(2);
   await expect(page.locator('#t-clip')).toHaveText('5.00s');
 
+  // Its room is greyed out and named, so it reads as the clip's branding rather than as
+  // recording there is something to do with.
+  await expect(page.locator('#tl-card')).toBeVisible();
+  await expect(page.locator('#tl-card .tl-card-lbl')).toHaveText('Logo & title');
+
   // The review opens on the card, and it is drawn: the picture over the clip's first frame is
   // not the bare frame.
   const shot = (): Promise<string> =>
@@ -262,4 +267,5 @@ test('the title card is a real head of the timeline, and the file is exactly tha
   }, HOOKS);
   expect(await cardSeconds()).toBe(0);
   await expect(page.locator('#t-clip')).toHaveText('3.00s');
+  await expect(page.locator('#tl-card')).toBeHidden();
 });

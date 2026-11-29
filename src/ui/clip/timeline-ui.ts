@@ -10,7 +10,7 @@ import { currentPhase } from '../../state.js';
 import { session } from '../../session.js';
 import { estimatePictureText, estimateSoundText } from './size-estimate.js';
 import { exportPicture } from '../../domain/clip/ExportResolution.js';
-import { cardNow, keptLengthNow, keptOf, player, resizeReview, sourceOf } from './clip.js';
+import { cardNow, cardSecondsNow, keptLengthNow, keptOf, player, resizeReview, sourceOf } from './clip.js';
 import { drawCard } from '../exporting/card-render.js';
 import { playback } from './playback.js';
 import { waveform } from './waveform.js';
@@ -45,6 +45,20 @@ export function initTimeline(): void {
 // approved or taken back, so the readout is drawn again.
 export function updateTimeUI(): void {
   el.tClip.textContent = keptLengthNow().toFixed(2) + 's';
+  renderCardRoom();
+}
+
+/**
+ * The card's room on the timeline: greyed out and named, because there is nothing in it to
+ * cut or annotate — the playhead runs over it like the rest. Hidden when the clip wears no
+ * card, or is not being reviewed.
+ */
+function renderCardRoom(): void {
+  const card = cardSecondsNow();
+  const total = keptLengthNow();
+  if (currentPhase() !== 'review' || !(card > 0) || !(total > 0)) { el.tlCard.hidden = true; return; }
+  el.tlCard.hidden = false;
+  el.tlCard.style.width = `${Math.min(100, (card / total) * 100).toFixed(3)}%`;
 }
 
 export function updateSizeUI(): void {
