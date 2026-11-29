@@ -11,8 +11,14 @@
 // The **logo** is a name from the app's own list (`ui/logos.ts`) rather than a picture: what
 // the card carries is which mark, and the view is what turns it into an image.
 
-export class IntroCard {
-  private constructor(
+/**
+ * How strongly the frame behind the card is laid down: **half strength**, so the branding
+ * reads over it. The frame itself is a moment from the **middle** of the recording — past
+ * any opening transition — rather than its first frame.
+ */
+export const CARD_BG_ALPHA = 0.5;
+
+export class IntroCard {  private constructor(
     /** The line shown first and largest. May be empty when only a description is set. */
     readonly title: string,
     /** The words beneath it. May be empty when only a title is set. */

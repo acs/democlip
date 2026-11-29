@@ -10,8 +10,8 @@ import { currentPhase } from '../../state.js';
 import { session } from '../../session.js';
 import { estimatePictureText, estimateSoundText } from './size-estimate.js';
 import { exportPicture } from '../../domain/clip/ExportResolution.js';
-import { cardNow, cardSecondsNow, keptLengthNow, keptOf, player, resizeReview, sourceOf } from './clip.js';
-import { drawCard } from '../exporting/card-render.js';
+import { cardFrameSource, cardNow, cardSecondsNow, keptLengthNow, keptOf, player, resizeReview, sourceOf } from './clip.js';
+import { drawCard, drawCardBackground } from '../exporting/card-render.js';
 import { playback } from './playback.js';
 import { waveform } from './waveform.js';
 import { drawThumb, thumbBox } from './thumbnail.js';
@@ -160,11 +160,16 @@ class Strip {
       // itself — the first frame with the logo and words over it — not a frame of the clip.
       const card = cardNow();
       if (card && kept < card.seconds) {
-        await player.seek(0);
+        // The card's backdrop: a frame from the middle of the recording, at half strength,
+        // with the card over it — the same the review and the file show.
+        await player.seek(cardFrameSource());
         if (mine !== this.generation) return;
-        drawThumb(frames[i].tc, el.rv, 0, 0, el.rv.videoWidth, el.rv.videoHeight);
+        const box = thumbBox(el.rv.videoWidth, el.rv.videoHeight);
         const ctx = frames[i].tc.getContext('2d');
-        if (ctx) drawCard(ctx, card, frames[i].tc.width, frames[i].tc.height);
+        if (ctx) {
+          drawCardBackground(ctx, box.w, box.h, () => drawThumb(frames[i].tc, el.rv, 0, 0, el.rv.videoWidth, el.rv.videoHeight));
+          drawCard(ctx, card, box.w, box.h);
+        }
         continue;
       }
       await player.seek(sourceOf(kept));

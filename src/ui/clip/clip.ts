@@ -65,6 +65,17 @@ export function cardSecondsNow(): number {
   return cardNow()?.seconds ?? 0;
 }
 
+/**
+ * The frame the card is drawn over: a moment in the **middle** of the kept recording — once
+ * the recording has settled, past any opening transition — rather than its first frame. The
+ * same moment the export's plan answers, so the review and the file show the same backdrop.
+ */
+export function cardFrameSource(): number {
+  const kept = session.clip.keptLength();
+  if (!(kept > 0)) return 0;
+  return sourceOf(cardSecondsNow() + kept / 2);
+}
+
 // The length the timeline is drawn over: the card, then the whole clip with the cuts
 // taken out. Everything laid out on it — the strip, the waveform, the marks, the
 // playhead — is measured against this.

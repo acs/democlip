@@ -231,7 +231,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 /* The card at the head of the timeline: the clip's branding — a logo and its words — not the
    recording. It is greyed out and named, because there is nothing in it to cut or annotate;
    the playhead runs over it like the rest. */
-.tl-card{position:absolute;left:0;top:14px;bottom:0;z-index:2;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:4px 0 0 4px;pointer-events:none;background:var(--glass-b);box-shadow:inset -1px 0 0 var(--glass-b2);backdrop-filter:grayscale(1) brightness(.7);}
+.tl-card{position:absolute;left:0;top:14px;bottom:0;z-index:2;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:4px 0 0 4px;pointer-events:none;background:rgba(0,0,0,.15);box-shadow:inset -1px 0 0 var(--glass-b2);}
 .tl-card[hidden]{display:none;}
 .tl-card-lbl{pointer-events:auto;font-family:var(--font-mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--text);background:rgba(6,7,16,.62);padding:1px 6px;border-radius:3px;white-space:nowrap;}
 .timeline.recording .tl-card,.timeline.encoding .tl-card{display:none;}

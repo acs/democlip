@@ -24,8 +24,8 @@ import { ctx, el } from '../dom.js';
 import { drawClipFrame, drawSoundOnly } from '../recording/preview.js';
 import { drawAnnotations, pictureFor } from '../annotating/annotation-layer.js';
 import { clampToClip, typingIn } from '../../util.js';
-import { cardNow, cardSecondsNow, keptLengthNow, keptOf, player, reviewFrame, sourceOf } from './clip.js';
-import { drawCard } from '../exporting/card-render.js';
+import { cardFrameSource, cardNow, cardSecondsNow, keptLengthNow, keptOf, player, reviewFrame, sourceOf } from './clip.js';
+import { drawCard, drawCardBackground } from '../exporting/card-render.js';
 import { loadLogo } from '../exporting/logo-image.js';
 import { FADE_S, elementAudio, fadeIn, fadeOut, fadeReset } from './fade.js';
 import { boostNow } from './boost.js';
@@ -110,7 +110,7 @@ export class Playback {
   // Put the playhead at the very head of the timeline: the card, when the clip has one,
   // and otherwise the recording's first frame.
   private toStart(): void {
-    if (cardSecondsNow() > 0) { this.updatePlayheadKept(0); void player.seek(0).then(() => this.drawCardFrame()); return; }
+    if (cardSecondsNow() > 0) { this.updatePlayheadKept(0); this.showCard(); return; }
     void player.seek(0);
   }
 
@@ -140,7 +140,12 @@ export class Playback {
     resetSounds();
     this.askedSkip = 0;
     this.updatePlayheadKept(0);
-    void player.seek(0).then(() => this.drawCardFrame());
+    this.showCard();
+  }
+
+  /** Bring the card's backdrop in — a seek to the middle of the recording — and draw it. */
+  private showCard(): void {
+    void player.seek(cardFrameSource()).then(() => this.drawCardFrame());
   }
 
   // Move the playhead marker to a moment, without moving the picture. Drawing the
@@ -174,10 +179,14 @@ export class Playback {
     if (card > 0 && kept < card - 0.001) {
       void el.rv.pause();
       this.cardLeft = card - kept;
-      this.cardAt = Date.now();
-      this.drawCardFrame();
       this.updatePlayheadKept(kept);
-      this.cardRaf = requestAnimationFrame(() => this.cardLoop());
+      // The card's backdrop is the middle of the recording: brought in before the card runs.
+      void player.seek(cardFrameSource()).then(() => {
+        if (!this.playing) return;
+        this.cardAt = Date.now();
+        this.drawCardFrame();
+        this.cardRaf = requestAnimationFrame(() => this.cardLoop());
+      });
       return;
     }
     el.rv.play().then(() => this.loop()).catch(() => {
@@ -212,7 +221,9 @@ export class Playback {
     if (!card) { this.showingCard = false; this.drawFrame(); return; }
     this.showingCard = true;
     void loadLogo(card.logo);                       // decoded once; the first frames draw bare
-    try { drawClipFrame(el.rv, reviewFrame(el.rv)); } catch { /* a frame still decoding */ }
+    drawCardBackground(ctx, el.cv.width, el.cv.height, () => {
+      try { drawClipFrame(el.rv, reviewFrame(el.rv)); } catch { /* a frame still decoding */ }
+    });
     drawCard(ctx, card, el.cv.width, el.cv.height);
   }
 
