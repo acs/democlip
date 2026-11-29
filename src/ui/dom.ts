@@ -61,6 +61,7 @@ export const el = {
   ytError:   byId<HTMLElement>('yt-error'),
   playhead:  byId<HTMLElement>('playhead'),
   playBtn:   byId<HTMLButtonElement>('play-btn'),
+  rewBtn:    byId<HTMLButtonElement>('rew-btn'),
   tNow:      byId<HTMLElement>('t-now'),
   waveform:  byId<HTMLCanvasElement>('waveform'),
   thumbs:    byId<HTMLElement>('thumbs'),
