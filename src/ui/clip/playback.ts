@@ -1,5 +1,9 @@
 // Playback of the recorded clip, rendered on the preview canvas with sound.
 //
+// It runs forwards — the element plays, the sound with it — or backwards, for landing on a
+// cut's exact edge: a backwards run cannot play the element, so the frames are drawn by
+// seeking, at the clock's rate, over kept time — which is what leaves the cuts out.
+//
 // The cuts are jumped over as they are reached, without pausing,
 // so the cut clip plays as one continuous piece. Two pieces of state make
 // that work:
@@ -20,7 +24,7 @@ import { ctx, el } from '../dom.js';
 import { drawClipFrame, drawSoundOnly } from '../recording/preview.js';
 import { drawAnnotations, pictureFor } from '../annotating/annotation-layer.js';
 import { clampToClip, typingIn } from '../../util.js';
-import { keptLengthNow, keptOf, player, reviewFrame } from './clip.js';
+import { keptLengthNow, keptOf, player, reviewFrame, sourceOf } from './clip.js';
 import { FADE_S, elementAudio, fadeIn, fadeOut, fadeReset } from './fade.js';
 import { boostNow } from './boost.js';
 import { resetSounds, tickSounds, unlockSounds } from './sounds.js';
@@ -51,6 +55,10 @@ export class Playback {
   private joinFaded = false;
   private playing = false;
   private playRaf: number | null = null;   // the sound is down for a join that is coming
+  private reversing = false;               // the transport is running backwards
+  private revRaf: number | null = null;    // the reverse run's own frame loop
+  private revFrom = 0;                     // kept time the reverse started from
+  private revAt = 0;                       // when the reverse started, in ms
 
   isPlaying(): boolean {
     return this.playing;
@@ -64,10 +72,30 @@ export class Playback {
 
   start(): void {
     if (currentPhase() !== 'review' || el.rv.readyState < 1) return;
+    this.stopReverse();
     const end = session.clip.total();
     // (Re)start from the beginning when the playhead sits at the end.
     if (player.time() >= end - 0.02) void player.seek(0);
     this.beginPlayback();
+  }
+
+  // Run the frames backwards, as `toggle` runs them forwards: the way to land on a cut's
+  // exact edge when a still frame is not enough. The element cannot play backwards, so each
+  // frame is drawn by seeking, at the clock's rate — kept time comes down a second a second,
+  // the cuts are left out by `sourceOf`, and a frame that falls behind is dropped rather
+  // than queued. It is silent, and it stops itself at the start.
+  reverse(): void {
+    if (currentPhase() !== 'review' || el.rv.readyState < 1) return;
+    if (this.reversing) { this.pause(); return; }     // it toggles, as ▶ does
+    if (!(keptLengthNow() > 0)) return;
+    if (this.playing) this.pause();                   // a forward run yields to it
+    this.reversing = true;
+    this.askedSkip = 0;
+    resetSounds();                                    // nothing is heard backwards
+    this.revFrom = keptOf(player.time());
+    this.revAt = Date.now();
+    this.updateTransport();
+    this.reverseLoop();
   }
 
   // Bring the playhead to a moment and hold it there: the frame at that moment,
@@ -75,6 +103,7 @@ export class Playback {
   // running under the bar is what makes the exact point hard to find.
   hold(time: number): void {
     if (currentPhase() !== 'review' || el.rv.readyState < 1) return;
+    this.stopReverse();
     if (this.playing) this.pause();
     resetSounds();
     const t = clampToClip(time, 0, session.clip.total());
@@ -114,6 +143,7 @@ export class Playback {
   }
 
   pause(): void {
+    this.stopReverse();
     this.playing = false;
     this.askedSkip = 0;
     this.seekSince = 0;
@@ -128,6 +158,7 @@ export class Playback {
   }
 
   reset(): void {
+    this.stopReverse();
     this.playing = false;
     this.askedSkip = 0;
     this.joinFaded = false;
@@ -142,6 +173,7 @@ export class Playback {
   // Jump the playhead to an absolute time (thumbnail scrub), keeping transport state.
   seek(time: number): void {
     if (currentPhase() !== 'review' || el.rv.readyState < 1) return;
+    this.stopReverse();
     const t = clampToClip(time, 0, session.clip.total());
     this.askedSkip = 0;
     resetSounds();
@@ -265,24 +297,56 @@ export class Playback {
     if (this.playRaf !== null) { cancelAnimationFrame(this.playRaf); this.playRaf = null; }
   }
 
+  // One step of the reverse run: the kept time the clock says has gone by, drawn as the
+  // frame it falls on. A seek that fails still schedules the next, so a run is never left
+  // stuck mid-way.
+  private reverseLoop(): void {
+    if (!this.reversing) return;
+    const kept = this.revFrom - (Date.now() - this.revAt) / 1000;
+    if (kept <= 0) { this.finishReverse(); return; }
+    const source = sourceOf(kept);
+    const next = (): void => {
+      if (!this.reversing) return;
+      this.updatePlayhead(source);
+      this.revRaf = requestAnimationFrame(() => this.reverseLoop());
+    };
+    void player.seekAndDraw(source).then(next, next);
+  }
+
+  private finishReverse(): void {
+    this.stopReverse();
+    this.askedSkip = 0;
+    this.updatePlayhead(0);
+    void player.seekAndDraw(0);
+    this.updateTransport();
+  }
+
+  private stopReverse(): void {
+    this.reversing = false;
+    if (this.revRaf !== null) { cancelAnimationFrame(this.revRaf); this.revRaf = null; }
+  }
+
   private updateTransport(): void {
     el.playBtn.innerHTML = this.playing ? PAUSE_ICON : PLAY_ICON;
     el.playBtn.classList.toggle('playing', this.playing);
+    el.playBtn.classList.toggle('rewinding', this.reversing);
     el.playBtn.setAttribute('aria-label', this.playing ? 'Pause' : 'Play');
   }
 }
 
 export const playback = new Playback();
 
-// The transport from the keyboard: `P` plays and pauses, as the ▶ button does. It
-// is offered only where the transport means something — a clip in review, and not
-// while a field has the keys.
+// The transport from the keyboard: `P` plays and pauses, as the ▶ button does, and `R`
+// runs the same frames backwards — the two directions of a jog wheel, which is how a cut
+// is found exactly. They are offered only where the transport means something — a clip in
+// review, and not while a field has the keys — and a held key does not repeat, since each
+// press toggles.
 export function initPlaybackKeys(): void {
   window.addEventListener('keydown', evt => {
-    if (evt.key.toLowerCase() !== 'p') return;
     if (evt.altKey || evt.ctrlKey || evt.metaKey) return;     // leave the browser's own
-    if (typingIn(evt.target) || currentPhase() !== 'review') return;
-    evt.preventDefault();
-    playback.toggle();
+    if (evt.repeat || typingIn(evt.target) || currentPhase() !== 'review') return;
+    const key = evt.key.toLowerCase();
+    if (key === 'p') { evt.preventDefault(); playback.toggle(); }
+    else if (key === 'r') { evt.preventDefault(); playback.reverse(); }
   });
 }

@@ -94,7 +94,7 @@ function init(): void {
   publishDialog.init();
   youtubeDialog.init();
   el.playBtn.addEventListener('click', () => playback.toggle());
-  initPlaybackKeys();   // P plays and pauses, as the button does
+  initPlaybackKeys();   // P plays and pauses, as the button does; R runs the frames backwards
 
   // New is the way back to the share picker — it is how you re-share after
   // forgetting to tick "share audio" — so it is offered while a capture is live
