@@ -118,6 +118,37 @@ colour (the table in [`solution-domain.md`](solution-domain.md) has the detail) 
 - **`ontology.jsonld`** — the same graph as data: nodes for every concept, edges for the
   relations, the rules and their owners, and the traceability to the code.
 
+## Browsing the graph
+
+`ontology.jsonld` is 131 nodes, one per line — small enough that `jq` is the browser. Each
+node is a single line, so `grep '"@id":"take"' docs/ontology/ontology.jsonld` and `less`
+work too.
+
+```sh
+# everything, by type
+jq -r '."@graph"[] | "\(."@type")\t\(."@id")\t\(.label)"' docs/ontology/ontology.jsonld
+
+# one concept, whole
+jq '."@graph"[] | select(."@id"=="clip")' docs/ontology/ontology.jsonld
+
+# everything in one area
+jq -r '."@graph"[] | select(.area=="composition") | "\(."@id") — \(.label)"' docs/ontology/ontology.jsonld
+
+# the rules and who owns each
+jq -r '."@graph"[] | select(."@type"=="Rule") | "\(.label)  ->  \(.owner // "(codebase)")"' docs/ontology/ontology.jsonld
+
+# who points at a concept — reverse lookup
+jq -r '."@graph"[] | select(any(.relations[]?; .target=="clip") or any(.realises[]?; .=="clip")) | ."@id"' docs/ontology/ontology.jsonld
+
+# free text over label and summary
+jq -r '."@graph"[] | select((.label + " " + (.summary//""))|test("sound";"i")) | "\(."@id") — \(.label)"' docs/ontology/ontology.jsonld
+```
+
+To see it as a graph rather than as data, the [JSON-LD Playground](https://json-ld.org/playground)
+shows the expanded and compacted forms, and the [RDF distiller](http://rdf.greggkellogg.net/distiller)
+(input JSON-LD, output Turtle) draws the triples. `npm run ontology:check` validates the file;
+the pages beside it are the human view of the same graph.
+
 ## Conventions
 
 - A concept has an **id**: lowercase, kebab-case, unique across both layers (`clip`,
