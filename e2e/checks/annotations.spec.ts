@@ -250,9 +250,9 @@ const previewBand = (page: Page, band: { x: number; y: number; width: number; he
 const magnifier = (page: Page) => page.evaluate(async url => {
   const one = (await import(/* @vite-ignore */ url)).session.clip.annotations.all
     .find((a: { kind: string }) => a.kind === 'magnifier') as
-    { kind: string; geometry: { x: number; y: number; radius: number; zoom: number }; colour: string } | undefined;
+    { kind: string; opacity: number; geometry: { x: number; y: number; radius: number; zoom: number }; colour: string } | undefined;
   if (!one) return null;
-  return { kind: one.kind, ...one.geometry, colour: one.colour };
+  return { kind: one.kind, ...one.geometry, colour: one.colour, opacity: one.opacity };
 }, HOOKS);
 
 /** The preview's pixel at a fraction of the picture, as red, green and blue. */
@@ -579,12 +579,12 @@ test('a magnifier’s preferences correct its zoom, colour and duration, and its
   await drag(page, at(0.5, 0.5), at(0.7, 0.5));
   await expect(page.locator('#tl-annots > *')).toHaveCount(1);
 
-  // Its settings control opens the panel: Colour, Zoom and Duration, in that order.
+  // Its settings control opens the panel: Colour, Opacity, Zoom and Duration, in that order.
   await openSettings(page, preview);
   await expect(page.locator('#prop-menu')).toHaveClass(/on/);
   const ids = await page.locator('#prop-menu .prop-row').evaluateAll(rows =>
     rows.map(row => (row as HTMLElement).dataset.id));
-  expect(ids).toEqual(['colour', 'zoom', 'duration']);
+  expect(ids).toEqual(['colour', 'opacity', 'zoom', 'duration']);
 
   // The zoom starts at 2×; stepping it up enlarges the detail in the review and the model.
   const zoom = page.locator('#prop-menu .prop-row[data-id="zoom"]');
@@ -602,6 +602,14 @@ test('a magnifier’s preferences correct its zoom, colour and duration, and its
     const rim = await pixelAt(page, 0.5, 0.5 - 0.3556);
     return rim.g > rim.r;
   }).toBe(true);
+
+  // The opacity starts full and steps in tenths: lowering it lays the lens over the picture
+  // more lightly, and the model follows.
+  const opacity = page.locator('#prop-menu .prop-row[data-id="opacity"]');
+  await expect(opacity.locator('.prop-duration-text')).toHaveText('100%');
+  await opacity.locator('.prop-step[aria-label="Lower"]').click();
+  await expect(opacity.locator('.prop-duration-text')).toHaveText('90%');
+  expect((await magnifier(page))?.opacity).toBeCloseTo(0.9, 5);
 
   // The duration steps in tenths and the model follows.
   const duration = page.locator('#prop-menu .prop-row[data-id="duration"]');

@@ -54,6 +54,7 @@ class Stub extends Annotation {
   withHandle() { return null; }
   movedBy() { return null; }
   withSpan() { return new Stub(); }
+  withOpacity() { return this; }
   duplicated() { return new Stub(); }
   hitTest() { return false; }
   stored(): StoredAnnotation {
@@ -70,6 +71,7 @@ class Tripod extends Annotation {
   withHandle() { return null; }
   movedBy() { return null; }
   withSpan() { return new Tripod(); }
+  withOpacity() { return this; }
   duplicated() { return new Tripod(); }
   hitTest() { return false; }
   stored(): StoredAnnotation {
@@ -114,6 +116,25 @@ describe('the annotation layer', () => {
     drawAnnotations(ctx, 320, 180, [arrowOver('a', 0.2, 0.6)]);   // no dissolve: a hold or a seek
     expect(calls).toContain('stroke');
     expect(alphas).toEqual([]);
+  });
+
+  it('draws an annotation at its own opacity, composed with the dissolve', () => {
+    const faint = (): Arrow => {
+      const made = Arrow.create(Span.of(0.2, 0.6), { x: 0.1, y: 0.5 }, { x: 0.9, y: 0.5 }, 'a', undefined, 0.5);
+      if (!made) throw new Error('no arrow');
+      return made;
+    };
+
+    // A still frame at half strength: blended, not drawn plain.
+    const still = fakeCtx();
+    drawAnnotations(still.ctx, 320, 180, [faint()]);
+    expect(still.alphas).toEqual([0.5]);
+
+    // Fading in at half strength: the two are multiplied, never more than either allows.
+    const arriving = fakeCtx();
+    drawAnnotations(arriving.ctx, 320, 180, [faint()], null, { at: 2.4, total: 10, seconds: 0.8 });
+    expect(arriving.alphas.length).toBe(1);
+    expect(arriving.alphas[0]).toBeCloseTo(0.25);
   });
 
   it('keeps an arrow small enough not to swamp the picture', () => {

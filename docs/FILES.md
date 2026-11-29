@@ -45,6 +45,7 @@ democlip/
 │   │   ├── ImageAnnotation.ts # The second kind: a picture's rect, resized keeping proportions
 │   │   ├── TextAnnotation.ts  # The third kind: a line's box, scaled from a corner
 │   │   ├── AnnotationColour.ts # The colours an annotation may be drawn in, and how one is read back
+│   │   ├── AnnotationOpacity.ts # How strongly one is drawn, and how a value is read back
 │   │   ├── AnnotationSet.ts # The clip's annotations: identified, and free to overlap
 │   │   └── kinds.ts        # The register: how a written-down annotation is read back
 │   ├── domain/project/   # Projects: a body of work and the reason for it
@@ -141,6 +142,7 @@ democlip/
 │       │   ├── magnifier-plugin.ts    # The magnifier kind: drag a lens, read the picture beneath it
 │       │   ├── sound-plugin.ts        # The sound kind: choose a stock sound, play it over a stretch
 │       │   ├── properties-inspector.ts # What a picked annotation's kind offers, shown and edited
+│       │   ├── opacity-property.ts     # The shared opacity property: how strongly a mark is drawn
 │       │   ├── text-entry.ts          # The one dialog for typing a line, entering and editing
 │       │   ├── annotation-lane.ts     # The timeline lane: where the annotations are
 │       │   └── annotation-clipboard.ts # The annotation a copy put aside, for a paste (Clipboard)

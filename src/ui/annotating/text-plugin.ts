@@ -24,6 +24,7 @@ import type { Annotation } from '../../domain/annotation/Annotation.js';
 import { el } from '../dom.js';
 import { t } from '../i18n/index.js';
 import { registerRenderer, type AnnotationRenderer } from './annotation-layer.js';
+import { opacityProperty } from './opacity-property.js';
 import {
   registerPlugin,
   type AnnotationAction, type AnnotationPlugin, type AnnotationProperty, type CreationContext,
@@ -97,7 +98,7 @@ export class TextPlugin implements AnnotationPlugin, AnnotationRenderer<Annotati
     icon: ACTION_ICON,
   };
 
-  /** What can be changed after it is placed: the colour, and the words. */
+  /** What can be changed after it is placed: the colour, how strongly it is drawn, and the words. */
   readonly properties: readonly AnnotationProperty[] = [
     {
       id: 'colour',
@@ -107,6 +108,7 @@ export class TextPlugin implements AnnotationPlugin, AnnotationRenderer<Annotati
       with: (annotation, value) =>
         annotation instanceof TextAnnotation && isColour(value) ? annotation.withColour(value) : null,
     },
+    opacityProperty(),
     {
       id: 'words',
       label: 'Words',

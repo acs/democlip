@@ -16,6 +16,7 @@
 
 import { Span } from '../clip/Span.js';
 import { colourOf, type AnnotationColour } from './AnnotationColour.js';
+import { DEFAULT_OPACITY, opacityOf } from './AnnotationOpacity.js';
 import {
   Annotation, newAnnotationId,
   type AnnotationHandle, type Point, type StoredAnnotation,
@@ -62,9 +63,9 @@ export class Arrow extends Annotation {
 
   private constructor(
     id: string, span: Span, readonly from: Point, readonly to: Point,
-    readonly colour: AnnotationColour,
+    readonly colour: AnnotationColour, opacity: number,
   ) {
-    super(id, span, Arrow.id);
+    super(id, span, Arrow.id, opacity);
   }
 
   /**
@@ -74,8 +75,9 @@ export class Arrow extends Annotation {
   static create(
     span: Span, from: Point, to: Point,
     id: string = newAnnotationId(), colour: AnnotationColour = Arrow.DEFAULT_COLOUR,
+    opacity: number = DEFAULT_OPACITY,
   ): Arrow | null {
-    const arrow = new Arrow(id, span, point(from), point(to), colourOf(colour, Arrow.DEFAULT_COLOUR));
+    const arrow = new Arrow(id, span, point(from), point(to), colourOf(colour, Arrow.DEFAULT_COLOUR), opacity);
     return arrow.isUsable ? arrow : null;
   }
 
@@ -83,7 +85,8 @@ export class Arrow extends Annotation {
   static restore(stored: StoredAnnotation): Arrow | null {
     const g = stored.geometry as
       { from?: { x?: unknown; y?: unknown }; to?: { x?: unknown; y?: unknown }; colour?: unknown } | null | undefined;
-    return Arrow.create(Span.of(stored.s, stored.e), point(g?.from), point(g?.to), stored.id, colourOf(g?.colour, Arrow.DEFAULT_COLOUR));
+    return Arrow.create(Span.of(stored.s, stored.e), point(g?.from), point(g?.to), stored.id,
+      colourOf(g?.colour, Arrow.DEFAULT_COLOUR), opacityOf(stored.opacity, DEFAULT_OPACITY));
   }
 
   /** Is this worth keeping, or a stray click? */
@@ -98,7 +101,12 @@ export class Arrow extends Annotation {
 
   /** The same arrow, same ends and stretch, in another colour. */
   withColour(colour: AnnotationColour): Arrow {
-    return new Arrow(this.id, this.span, this.from, this.to, colourOf(colour, Arrow.DEFAULT_COLOUR));
+    return new Arrow(this.id, this.span, this.from, this.to, colourOf(colour, Arrow.DEFAULT_COLOUR), this.opacity);
+  }
+
+  /** The same arrow, same ends and stretch, drawn more or less strongly. */
+  withOpacity(opacity: number): Arrow {
+    return new Arrow(this.id, this.span, this.from, this.to, this.colour, opacity);
   }
 
   handles(): readonly AnnotationHandle[] {
@@ -109,8 +117,8 @@ export class Arrow extends Annotation {
   }
 
   withHandle(end: string, to: Point): Arrow | null {
-    if (end === 'from') return Arrow.create(this.span, to, this.to, this.id, this.colour);
-    if (end === 'to')   return Arrow.create(this.span, this.from, to, this.id, this.colour);
+    if (end === 'from') return Arrow.create(this.span, to, this.to, this.id, this.colour, this.opacity);
+    if (end === 'to')   return Arrow.create(this.span, this.from, to, this.id, this.colour, this.opacity);
     return null;
   }
 
@@ -121,20 +129,21 @@ export class Arrow extends Annotation {
       { x: this.to.x + dx, y: this.to.y + dy },
       this.id,
       this.colour,
+      this.opacity,
     );
   }
 
   withSpan(span: Span): Arrow {
     // The stretch says when it is shown, not what shape it is, so it can never make
     // an arrow unusable — the ends are untouched.
-    return new Arrow(this.id, span, this.from, this.to, this.colour);
+    return new Arrow(this.id, span, this.from, this.to, this.colour, this.opacity);
   }
 
   duplicated(span: Span): Arrow {
     // Built straight rather than through `create`: this came from an arrow that is
     // already inside the picture and already worth keeping, so there is nothing left
     // to normalise or refuse.
-    return new Arrow(newAnnotationId(), span, this.from, this.to, this.colour);
+    return new Arrow(newAnnotationId(), span, this.from, this.to, this.colour, this.opacity);
   }
 
   hitTest(x: number, y: number, w: number, h: number, tolerancePx: number): boolean {
@@ -149,6 +158,7 @@ export class Arrow extends Annotation {
       s: this.span.s,
       e: this.span.e,
       geometry: { from: this.from, to: this.to, colour: this.colour },
+      opacity: this.opacity,
     };
   }
 }

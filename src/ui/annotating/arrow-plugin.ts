@@ -17,6 +17,7 @@ import { Arrow } from '../../domain/annotation/Arrow.js';
 import { isColour } from '../../domain/annotation/AnnotationColour.js';
 import type { Annotation } from '../../domain/annotation/Annotation.js';
 import { registerRenderer, type AnnotationRenderer } from './annotation-layer.js';
+import { opacityProperty } from './opacity-property.js';
 import { t } from '../i18n/index.js';
 import {
   registerPlugin,
@@ -59,7 +60,7 @@ export class ArrowPlugin implements AnnotationPlugin, AnnotationRenderer<Annotat
     icon: ACTION_ICON,
   };
 
-  /** The arrow's colour — the clip's annotation colour unless the user chose another. */
+  /** The arrow's colour — the clip's annotation colour unless the user chose another — and its opacity. */
   readonly properties: readonly AnnotationProperty[] = [
     {
       id: 'colour',
@@ -72,6 +73,7 @@ export class ArrowPlugin implements AnnotationPlugin, AnnotationRenderer<Annotat
         // rather than being handed the arrow's red and told it worked.
         annotation instanceof Arrow && isColour(value) ? annotation.withColour(value) : null,
     },
+    opacityProperty(),
   ];
 
   /** The arrow is its own renderer, so a kind is one object with one id. */

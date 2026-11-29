@@ -21,10 +21,11 @@ import { newAnnotationId, type Annotation } from '../../domain/annotation/Annota
 import { images } from '../../infra/images.js';
 import { el } from '../dom.js';
 import { registerRenderer, type AnnotationRenderer } from './annotation-layer.js';
+import { opacityProperty } from './opacity-property.js';
 import { t } from '../i18n/index.js';
 import {
   registerPlugin,
-  type AnnotationAction, type AnnotationPlugin, type CreationContext,
+  type AnnotationAction, type AnnotationPlugin, type AnnotationProperty, type CreationContext,
 } from './annotation-plugin.js';
 import { placePicture, preparePicture } from './picture.js';
 
@@ -39,6 +40,9 @@ export class ImagePlugin implements AnnotationPlugin, AnnotationRenderer<Annotat
     title: 'Add an image over this section',
     icon: ACTION_ICON,
   };
+
+  /** What can be changed after it is placed: how strongly it is drawn. */
+  readonly properties: readonly AnnotationProperty[] = [opacityProperty()];
 
   /** The image is its own renderer, so a kind is one object with one id. */
   get renderer(): AnnotationRenderer<Annotation> {

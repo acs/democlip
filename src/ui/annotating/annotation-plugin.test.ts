@@ -50,8 +50,8 @@ describe('the annotation plugin register', () => {
 });
 
 describe('the properties a kind offers', () => {
-  it('the arrow offers its colour', () => {
-    expect(pluginOf('arrow')?.properties?.map(p => p.id)).toEqual(['colour']);
+  it('the arrow offers its colour and its opacity', () => {
+    expect(pluginOf('arrow')?.properties?.map(p => p.id)).toEqual(['colour', 'opacity']);
   });
 
   it('a kind that offers none has no list, so it gets no settings control', () => {
@@ -61,7 +61,7 @@ describe('the properties a kind offers', () => {
 
   it('propertiesOf answers for the annotation it is given, and for none', () => {
     const arrow = Arrow.create(Span.of(0, 1), { x: 0.1, y: 0.5 }, { x: 0.9, y: 0.5 });
-    expect(propertiesOf(arrow).map(p => p.id)).toEqual(['colour']);
+    expect(propertiesOf(arrow).map(p => p.id)).toEqual(['colour', 'opacity']);
     expect(propertiesOf(null)).toEqual([]);
   });
 
@@ -110,6 +110,7 @@ class Barekind extends Annotation {
   withHandle() { return null; }
   movedBy() { return this; }
   withSpan(span: Span) { return new Barekind(span, this.id); }
+  withOpacity() { return this; }
   duplicated(span: Span) { return new Barekind(span, 'bare-2'); }
   hitTest() { return false; }
   stored() { return { id: this.id, kind: this.kind, s: this.span.s, e: this.span.e, geometry: {} }; }
@@ -143,7 +144,7 @@ describe('the shared duration property', () => {
     const clip = clipOf(10);
     const one = arrow();
     clip.addAnnotation(one);
-    expect(propertiesFor(one, clip).map(p => p.id)).toEqual(['colour', 'duration']);
+    expect(propertiesFor(one, clip).map(p => p.id)).toEqual(['colour', 'opacity', 'duration']);
   });
 
   it('leaves the duration off the clip’s watermark', () => {
@@ -151,7 +152,7 @@ describe('the shared duration property', () => {
     const water = arrow().withSpan(Span.of(0, 1));
     clip.addAnnotation(water);
     clip.setWatermarks([water]);
-    expect(propertiesFor(water, clip).map(p => p.id)).toEqual(['colour']);
+    expect(propertiesFor(water, clip).map(p => p.id)).toEqual(['colour', 'opacity']);
   });
 });
 

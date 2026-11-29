@@ -11,6 +11,7 @@
 // reason `TakeRepository` is a port: the rules and the browser are kept apart.
 
 import { Span } from '../clip/Span.js';
+import { DEFAULT_OPACITY, opacityOf } from './AnnotationOpacity.js';
 
 export type AnnotationId = string;
 
@@ -59,16 +60,25 @@ export interface StoredAnnotation {
   s: number;
   e: number;
   geometry: unknown;
+  /** How strongly it is drawn; absent means fully opaque, as everything written before opacity existed. */
+  opacity?: number;
 }
 
 export abstract class Annotation {
+  /** How strongly it is painted over the picture: 0 < `opacity` ≤ 1, fully opaque by default. */
+  readonly opacity: number;
+
   protected constructor(
     readonly id: AnnotationId,
     /** When it is shown: fractions of the clip, like a cut. */
     readonly span: Span,
     /** Which kind it is — the id both registries key on. */
     readonly kind: string,
-  ) {}
+    /** How strongly it is drawn; clamped into range, and fully opaque when not a number. */
+    opacity: number = DEFAULT_OPACITY,
+  ) {
+    this.opacity = opacityOf(opacity);
+  }
 
   /**
    * The points a drag can take hold of, in fractions of the picture. The picture is
@@ -85,6 +95,13 @@ export abstract class Annotation {
 
   /** The same annotation over a different stretch — how it follows a clip that grew. */
   abstract withSpan(span: Span): Annotation;
+
+  /**
+   * The same annotation drawn more or less strongly. The value is clamped into range by the
+   * constructor, so one from a stored clip or a hand is never out of bounds; what a kind
+   * carries besides its shape — its colour, its words, its ends — is kept.
+   */
+  abstract withOpacity(opacity: number): Annotation;
 
   /**
    * A new annotation like this one, with its own identity — what a paste makes. The

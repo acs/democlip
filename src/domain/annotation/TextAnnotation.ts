@@ -18,6 +18,7 @@
 
 import { Span } from '../clip/Span.js';
 import { colourOf, type AnnotationColour } from './AnnotationColour.js';
+import { DEFAULT_OPACITY, opacityOf } from './AnnotationOpacity.js';
 import {
   Annotation, newAnnotationId,
   type AnnotationHandle, type Point, type StoredAnnotation,
@@ -59,9 +60,9 @@ export class TextAnnotation extends Annotation {
 
   private constructor(
     id: string, span: Span, readonly geometry: TextGeometry,
-    readonly colour: AnnotationColour,
+    readonly colour: AnnotationColour, opacity: number,
   ) {
-    super(id, span, TextAnnotation.id);
+    super(id, span, TextAnnotation.id, opacity);
   }
 
   /**
@@ -71,10 +72,11 @@ export class TextAnnotation extends Annotation {
   static create(
     span: Span, geometry: TextGeometry,
     id: string = newAnnotationId(), colour: AnnotationColour = TextAnnotation.DEFAULT_COLOUR,
+    opacity: number = DEFAULT_OPACITY,
   ): TextAnnotation | null {
     const r = rect(geometry?.x, geometry?.y, geometry?.width, geometry?.height);
     const text = typeof geometry?.text === 'string' ? geometry.text : '';
-    const annotation = new TextAnnotation(id, span, { text, ...r }, colourOf(colour, TextAnnotation.DEFAULT_COLOUR));
+    const annotation = new TextAnnotation(id, span, { text, ...r }, colourOf(colour, TextAnnotation.DEFAULT_COLOUR), opacity);
     return annotation.isUsable ? annotation : null;
   }
 
@@ -85,7 +87,7 @@ export class TextAnnotation extends Annotation {
     return TextAnnotation.create(Span.of(stored.s, stored.e), {
       text: typeof g.text === 'string' ? g.text : '',
       x: g.x as number, y: g.y as number, width: g.width as number, height: g.height as number,
-    }, stored.id, colourOf(g.colour, TextAnnotation.DEFAULT_COLOUR));
+    }, stored.id, colourOf(g.colour, TextAnnotation.DEFAULT_COLOUR), opacityOf(stored.opacity, DEFAULT_OPACITY));
   }
 
   /** Is this worth keeping, or too small to draw? */
@@ -97,7 +99,12 @@ export class TextAnnotation extends Annotation {
 
   /** The same text, same box and stretch, in another colour. */
   withColour(colour: AnnotationColour): TextAnnotation {
-    return new TextAnnotation(this.id, this.span, this.geometry, colourOf(colour, TextAnnotation.DEFAULT_COLOUR));
+    return new TextAnnotation(this.id, this.span, this.geometry, colourOf(colour, TextAnnotation.DEFAULT_COLOUR), this.opacity);
+  }
+
+  /** The same text, same words and box, drawn more or less strongly. */
+  withOpacity(opacity: number): TextAnnotation {
+    return new TextAnnotation(this.id, this.span, this.geometry, this.colour, opacity);
   }
 
   /**
@@ -120,7 +127,7 @@ export class TextAnnotation extends Annotation {
       width = room;
       nextHeight = height * k;
     }
-    return TextAnnotation.create(this.span, { text, x, y, width, height: nextHeight }, this.id, this.colour);
+    return TextAnnotation.create(this.span, { text, x, y, width, height: nextHeight }, this.id, this.colour, this.opacity);
   }
 
   handles(): readonly AnnotationHandle[] {
@@ -162,24 +169,24 @@ export class TextAnnotation extends Annotation {
     const top  = end === 'nw' || end === 'ne' ? anchorY - nh : anchorY;
     return TextAnnotation.create(this.span, {
       text: this.geometry.text, x: left, y: top, width: nw, height: nh,
-    }, this.id, this.colour);
+    }, this.id, this.colour, this.opacity);
   }
 
   movedBy(dx: number, dy: number): TextAnnotation | null {
     const { text, x, y, width, height } = this.geometry;
-    return TextAnnotation.create(this.span, { text, x: x + dx, y: y + dy, width, height }, this.id, this.colour);
+    return TextAnnotation.create(this.span, { text, x: x + dx, y: y + dy, width, height }, this.id, this.colour, this.opacity);
   }
 
   withSpan(span: Span): TextAnnotation {
     // The stretch says when it is shown, not what it says, so it can never make text
     // unusable — the box is untouched.
-    return new TextAnnotation(this.id, span, this.geometry, this.colour);
+    return new TextAnnotation(this.id, span, this.geometry, this.colour, this.opacity);
   }
 
   duplicated(span: Span): TextAnnotation {
     // Built straight rather than through `create`: this came from text already inside
     // the picture and worth keeping.
-    return new TextAnnotation(newAnnotationId(), span, this.geometry, this.colour);
+    return new TextAnnotation(newAnnotationId(), span, this.geometry, this.colour, this.opacity);
   }
 
   hitTest(x: number, y: number): boolean {
@@ -194,6 +201,7 @@ export class TextAnnotation extends Annotation {
       s: this.span.s,
       e: this.span.e,
       geometry: { ...this.geometry, colour: this.colour },
+      opacity: this.opacity,
     };
   }
 }
