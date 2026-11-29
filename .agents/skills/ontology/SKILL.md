@@ -56,7 +56,8 @@ id as the node's `@id`. So the graph and the pages are one model seen two ways.
 `docs/ontology/ontology.jsonld` is JSON-LD: a node per concept (`Actor`, `Goal`,
 `Process`, `Concept`, `Constraint`, `SolutionConcept`, `Rule`), the relations between
 them, and each rule's `owner` and `proof`. Read the whole file — it is not large enough to
-need a query tool, and every node carries a one-line `summary`. Use it when you want to
+need a query tool, and every node carries a one-line `summary`; the README has `jq` recipes
+for listing by type or area, reading one node whole, and reverse lookups. Use it when you want to
 list everything of a kind, follow relations mechanically, or check a change against the
 rules.
 
