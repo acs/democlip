@@ -62,6 +62,7 @@ export class Playback {
   private revRaf: number | null = null;    // the reverse run's own frame loop
   private revFrom = 0;                     // kept time the reverse started from
   private revAt = 0;                       // when the reverse started, in ms
+  private revCard = false;                 // the reverse run has reached the card at the head
   private cardRaf: number | null = null;   // the card lead-in's own frame loop
   private cardLeft = 0;                    // seconds of the card still to show
   private cardAt = 0;                      // when the card lead-in started, in ms
@@ -423,12 +424,33 @@ export class Playback {
   }
 
   // One step of the reverse run: the kept time the clock says has gone by, drawn as the
-  // frame it falls on. A seek that fails still schedules the next, so a run is never left
-  // stuck mid-way.
+  // frame it falls on. Through the card at the head — which holds no video — the card is
+  // drawn instead, and the run carries on to the very start. A seek that fails still
+  // schedules the next, so a run is never left stuck mid-way.
   private reverseLoop(): void {
     if (!this.reversing) return;
     const kept = this.revFrom - (Date.now() - this.revAt) / 1000;
     if (kept <= 0) { this.finishReverse(); return; }
+    const card = cardSecondsNow();
+    if (card > 0 && kept < card) {
+      // The card's backdrop is brought in once, then held; seeking it every frame would ask
+      // the element for the position it already has.
+      if (this.revCard) {
+        this.drawCardFrame();
+        this.updatePlayheadKept(kept);
+        this.revRaf = requestAnimationFrame(() => this.reverseLoop());
+        return;
+      }
+      this.revCard = true;
+      void player.seek(cardFrameSource()).then(() => {
+        if (!this.reversing) return;
+        this.drawCardFrame();
+        this.updatePlayheadKept(kept);
+        this.revRaf = requestAnimationFrame(() => this.reverseLoop());
+      });
+      return;
+    }
+    this.revCard = false;
     const source = sourceOf(kept);
     const next = (): void => {
       if (!this.reversing) return;
@@ -441,6 +463,13 @@ export class Playback {
   private finishReverse(): void {
     this.stopReverse();
     this.askedSkip = 0;
+    // Rewound to the very head: the card, when the clip wears one, and otherwise the frame.
+    if (cardSecondsNow() > 0) {
+      this.updatePlayheadKept(0);
+      this.showCard();
+      this.updateTransport();
+      return;
+    }
     this.updatePlayhead(0);
     void player.seekAndDraw(0);
     this.updateTransport();
@@ -448,6 +477,7 @@ export class Playback {
 
   private stopReverse(): void {
     this.reversing = false;
+    this.revCard = false;
     if (this.revRaf !== null) { cancelAnimationFrame(this.revRaf); this.revRaf = null; }
   }
 
