@@ -10,7 +10,9 @@ import { currentPhase } from '../../state.js';
 import { session } from '../../session.js';
 import { estimatePictureText, estimateSoundText } from './size-estimate.js';
 import { exportPicture } from '../../domain/clip/ExportResolution.js';
-import { keptLengthNow, keptOf, player, resizeReview, sourceOf } from './clip.js';
+import { cardNow, keptLengthNow, keptOf, player, resizeReview, sourceOf } from './clip.js';
+import { drawCard } from '../exporting/card-render.js';
+import { playback } from './playback.js';
 import { waveform } from './waveform.js';
 import { drawThumb, thumbBox } from './thumbnail.js';
 
@@ -24,8 +26,14 @@ export function initTimeline(): void {
     if (event.type === 'cut-approved' || event.type === 'cut-undone') {
       void rebuildTimeline();     // the clip is a different length now
     }
-    if (event.type === 'take-added' || event.type === 'property-changed') {
+    if (event.type === 'take-added') {
       resizeReview();             // a larger take, or the size set: the frame may move
+    }
+    if (event.type === 'property-changed') {
+      // A word, a logo or the switch to add the card moves the timeline's head: the strip is
+      // built again with the card in its room, and the picture follows where it stands.
+      void rebuildTimeline();
+      playback.repaint();
     }
     updateTimeUI();
     updateSizeUI();
@@ -133,7 +141,19 @@ class Strip {
     }
     for (let i = 0; i < COUNT; i++) {
       if (mine !== this.generation) return;     // superseded, or the session ended
-      await player.seek(sourceOf((i / COUNT) * keptLengthNow()));
+      const kept = (i / COUNT) * keptLengthNow();
+      // The card at the head of the timeline is not the recording: its cells wear the card
+      // itself — the first frame with the logo and words over it — not a frame of the clip.
+      const card = cardNow();
+      if (card && kept < card.seconds) {
+        await player.seek(0);
+        if (mine !== this.generation) return;
+        drawThumb(frames[i].tc, el.rv, 0, 0, el.rv.videoWidth, el.rv.videoHeight);
+        const ctx = frames[i].tc.getContext('2d');
+        if (ctx) drawCard(ctx, card, frames[i].tc.width, frames[i].tc.height);
+        continue;
+      }
+      await player.seek(sourceOf(kept));
       if (mine !== this.generation) return;
       drawThumb(frames[i].tc, el.rv, 0, 0, el.rv.videoWidth, el.rv.videoHeight);
     }

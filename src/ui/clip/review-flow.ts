@@ -5,7 +5,7 @@
 
 import { el } from '../dom.js';
 import { session } from '../../session.js';
-import { player, resizeReview } from './clip.js';
+import { player, resizeReview, cardSecondsNow } from './clip.js';
 import { playback } from './playback.js';
 import { waveform } from './waveform.js';
 import { strip } from './timeline-ui.js';
@@ -34,11 +34,17 @@ export async function openReview(loadIndex: number, park: number): Promise<void>
   const hasPicture = session.clip.hasPicture();
   el.timeline.classList.toggle('sound-only', !hasPicture);
   void waveform.build(session.clip.takes.all());
+  // The review opens on the head of the timeline: the card, when the clip wears one, and
+  // otherwise the moment it was asked to open on.
+  const openAt = (): void => {
+    if (cardSecondsNow() > 0 && park <= 0) playback.holdCard();
+    else playback.seek(park);
+  };
   if (hasPicture) {
-    void strip.build().then(() => playback.seek(park));
+    void strip.build().then(openAt);
   } else {
     el.thumbs.replaceChildren();
-    playback.seek(park);
+    openAt();
   }
   el.timeline.classList.add('on');
   el.expStack.style.display = '';

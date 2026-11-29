@@ -155,13 +155,14 @@ An **annotation**'s properties are declared by its **kind** and live with the an
 A clip's are declared by the app and live with the clip: its **title** and its
 **description**, what it says about itself rather than what is drawn over its picture; its
 **logo**, the mark it wears at the head of every export; its **annotation colour**, the
-colour every new arrow and text is made in; and **add to export**, which asks the export
-for a **title card** at the head of the file.
+colour every new arrow and text is made in; and **add to export**, which asks for a
+**title card** at the head of the clip's **timeline**.
 The title and description are what a **publish** fills its fields from — a YouTube
 video's title and description, a Bluesky post's text and its alt — so a clip is branded
 once and the branding goes out wherever it is published; either may still be changed in a
-publish dialog, for that one publish. And **every export takes the card**, a publish
-included, so a published video opens with the same words the file would. The switch asks
+publish dialog, for that one publish. The card is a real head of the **timeline**, shown in
+the **review** as the clip is watched, and **every export writes the timeline** — a publish
+included — so a file opens with the same words a person saw. The switch asks
 for a card, so it is offered only once there is something to put on one — a title, a
 description or a logo — and says why underneath while there is not; a switch already on
 stays the person's to turn off.
@@ -176,7 +177,7 @@ stays the person's to turn off.
 | **export resolution** | the size the clip's **file** and a **publish** are finally written at — a width and a height, both **even** — as a **clip property** the person sets and a **profile** may fix. It is **optional**: with none, the file is the **clip size**, exactly as before it existed. It is the clip size **scaled** by one factor, so it keeps the clip size's **aspect ratio** — the file is the same picture as the review at fewer (or more) pixels, with nothing cropped, stretched or letterboxed — and the encoder's bitrate follows its picture, so it is what controls the **file's size**. The review and the clip size are not changed by it | `EXPORT_RESOLUTION_ID`, `ExportResolution`, `exportPicture()` (`src/domain/clip/ExportResolution.ts`) |
 | **fit** | how a take whose picture is another shape is drawn into the **clip size**: scaled to sit wholly inside it and centred, with the clip's background around it — nothing is cropped and nothing is stretched. The review and the export draw through the same fit | `ClipSize.frameFor()` (`src/domain/clip/ClipSize.ts`) |
 | **clip properties panel** | the one shared surface that shows and edits the clip's properties — a field per property, whatever it is. Opened from a **settings** control in the corner of the preview (the picture the clip is seen on, so it sits beside the clip as an annotation's settings control sits on it — the same pencil mark); it names no property, it asks the register. The clip's answer to the **properties inspector**, one level up | `ui/clip/properties-panel.ts` |
-| **title card** | a head the export puts on a file: the clip's first frame held still for **two seconds**, with its **logo** above its **title** and **description** — the words drawn as **text annotations** — and, under them, the day the card was made and the app's name. It is what **add to export** asks for, and what a **logo** asks for on its own — a logo lives on the card, so a clip that wears one always opens with it — and **every export takes it — the WebM and MP4 downloads, the file for editing, and a publish**, so a published video opens with it too | `IntroCard` (`src/domain/clip/IntroCard.ts`); the words in `ui/exporting/intro-text.ts`; `introFor()` (`ui/exporting/intro.ts`) |
+| **title card** | the head of the clip's **timeline**, not something a file adds on its own: the clip's first frame held still for **two seconds**, with its **logo** above its **title** and **description** — the words drawn as **text annotations** — and, under them, the day the card was made and the app's name. It is a real stretch of the timeline — a prefix ahead of the recording — so the **review** plays and shows it, the **strip** and the **lane** give it its room, and the **playhead** and the **marks** measure it like anything else. It is what **add to export** asks for, and what a **logo** asks for on its own — a logo lives on the card, so a clip that wears one always opens with it — and **every export writes the timeline, card and all — the WebM and MP4 downloads, the file for editing, and a publish**, so a published video opens with it too | `IntroCard` (`src/domain/clip/IntroCard.ts`); the words in `ui/exporting/intro-text.ts`; the one drawing in `ui/exporting/card-render.ts`; `introFor()` (`ui/exporting/intro.ts`) |
 
 A clip property is **not a fraction of the clip and is not scaled when the clip grows**,
 where a cut and an annotation are. It changes through the clip, is announced like every
