@@ -1,12 +1,13 @@
-// Whether this clip's export gets a title card at its head, and what it shows.
+// What card this clip wears at the head of its timeline, and what it shows.
 //
 // The rule is the clip's own: it says **add to export** as one of its properties, and when
-// that is on the export puts the clip's words on its first frame for two seconds, with the
-// day and the app's name under them. A **logo** asks for a card on its own: a logo lives on
-// the card, so a clip that wears one always opens with it — which is what makes a profile
-// that fixes a logo mean *every* clip made under it wears it. Nothing here draws — the plan
-// carries the card and the renderer draws it — and publishing never asks: a post uses the
-// words alone.
+// that is on the clip's timeline opens with the clip's words over its first frame for two
+// seconds, with the day and the app's name under them. A **logo** asks for a card on its
+// own: a logo lives on the card, so a clip that wears one always opens with it — which is
+// what makes a profile that fixes a logo mean *every* clip made under it wears it. The card
+// is a real head of the timeline, so the review shows it and every export writes it; nothing
+// is added only at export time. Nothing here draws — `card-render` is the one drawing — and
+// publishing never asks: a post uses the words alone.
 
 import type { Clip } from '../../domain/clip/Clip.js';
 import { IntroCard } from '../../domain/clip/IntroCard.js';

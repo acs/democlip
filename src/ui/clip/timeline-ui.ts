@@ -10,7 +10,9 @@ import { currentPhase } from '../../state.js';
 import { session } from '../../session.js';
 import { estimatePictureText, estimateSoundText } from './size-estimate.js';
 import { exportPicture } from '../../domain/clip/ExportResolution.js';
-import { keptLengthNow, keptOf, player, resizeReview, sourceOf } from './clip.js';
+import { cardFrameSource, cardNow, cardSecondsNow, keptLengthNow, keptOf, player, resizeReview, sourceOf } from './clip.js';
+import { drawCard, drawCardBackground } from '../exporting/card-render.js';
+import { playback } from './playback.js';
 import { waveform } from './waveform.js';
 import { drawThumb, thumbBox } from './thumbnail.js';
 
@@ -24,8 +26,14 @@ export function initTimeline(): void {
     if (event.type === 'cut-approved' || event.type === 'cut-undone') {
       void rebuildTimeline();     // the clip is a different length now
     }
-    if (event.type === 'take-added' || event.type === 'property-changed') {
+    if (event.type === 'take-added') {
       resizeReview();             // a larger take, or the size set: the frame may move
+    }
+    if (event.type === 'property-changed') {
+      // A word, a logo or the switch to add the card moves the timeline's head: the strip is
+      // built again with the card in its room, and the picture follows where it stands.
+      void rebuildTimeline();
+      playback.repaint();
     }
     updateTimeUI();
     updateSizeUI();
@@ -37,6 +45,20 @@ export function initTimeline(): void {
 // approved or taken back, so the readout is drawn again.
 export function updateTimeUI(): void {
   el.tClip.textContent = keptLengthNow().toFixed(2) + 's';
+  renderCardRoom();
+}
+
+/**
+ * The card's room on the timeline: greyed out and named, because there is nothing in it to
+ * cut or annotate — the playhead runs over it like the rest. Hidden when the clip wears no
+ * card, or is not being reviewed.
+ */
+function renderCardRoom(): void {
+  const card = cardSecondsNow();
+  const total = keptLengthNow();
+  if (currentPhase() !== 'review' || !(card > 0) || !(total > 0)) { el.tlCard.hidden = true; return; }
+  el.tlCard.hidden = false;
+  el.tlCard.style.width = `${Math.min(100, (card / total) * 100).toFixed(3)}%`;
 }
 
 export function updateSizeUI(): void {
@@ -133,7 +155,24 @@ class Strip {
     }
     for (let i = 0; i < COUNT; i++) {
       if (mine !== this.generation) return;     // superseded, or the session ended
-      await player.seek(sourceOf((i / COUNT) * keptLengthNow()));
+      const kept = (i / COUNT) * keptLengthNow();
+      // The card at the head of the timeline is not the recording: its cells wear the card
+      // itself — the first frame with the logo and words over it — not a frame of the clip.
+      const card = cardNow();
+      if (card && kept < card.seconds) {
+        // The card's backdrop: a frame from the middle of the recording, at half strength,
+        // with the card over it — the same the review and the file show.
+        await player.seek(cardFrameSource());
+        if (mine !== this.generation) return;
+        const box = thumbBox(el.rv.videoWidth, el.rv.videoHeight);
+        const ctx = frames[i].tc.getContext('2d');
+        if (ctx) {
+          drawCardBackground(ctx, box.w, box.h, () => drawThumb(frames[i].tc, el.rv, 0, 0, el.rv.videoWidth, el.rv.videoHeight));
+          drawCard(ctx, card, box.w, box.h);
+        }
+        continue;
+      }
+      await player.seek(sourceOf(kept));
       if (mine !== this.generation) return;
       drawThumb(frames[i].tc, el.rv, 0, 0, el.rv.videoWidth, el.rv.videoHeight);
     }

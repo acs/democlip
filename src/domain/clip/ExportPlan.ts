@@ -271,6 +271,23 @@ export class ExportPlan {
   }
 
   /**
+   * A moment of the recording to draw the card's background from: the **middle** of the kept
+   * recording, so the card sits over a frame once the recording has settled rather than over
+   * its opening transition. It is the inverse of `outputTimeOf`, found piece by piece so a cut
+   * in the middle is skipped and a moment the file really holds comes back.
+   */
+  cardSource(): number {
+    const kept = this.total - this.introSeconds;
+    if (!(kept > 0)) return 0;
+    const at = this.introSeconds + kept / 2;
+    for (const piece of this.pieces) {
+      const end = piece.at + (piece.to - piece.from);
+      if (at < end) return piece.from + Math.max(0, at - piece.at);
+    }
+    return this.to;
+  }
+
+  /**
    * Is this moment of the recording inside a **cut** — a stretch the file does not hold?
    * `outputTimeOf` maps such a moment to the time just before the cut, so a frame loop that
    * reads only that draws the cut's own picture at the join and hands the encoder samples of

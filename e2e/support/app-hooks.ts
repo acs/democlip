@@ -9,7 +9,8 @@
 // resolved in one place.
 
 export { session } from '../../src/session.js';
-export { player } from '../../src/ui/clip/clip.js';
+export { player, cardSecondsNow } from '../../src/ui/clip/clip.js';
+export { playback } from '../../src/ui/clip/playback.js';
 export { strip } from '../../src/ui/clip/timeline-ui.js';
 export { setPhase, currentPhase } from '../../src/state.js';
 export { openReview } from '../../src/ui/clip/review-flow.js';

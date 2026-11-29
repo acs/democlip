@@ -9,7 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { boot } from '../helpers/app.js';
 import { makeTakes } from '../fixtures/takes.js';
 import { pageModule } from '../helpers/page-module.js';
-import { exportFile, probeFile } from '../helpers/exports.js';
+import { exportFile, meanLumaIn, probeFile } from '../helpers/exports.js';
 
 const HOOKS = pageModule('e2e/support/app-hooks.ts');
 
@@ -203,4 +203,69 @@ test('P plays the clip forwards and R — or the rewind button — runs the fram
   expect(Math.abs((await at()) - heldAgain)).toBeLessThan(0.2);
   await page.keyboard.press('r');
   await expect.poll(at, { timeout: 6_000 }).toBeLessThan(0.05);
+});
+
+test('the title card is a real head of the timeline, and the file is exactly that timeline', async ({ page }) => {
+  // The card is not something the export adds on its own: turning the preference on puts it on
+  // the timeline — its own two seconds at the head — and every file is written from that.
+  const app = boot(page);
+  await app.goto();
+  const takes = await makeTakes(page, { width: 640, height: 360, seconds: 3 });
+  await app.seed(takes);
+
+  // A clip that asks for a card: a title, and the switch. Set on the model, as a panel edit is.
+  await page.evaluate(async url => {
+    const { session } = await import(/* @vite-ignore */ url);
+    session.clip.setProperty('title', 'A demo');
+    session.clip.setProperty('addToExport', 'true');
+  }, HOOKS);
+  await app.review();
+
+  const cardSeconds = (): Promise<number> =>
+    page.evaluate(async url => (await import(/* @vite-ignore */ url)).cardSecondsNow(), HOOKS);
+
+  // The card is two seconds of the timeline: the readout is the recording plus it, so nothing
+  // is left for the export to add.
+  expect(await cardSeconds()).toBe(2);
+  await expect(page.locator('#t-clip')).toHaveText('5.00s');
+
+  // Its room is greyed out and named, so it reads as the clip's branding rather than as
+  // recording there is something to do with.
+  await expect(page.locator('#tl-card')).toBeVisible();
+  await expect(page.locator('#tl-card .tl-card-lbl')).toHaveText('Logo & title');
+
+  // The review opens on the card, and it is drawn: the picture over the clip's first frame is
+  // not the bare frame.
+  const shot = (): Promise<string> =>
+    page.evaluate(() => (document.getElementById('preview') as HTMLCanvasElement).toDataURL());
+  const hold = (card: boolean): Promise<void> =>
+    page.evaluate(async ({ url, card }) => {
+      const { playback } = await import(/* @vite-ignore */ url);
+      if (card) playback.holdCard(); else playback.hold(0);
+    }, { url: HOOKS, card });
+  await hold(true);
+  await page.waitForTimeout(150);
+  const cardShot = await shot();
+  await hold(false);
+  await page.waitForTimeout(150);
+  expect(cardShot).not.toBe(await shot());
+
+  // The file is the timeline: as long as the readout says, and opening with the card — a still
+  // head, then the recording moving under it.
+  const bytes = await exportFile(page, '#exp-webm');
+  expect((await probeFile(page, bytes, 'video/webm')).duration).toBeCloseTo(5, 0);
+  const head = await meanLumaIn(page, bytes, 'video/webm', 0.5);
+  const still = await meanLumaIn(page, bytes, 'video/webm', 1.5);
+  const body = await meanLumaIn(page, bytes, 'video/webm', 3.5);
+  expect(still).toBeCloseTo(head, 0);                 // the card is held
+  expect(Math.abs(body - head)).toBeGreaterThan(1);   // the recording is not
+
+  // The switch off takes the card off the timeline: the readout is the recording alone.
+  await page.evaluate(async url => {
+    const { session } = await import(/* @vite-ignore */ url);
+    session.clip.setProperty('addToExport', '');
+  }, HOOKS);
+  expect(await cardSeconds()).toBe(0);
+  await expect(page.locator('#t-clip')).toHaveText('3.00s');
+  await expect(page.locator('#tl-card')).toBeHidden();
 });

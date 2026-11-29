@@ -23,6 +23,8 @@ import { currentPhase } from '../../state.js';
 import { ctx, el } from '../dom.js';
 import { drawFrame, drawSoundOnly, seekTo } from '../recording/preview.js';
 import { drawAnnotations, pictureFor } from '../annotating/annotation-layer.js';
+import { introFor } from '../exporting/intro.js';
+import type { IntroCard } from '../../domain/clip/IntroCard.js';
 import type { Frame } from '../../domain/clip/ClipSize.js';
 import type { Span } from '../../domain/clip/Span.js';
 
@@ -31,17 +33,59 @@ import type { Span } from '../../domain/clip/Span.js';
 // Approved cuts leave the timeline and what is left closes up, so the timeline
 // shows what the export will hold. Everything the user sees and points at goes
 // through these; the recording itself is still addressed in its own time.
+//
+// The **title card** is the one stretch of the timeline that is not the recording: a
+// property-driven head — the clip's logo, title and description over its first frame,
+// held still — that the clip asks for and that every file opens with. It is a prefix on
+// the timeline, so a moment of the recording lands `cardSeconds` later, exactly as the
+// export plan's own `outputTimeOf` puts it. These three functions are the whole of that
+// offset, so the strip, the marks, the lane and the playhead cannot disagree about it.
 
-// The length the timeline is drawn over: the whole clip with the cuts taken out.
-// Everything laid out on it — the strip, the waveform, the marks, the playhead —
-// is measured against this.
-export function keptLengthNow(): number {
-  return session.clip.keptLength();
+/**
+ * The card the clip puts at the head of its timeline, or null when it asks for none —
+ * neither **add to export** nor a **logo**, or a clip with no kept picture to draw it on.
+ * The same value the export builds, so the review and the file show the same card.
+ *
+ * It is worked out once and kept until the clip changes: the playhead, the marks and the
+ * strip all ask for it many times a second, and `keepsPicture` walks the takes.
+ */
+let cardCache: IntroCard | null = null;
+let cardStale = true;
+session.clip.onChange(() => { cardStale = true; });
+export function cardNow(): IntroCard | null {
+  if (cardStale) {
+    cardCache = session.clip.keepsPicture() ? introFor(session.clip) : null;
+    cardStale = false;
+  }
+  return cardCache;
 }
 
-// A time in the recording, as the timeline shows it.
+/** How long the card at the head of the timeline is, in seconds — 0 when there is none. */
+export function cardSecondsNow(): number {
+  return cardNow()?.seconds ?? 0;
+}
+
+/**
+ * The frame the card is drawn over: a moment in the **middle** of the kept recording — once
+ * the recording has settled, past any opening transition — rather than its first frame. The
+ * same moment the export's plan answers, so the review and the file show the same backdrop.
+ */
+export function cardFrameSource(): number {
+  const kept = session.clip.keptLength();
+  if (!(kept > 0)) return 0;
+  return sourceOf(cardSecondsNow() + kept / 2);
+}
+
+// The length the timeline is drawn over: the card, then the whole clip with the cuts
+// taken out. Everything laid out on it — the strip, the waveform, the marks, the
+// playhead — is measured against this.
+export function keptLengthNow(): number {
+  return cardSecondsNow() + session.clip.keptLength();
+}
+
+// A time in the recording, as the timeline shows it — past the card at the head.
 export function keptOf(source: number): number {
-  return session.clip.timeline().keptOf(source);
+  return cardSecondsNow() + session.clip.timeline().keptOf(source);
 }
 
 /**
@@ -61,9 +105,10 @@ export function stretchLayout(span: Span): { left: string; width: string } {
   };
 }
 
-// A time on the timeline, as the recording holds it.
+// A time on the timeline, as the recording holds it. A moment inside the card at the
+// head — which the recording does not hold — is the recording's own start.
 export function sourceOf(kept: number): number {
-  return session.clip.timeline().sourceOf(kept);
+  return session.clip.timeline().sourceOf(Math.max(0, kept - cardSecondsNow()));
 }
 
 // The band the timeline is laid out against. A picture clip has the thumbnail strip; a
@@ -74,14 +119,20 @@ export function timelineTrack(): DOMRect {
   return thumbs.width > 0 ? thumbs : el.waveform.getBoundingClientRect();
 }
 
+// Where on the timeline a screen x sits, in kept seconds — 0 up to `keptLengthNow()`.
+export function keptAtX(clientX: number): number {
+  const track = timelineTrack();
+  if (track.width <= 0) return 0;
+  const f = Math.max(0, Math.min(1, (clientX - track.left) / track.width));
+  return f * keptLengthNow();
+}
+
 // Where on the recording a screen x sits, 0..1. The timeline is drawn in timeline
 // time, so this is that mapping back the other way — in one place, because the marks
 // and the annotation lane must not disagree about where a click landed.
 export function fractionAtX(clientX: number): number {
-  const track = timelineTrack();
-  if (track.width <= 0 || !(session.clip.total() > 0)) return 0;
-  const kept = Math.max(0, Math.min(1, (clientX - track.left) / track.width));
-  return Math.max(0, Math.min(1, sourceOf(kept * keptLengthNow()) / session.clip.total()));
+  if (!(session.clip.total() > 0)) return 0;
+  return Math.max(0, Math.min(1, sourceOf(keptAtX(clientX)) / session.clip.total()));
 }
 
 // ── the take in the element ──────────────────────────────────────────────────

@@ -23,6 +23,7 @@ import { gainOf, measureKept } from './sound-boost.js';
 import { stockSounds } from './stock-sounds.js';
 import type { Sounding } from '../domain/clip/ExportPlan.js';
 import { SOUND_LEVEL } from '../domain/sound/StockSounds.js';
+import { CARD_BG_ALPHA } from '../domain/clip/IntroCard.js';
 
 const AUDIO_BITRATE = 128_000;
 const KEYFRAME_S = 2;
@@ -93,16 +94,20 @@ export class EncoderAdapter implements EncoderPort {
     await output.start();
     let frames = 0;
 
-    // The card at the head, if the export has one: the first kept frame held still,
-    // with the clip's title and description drawn over it by the renderer.
+    // The card at the head, if the export has one: a frame from the middle of the recording,
+    // held still, laid down at half strength, with the clip's title and description over it.
     if (plan.intro) {
-      const still = await firstStill(plan, takes, canvas.width, canvas.height);
+      const still = await cardStill(plan, takes, canvas.width, canvas.height);
       if (still) {
         const step = 1 / INTRO_FPS;
         for (let at = 0; at < plan.intro.seconds - 0.0001; at += step) {
           const duration = Math.min(step, plan.intro.seconds - at);
           context.globalAlpha = 1;
+          context.fillStyle = '#000';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.globalAlpha = CARD_BG_ALPHA;
           context.drawImage(still, 0, 0);
+          context.globalAlpha = 1;
           renderer.draw(context, {
             sourceTime: 0,
             outputTime: at,
@@ -284,12 +289,30 @@ function fitIn(width: number, height: number, picture: { width: number; height: 
 }
 
 /**
- * The first kept frame of the export, held on a canvas of the export's own size — what
- * the title card draws as its background. Null when no kept take has a picture to take one
- * from. The stretches are walked until one has a picture, since a **sound-only** take may
- * be the first and the card is drawn on the first picture the clip holds. A detached canvas
- * rather than the decoder's own sample, so it stays valid after the input is disposed.
+ * The frame the card is drawn over: a moment from the **middle** of the kept recording, held
+ * on a canvas of the export's own size — past any opening transition, so the branding is not
+ * drawn over a fade-in. The stretches are walked to the piece the moment falls in; a piece
+ * with no picture falls back to the first kept picture, and a clip with no picture at all
+ * returns null. A detached canvas rather than the decoder's own sample, so it stays valid
+ * after the input is disposed.
  */
+async function cardStill(
+  plan: ExportPlan,
+  takes: readonly Take[],
+  width: number,
+  height: number,
+): Promise<HTMLCanvasElement | null> {
+  const at = plan.cardSource();
+  const middle = plan.pieces.find(piece => at >= piece.from && at < piece.to) ?? null;
+  if (middle) {
+    const local = at - plan.startOf(middle.takeIndex);
+    const still = await stillOf(takes[middle.takeIndex], width, height, local);
+    if (still) return still;
+  }
+  return firstStill(plan, takes, width, height);
+}
+
+/** The first kept frame that has a picture, for a clip whose middle stretch has none. */
 async function firstStill(
   plan: ExportPlan,
   takes: readonly Take[],
@@ -297,32 +320,43 @@ async function firstStill(
   height: number,
 ): Promise<HTMLCanvasElement | null> {
   for (const piece of plan.pieces) {
-    const input = new Input({
-      source: new BufferSource(await takes[piece.takeIndex].blob.arrayBuffer()),
-      formats: [WEBM, MP4],
-    });
-    try {
-      const track = await input.getPrimaryVideoTrack();
-      if (!track) continue;
-      const first = await input.getFirstTimestamp();
-      const sample = await firstPresentedSample(new VideoSampleSink(track), first + piece.from);
-      if (!sample) continue;
-      const still = document.createElement('canvas');
-      still.width = width;
-      still.height = height;
-      const stillContext = still.getContext('2d');
-      if (!stillContext) { sample.close(); continue; }
-      stillContext.fillStyle = '#000';
-      stillContext.fillRect(0, 0, width, height);
-      const fit = fitIn(width, height, { width: sample.displayWidth, height: sample.displayHeight });
-      sample.draw(stillContext, fit.x, fit.y, fit.width, fit.height);
-      sample.close();
-      return still;
-    } finally {
-      input.dispose();
-    }
+    const still = await stillOf(takes[piece.takeIndex], width, height, piece.from - plan.startOf(piece.takeIndex));
+    if (still) return still;
   }
   return null;
+}
+
+/** One take's frame, `local` seconds into it, drawn into the export's picture. */
+async function stillOf(
+  take: Take,
+  width: number,
+  height: number,
+  local: number,
+): Promise<HTMLCanvasElement | null> {
+  const input = new Input({
+    source: new BufferSource(await take.blob.arrayBuffer()),
+    formats: [WEBM, MP4],
+  });
+  try {
+    const track = await input.getPrimaryVideoTrack();
+    if (!track) return null;
+    const first = await input.getFirstTimestamp();
+    const sample = await firstPresentedSample(new VideoSampleSink(track), first + Math.max(0, local));
+    if (!sample) return null;
+    const still = document.createElement('canvas');
+    still.width = width;
+    still.height = height;
+    const stillContext = still.getContext('2d');
+    if (!stillContext) { sample.close(); return null; }
+    stillContext.fillStyle = '#000';
+    stillContext.fillRect(0, 0, width, height);
+    const fit = fitIn(width, height, { width: sample.displayWidth, height: sample.displayHeight });
+    sample.draw(stillContext, fit.x, fit.y, fit.width, fit.height);
+    sample.close();
+    return still;
+  } finally {
+    input.dispose();
+  }
 }
 
 async function pickVideoCodec(

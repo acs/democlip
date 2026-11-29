@@ -67,6 +67,7 @@ export const el = {
   thumbs:    byId<HTMLElement>('thumbs'),
   tlMarks:   byId<HTMLElement>('tl-marks'),
   tlAnnots:  byId<HTMLElement>('tl-annots'),
+  tlCard:    byId<HTMLElement>('tl-card'),
   tClip:     byId<HTMLElement>('t-clip'),
   toastEl:   byId<HTMLElement>('toast'),
   agentChip: byId<HTMLElement>('agent-chip'),

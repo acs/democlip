@@ -24,7 +24,9 @@ import { ctx, el } from '../dom.js';
 import { drawClipFrame, drawSoundOnly } from '../recording/preview.js';
 import { drawAnnotations, pictureFor } from '../annotating/annotation-layer.js';
 import { clampToClip, typingIn } from '../../util.js';
-import { keptLengthNow, keptOf, player, reviewFrame, sourceOf } from './clip.js';
+import { cardFrameSource, cardNow, cardSecondsNow, keptLengthNow, keptOf, player, reviewFrame, sourceOf } from './clip.js';
+import { drawCard, drawCardBackground } from '../exporting/card-render.js';
+import { loadLogo } from '../exporting/logo-image.js';
 import { FADE_S, elementAudio, fadeIn, fadeOut, fadeReset } from './fade.js';
 import { boostNow } from './boost.js';
 import { resetSounds, tickSounds, unlockSounds } from './sounds.js';
@@ -60,6 +62,11 @@ export class Playback {
   private revRaf: number | null = null;    // the reverse run's own frame loop
   private revFrom = 0;                     // kept time the reverse started from
   private revAt = 0;                       // when the reverse started, in ms
+  private revCard = false;                 // the reverse run has reached the card at the head
+  private cardRaf: number | null = null;   // the card lead-in's own frame loop
+  private cardLeft = 0;                    // seconds of the card still to show
+  private cardAt = 0;                      // when the card lead-in started, in ms
+  private showingCard = false;             // the preview is holding the card, not a frame
 
   isPlaying(): boolean {
     return this.playing;
@@ -74,9 +81,11 @@ export class Playback {
   start(): void {
     if (currentPhase() !== 'review' || el.rv.readyState < 1) return;
     this.stopReverse();
+    this.stopCard();
     const end = session.clip.total();
-    // (Re)start from the beginning when the playhead sits at the end.
-    if (player.time() >= end - 0.02) void player.seek(0);
+    // (Re)start from the beginning when the playhead sits at the end: the card first,
+    // when the clip wears one, then the recording — the whole timeline from its head.
+    if (player.time() >= end - 0.02) this.toStart();
     this.beginPlayback();
   }
 
@@ -99,18 +108,45 @@ export class Playback {
     this.reverseLoop();
   }
 
+  // Put the playhead at the very head of the timeline: the card, when the clip has one,
+  // and otherwise the recording's first frame.
+  private toStart(): void {
+    if (cardSecondsNow() > 0) { this.updatePlayheadKept(0); this.showCard(); return; }
+    void player.seek(0);
+  }
+
   // Bring the playhead to a moment and hold it there: the frame at that moment,
   // paused. Placing a mark or moving one is a still frame's business — a clip
   // running under the bar is what makes the exact point hard to find.
   hold(time: number): void {
     if (currentPhase() !== 'review' || el.rv.readyState < 1) return;
     this.stopReverse();
+    this.stopCard();
     if (this.playing) this.pause();
     resetSounds();
     const t = clampToClip(time, 0, session.clip.total());
     this.askedSkip = 0;
+    this.showingCard = false;
     this.updatePlayhead(t);
     void player.seekAndDraw(t);
+  }
+
+  // Hold the card at the head of the timeline: the clip's first frame, with its logo and
+  // words drawn over it, and the playhead at the very start. What a click on the card's own
+  // room asks for — a moment of the timeline that no recording frame answers.
+  holdCard(): void {
+    if (currentPhase() !== 'review' || el.rv.readyState < 1) return;
+    this.stopCard();
+    if (this.playing) this.pause();
+    resetSounds();
+    this.askedSkip = 0;
+    this.updatePlayheadKept(0);
+    this.showCard();
+  }
+
+  /** Bring the card's backdrop in — a seek to the middle of the recording — and draw it. */
+  private showCard(): void {
+    void player.seek(cardFrameSource()).then(() => this.drawCardFrame());
   }
 
   // Move the playhead marker to a moment, without moving the picture. Drawing the
@@ -137,14 +173,94 @@ export class Playback {
     this.seenAt = player.time();
     this.seenTime = Date.now();
     this.updateTransport();
+    // The card at the head of the timeline holds no video: it is drawn for its seconds, and
+    // the recording starts when it is done — the same lead-in the file opens with.
+    const card = cardSecondsNow();
+    const kept = keptOf(player.time());
+    if (card > 0 && kept < card - 0.001) {
+      void el.rv.pause();
+      this.cardLeft = card - kept;
+      this.updatePlayheadKept(kept);
+      // The card's backdrop is the middle of the recording: brought in before the card runs.
+      void player.seek(cardFrameSource()).then(() => {
+        if (!this.playing) return;
+        this.cardAt = Date.now();
+        this.drawCardFrame();
+        this.cardRaf = requestAnimationFrame(() => this.cardLoop());
+      });
+      return;
+    }
     el.rv.play().then(() => this.loop()).catch(() => {
       this.playing = false;
       this.updateTransport();
     });
   }
 
+  // The card's own frames: held for its seconds, then the recording starts. Silent, and
+  // nothing is sought while it runs — there is no video to seek.
+  private cardLoop(): void {
+    if (!this.playing) return;
+    const card = cardSecondsNow();
+    const kept = card - this.cardLeft + (Date.now() - this.cardAt) / 1000;
+    if (kept >= card - 0.001) {
+      this.stopCard();
+      void player.seek(0).then(() => {
+        if (!this.playing) return;
+        el.rv.play().then(() => this.loop()).catch(() => { this.playing = false; this.updateTransport(); });
+      });
+      return;
+    }
+    this.drawCardFrame();
+    this.updatePlayheadKept(kept);
+    this.cardRaf = requestAnimationFrame(() => this.cardLoop());
+  }
+
+  // Draw the card on the preview: the clip's first frame held, with its logo and words over
+  // it — the same `drawCard` the export renderer draws through, so the two cannot differ.
+  private drawCardFrame(): void {
+    const card = cardNow();
+    if (!card) { this.showingCard = false; this.drawFrame(); return; }
+    this.showingCard = true;
+    void loadLogo(card.logo);                       // decoded once; the first frames draw bare
+    drawCardBackground(ctx, el.cv.width, el.cv.height, () => {
+      try { drawClipFrame(el.rv, reviewFrame(el.rv)); } catch { /* a frame still decoding */ }
+    });
+    drawCard(ctx, card, el.cv.width, el.cv.height);
+  }
+
+  // The recording's frame at the playhead, drawn again — the preview's other half.
+  private drawFrame(): void {
+    if (session.clip.hasPicture()) {
+      try { drawClipFrame(el.rv, reviewFrame(el.rv)); } catch { /* a frame still decoding */ }
+      const at = player.time();
+      const shown = session.clip.annotationsAt(at);
+      drawAnnotations(ctx, el.cv.width, el.cv.height, shown, null, {
+        at, total: session.clip.total(), seconds: DISSOLVE_S,
+      }, undefined, pictureFor(ctx, shown));
+    } else {
+      drawSoundOnly();
+    }
+  }
+
+  /**
+   * Draw what the playhead holds again — the card, when the preview is on it, or the frame —
+   * after something behind it moved: a word, a logo or the switch to add the card changes the
+   * timeline's head, and the picture has to follow without seeking.
+   */
+  repaint(): void {
+    if (currentPhase() !== 'review' || el.rv.readyState < 1) return;
+    if (this.showingCard) this.drawCardFrame();
+    else this.drawFrame();
+  }
+
+  private stopCard(): void {
+    this.cardLeft = 0;
+    if (this.cardRaf !== null) { cancelAnimationFrame(this.cardRaf); this.cardRaf = null; }
+  }
+
   pause(): void {
     this.stopReverse();
+    this.stopCard();
     this.playing = false;
     this.askedSkip = 0;
     this.seekSince = 0;
@@ -160,6 +276,8 @@ export class Playback {
 
   reset(): void {
     this.stopReverse();
+    this.stopCard();
+    this.showingCard = false;
     this.playing = false;
     this.askedSkip = 0;
     this.joinFaded = false;
@@ -175,19 +293,25 @@ export class Playback {
   seek(time: number): void {
     if (currentPhase() !== 'review' || el.rv.readyState < 1) return;
     this.stopReverse();
+    this.stopCard();
     const t = clampToClip(time, 0, session.clip.total());
     this.askedSkip = 0;
     resetSounds();
+    this.showingCard = false;
     this.updatePlayhead(t);
     if (this.playing) void player.seek(t);
     else             void player.seekAndDraw(t);
   }
 
-  // The playhead is shown in timeline time: a cut stretch has no width on screen,
-  // so the head must not sit over it.
+  // The playhead is shown in timeline time: the card at the head, then the recording with
+  // its cuts closed up, so the head sits where the timeline draws it.
   private updatePlayhead(time?: number): void {
-    const source = time ?? player.time();
-    const kept = keptOf(source);
+    this.updatePlayheadKept(keptOf(time ?? player.time()));
+  }
+
+  // The playhead at a moment of the timeline in its own seconds — card included — which is
+  // how the card region, with no recording frame under it, is shown.
+  private updatePlayheadKept(kept: number): void {
     const total = keptLengthNow();
     const pct = total > 0 ? (kept / total) * 100 : 0;
     el.playhead.style.left = Math.max(0, Math.min(pct, 100)).toFixed(2) + '%';
@@ -273,6 +397,7 @@ export class Playback {
     }
 
     const hasPicture = session.clip.hasPicture();
+    this.showingCard = false;              // the recording is what is on the preview now
     try {
       // A sound-only clip has no picture to play: the preview keeps saying what the file
       // holds while its sound comes from the element.
@@ -299,12 +424,33 @@ export class Playback {
   }
 
   // One step of the reverse run: the kept time the clock says has gone by, drawn as the
-  // frame it falls on. A seek that fails still schedules the next, so a run is never left
-  // stuck mid-way.
+  // frame it falls on. Through the card at the head — which holds no video — the card is
+  // drawn instead, and the run carries on to the very start. A seek that fails still
+  // schedules the next, so a run is never left stuck mid-way.
   private reverseLoop(): void {
     if (!this.reversing) return;
     const kept = this.revFrom - (Date.now() - this.revAt) / 1000;
     if (kept <= 0) { this.finishReverse(); return; }
+    const card = cardSecondsNow();
+    if (card > 0 && kept < card) {
+      // The card's backdrop is brought in once, then held; seeking it every frame would ask
+      // the element for the position it already has.
+      if (this.revCard) {
+        this.drawCardFrame();
+        this.updatePlayheadKept(kept);
+        this.revRaf = requestAnimationFrame(() => this.reverseLoop());
+        return;
+      }
+      this.revCard = true;
+      void player.seek(cardFrameSource()).then(() => {
+        if (!this.reversing) return;
+        this.drawCardFrame();
+        this.updatePlayheadKept(kept);
+        this.revRaf = requestAnimationFrame(() => this.reverseLoop());
+      });
+      return;
+    }
+    this.revCard = false;
     const source = sourceOf(kept);
     const next = (): void => {
       if (!this.reversing) return;
@@ -317,6 +463,13 @@ export class Playback {
   private finishReverse(): void {
     this.stopReverse();
     this.askedSkip = 0;
+    // Rewound to the very head: the card, when the clip wears one, and otherwise the frame.
+    if (cardSecondsNow() > 0) {
+      this.updatePlayheadKept(0);
+      this.showCard();
+      this.updateTransport();
+      return;
+    }
     this.updatePlayhead(0);
     void player.seekAndDraw(0);
     this.updateTransport();
@@ -324,6 +477,7 @@ export class Playback {
 
   private stopReverse(): void {
     this.reversing = false;
+    this.revCard = false;
     if (this.revRaf !== null) { cancelAnimationFrame(this.revRaf); this.revRaf = null; }
   }
 

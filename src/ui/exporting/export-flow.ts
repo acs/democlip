@@ -14,7 +14,7 @@ import { sidecarNameFor, writeSidecar } from '../../infra/annotation-sidecar.js'
 import { clock } from '../../infra/clock.js';
 import { images } from '../../infra/images.js';
 import { frameRenderer } from './frame-renderer.js';
-import { introFor } from './intro.js';
+import { cardNow } from '../clip/clip.js';
 import { el, setStatus, toast } from '../dom.js';
 import { beginEncoding, endEncoding, encodingAt } from '../clip/timeline-ui.js';
 import { playback } from '../clip/playback.js';
@@ -61,11 +61,11 @@ export async function doExport(target: ExportTarget = 'webm', annotations: Annot
   // The export draws frames in a tight loop, so it waits once, here, for every picture
   // an image annotation needs to be decoded. A picture not decoded draws nothing.
   await images.ready();
-  // Whether the clip asks for a title card at the head of the file — its own property,
-  // read once here and handed to the export, which carries it in the plan. Its logo, if it
-  // wears one, is decoded before the first frame rather than during it. A clip whose kept
-  // stretches have no picture has no card to draw, and its file is the sound alone.
-  const intro = session.clip.keepsPicture() ? introFor(session.clip) : null;
+  // Whether the clip asks for a title card at the head of the file — its own timeline's head,
+  // the same card the review shows, read here and handed to the export. Its logo, if it wears
+  // one, is decoded before the first frame rather than during it. A clip whose kept stretches
+  // have no picture has no card to draw, and its file is the sound alone.
+  const intro = cardNow();
   await frameRenderer.prepare(intro);
   const outcome = await exportVideo.run(target, {
     annotations,
