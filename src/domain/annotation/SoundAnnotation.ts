@@ -82,6 +82,14 @@ export class SoundAnnotation extends Annotation {
     return new SoundAnnotation(this.id, span, this.geometry);
   }
 
+  /**
+   * A change with nothing to change: a sound is heard, not drawn, so how strongly it would be
+   * painted means nothing and it answers itself rather than carrying a value no renderer reads.
+   */
+  withOpacity(): SoundAnnotation {
+    return this;
+  }
+
   /** The same annotation playing another stock sound — what the preferences' `with` calls. */
   withSound(sound: unknown): SoundAnnotation | null {
     const wanted = name(sound);

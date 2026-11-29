@@ -18,6 +18,7 @@
 
 import { Span } from '../clip/Span.js';
 import { DEFAULT_ANNOTATION_COLOUR, colourOf, type AnnotationColour } from './AnnotationColour.js';
+import { DEFAULT_OPACITY, opacityOf } from './AnnotationOpacity.js';
 import {
   Annotation, newAnnotationId,
   type AnnotationHandle, type HandleOptions, type PictureSize, type Point, type StoredAnnotation,
@@ -62,9 +63,9 @@ export class Magnifier extends Annotation {
 
   private constructor(
     id: string, span: Span, readonly geometry: MagnifierGeometry,
-    readonly colour: AnnotationColour,
+    readonly colour: AnnotationColour, opacity: number,
   ) {
-    super(id, span, Magnifier.id);
+    super(id, span, Magnifier.id, opacity);
   }
 
   /**
@@ -75,6 +76,7 @@ export class Magnifier extends Annotation {
   static create(
     span: Span, geometry: MagnifierGeometry,
     id: string = newAnnotationId(), colour: AnnotationColour = Magnifier.DEFAULT_COLOUR,
+    opacity: number = DEFAULT_OPACITY,
   ): Magnifier | null {
     const asked = num(geometry?.radius);
     if (asked < MIN_RADIUS) return null;
@@ -89,7 +91,7 @@ export class Magnifier extends Annotation {
     const radius = Math.min(asked, MAX_RADIUS, room);
     if (!(radius >= MIN_RADIUS)) return null;
 
-    return new Magnifier(id, span, { x, y, radius, zoom }, colourOf(colour, Magnifier.DEFAULT_COLOUR));
+    return new Magnifier(id, span, { x, y, radius, zoom }, colourOf(colour, Magnifier.DEFAULT_COLOUR), opacity);
   }
 
   /** Rebuild one from what was written down. Null when it is not a lens this build can use. */
@@ -98,7 +100,7 @@ export class Magnifier extends Annotation {
     if (!g) return null;
     return Magnifier.create(Span.of(stored.s, stored.e), {
       x: g.x as number, y: g.y as number, radius: g.radius as number, zoom: g.zoom as number,
-    }, stored.id, colourOf(g.colour, Magnifier.DEFAULT_COLOUR));
+    }, stored.id, colourOf(g.colour, Magnifier.DEFAULT_COLOUR), opacityOf(stored.opacity, DEFAULT_OPACITY));
   }
 
   /** Is this worth keeping, and does it sit wholly inside the picture? */
@@ -113,14 +115,19 @@ export class Magnifier extends Annotation {
 
   /** The same lens, same shape and stretch, in another rim colour. */
   withColour(colour: AnnotationColour): Magnifier {
-    return new Magnifier(this.id, this.span, this.geometry, colourOf(colour, Magnifier.DEFAULT_COLOUR));
+    return new Magnifier(this.id, this.span, this.geometry, colourOf(colour, Magnifier.DEFAULT_COLOUR), this.opacity);
+  }
+
+  /** The same lens, same shape and stretch, drawn more or less strongly. */
+  withOpacity(opacity: number): Magnifier {
+    return new Magnifier(this.id, this.span, this.geometry, this.colour, opacity);
   }
 
   /** The same lens at another zoom; null when it is not a value the kind accepts. */
   withZoom(zoom: number): Magnifier | null {
     if (!Number.isFinite(zoom) || zoom < MIN_ZOOM || zoom > MAX_ZOOM) return null;
     if (zoom === this.geometry.zoom) return this;
-    return new Magnifier(this.id, this.span, { ...this.geometry, zoom }, this.colour);
+    return new Magnifier(this.id, this.span, { ...this.geometry, zoom }, this.colour, this.opacity);
   }
 
   /** Two grips on the horizontal rim, on the pixel circle the renderer draws. */
@@ -151,24 +158,24 @@ export class Magnifier extends Annotation {
     const asked = Math.hypot((to.x - x) * w, (to.y - y) * h) / shorter;
     const room = Math.min(x, 1 - x, y, 1 - y);
     const radius = clamp(asked, MIN_RADIUS, Math.min(MAX_RADIUS, room));
-    return new Magnifier(this.id, this.span, { x, y, radius, zoom }, this.colour);
+    return new Magnifier(this.id, this.span, { x, y, radius, zoom }, this.colour, this.opacity);
   }
 
   movedBy(dx: number, dy: number): Magnifier | null {
     const { x, y, radius, zoom } = this.geometry;
     const nextX = clamp(x + dx, radius, 1 - radius);
     const nextY = clamp(y + dy, radius, 1 - radius);
-    return new Magnifier(this.id, this.span, { x: nextX, y: nextY, radius, zoom }, this.colour);
+    return new Magnifier(this.id, this.span, { x: nextX, y: nextY, radius, zoom }, this.colour, this.opacity);
   }
 
   withSpan(span: Span): Magnifier {
     // The stretch says when it is shown, not what shape it is, so it can never make a
     // lens unusable — the circle is untouched.
-    return new Magnifier(this.id, span, this.geometry, this.colour);
+    return new Magnifier(this.id, span, this.geometry, this.colour, this.opacity);
   }
 
   duplicated(span: Span): Magnifier {
-    return new Magnifier(newAnnotationId(), span, this.geometry, this.colour);
+    return new Magnifier(newAnnotationId(), span, this.geometry, this.colour, this.opacity);
   }
 
   /** Is a point (fractions of the picture) inside the lens, within `tolerancePx`? */
@@ -185,6 +192,7 @@ export class Magnifier extends Annotation {
       s: this.span.s,
       e: this.span.e,
       geometry: { ...this.geometry, colour: this.colour },
+      opacity: this.opacity,
     };
   }
 }

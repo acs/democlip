@@ -204,6 +204,7 @@ export const en_UK = {
   'annotation.kind.sound.title': 'Add a sound over this section',
   'annotation.kind.generic': 'Annotation',
   'annotation.property.colour': 'Colour',
+  'annotation.property.opacity': 'Opacity',
   'annotation.property.zoom': 'Zoom',
   'annotation.property.sound': 'Sound',
   'annotation.property.words': 'Words',

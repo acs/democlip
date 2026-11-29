@@ -104,7 +104,7 @@ classDiagram
         cuts
     }
     class Annotation {
-        kind · span · geometry
+        kind · span · geometry · opacity
     }
     class ExportPlan {
         pieces · steps
@@ -168,6 +168,7 @@ plugin — picking, moving, resizing, copying, deleting and undoing come for fre
 | [[annotation-layer]] | annotation layer | the one place an annotation is drawn — by playback and by the export alike | `ui/annotating/annotation-layer.ts` |
 | [[annotation-lane]] | annotation lane | the timeline row where each annotation is found, in kept time | `ui/annotating/annotation-lane.ts` |
 | [[properties-inspector]] | properties inspector | the one surface that edits a picked annotation's properties | `ui/annotating/properties-inspector.ts` |
+| [[opacity]] | opacity | how strongly a drawn annotation is painted; fully opaque unless chosen | `domain/annotation/AnnotationOpacity.ts` |
 | [[arrow]] | arrow | the first kind: a line with a head, given by `from` and `to` | `domain/annotation/Arrow.ts` |
 | [[image-annotation]] | image annotation | a chosen picture over the picture, a rect keeping proportions | `domain/annotation/ImageAnnotation.ts` |
 | [[text-annotation]] | text annotation | a line of text over the picture, a box that scales with its font | `domain/annotation/TextAnnotation.ts` |
@@ -175,7 +176,9 @@ plugin — picking, moving, resizing, copying, deleting and undoing come for fre
 | [[magnifier]] | magnifier | a lens over a detail, showing it enlarged and dimming the rest | `domain/annotation/Magnifier.ts` |
 
 A **sound annotation** is the kind that is heard and not drawn; a **magnifier** is the
-kind that reads the picture beneath it. Both are ordinary kinds in every other way.
+kind that reads the picture beneath it. Both are ordinary kinds in every other way. How
+strongly a drawn annotation is painted is its [[opacity]] — a value of the annotation,
+fully opaque unless chosen, and one a **sound** does not carry because nothing is drawn.
 
 ## What a clip says about itself — branding
 

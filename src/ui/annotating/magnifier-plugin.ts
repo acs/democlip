@@ -19,6 +19,7 @@ import { Magnifier, DEFAULT_ZOOM, MAX_ZOOM, MIN_ZOOM, ZOOM_STEP } from '../../do
 import { isColour } from '../../domain/annotation/AnnotationColour.js';
 import type { Annotation } from '../../domain/annotation/Annotation.js';
 import { registerRenderer, type AnnotationRenderer } from './annotation-layer.js';
+import { opacityProperty } from './opacity-property.js';
 import { t } from '../i18n/index.js';
 import {
   registerPlugin,
@@ -57,7 +58,7 @@ export class MagnifierPlugin implements AnnotationPlugin, AnnotationRenderer<Ann
   /** It reads the picture: the layer copies the frame for it and draws it first. */
   readonly readsPicture = true;
 
-  /** What can be changed after it is placed: the rim colour and the zoom. */
+  /** What can be changed after it is placed: the rim colour, how strongly it is drawn, and the zoom. */
   readonly properties: readonly AnnotationProperty[] = [
     {
       id: 'colour',
@@ -67,6 +68,7 @@ export class MagnifierPlugin implements AnnotationPlugin, AnnotationRenderer<Ann
       with: (annotation, value) =>
         annotation instanceof Magnifier && isColour(value) ? annotation.withColour(value) : null,
     },
+    opacityProperty(),
     {
       id: 'zoom',
       label: 'Zoom',

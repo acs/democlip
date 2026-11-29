@@ -1,10 +1,12 @@
 // The clip's **watermark**: the logo it wears, drawn over the whole of its picture.
 //
 // A clip that wears a **logo** wears it as a watermark too — an image annotation over the whole
-// clip, which the review shows, the lane lists and every export draws — and under it, at half its
-// height, its **title**, in the clip's **annotation colour** like any other text. The proof that
-// each is *drawn* is a pixel count: two files with the same card and the same clip, decoded at the
-// same moment of the clip's own body — where the only thing that differs is the mark, or the line.
+// clip, which the review shows, the lane lists and every export draws — and under it, much
+// smaller, its **title**, in the clip's **annotation colour** like any other text. Both are laid
+// over the picture at **half strength**, so the branding does not compete with the recording. The
+// proof that each is *drawn* is a pixel count: two files with the same card and the same clip,
+// decoded at the same moment of the clip's own body — where the only thing that differs is the
+// mark, or the line.
 
 import { expect, test, type Page } from '@playwright/test';
 import { boot } from '../helpers/app.js';
@@ -83,22 +85,24 @@ async function clipWithTheCard(page: Page, app: ReturnType<typeof boot>): Promis
 const watermarkRect = (page: Page) => page.evaluate(async url => {
   const { session } = await import(/* @vite-ignore */ url);
   const worn = session.clip.watermarks().find((one: { kind: string }) => one.kind === 'image') as {
+    opacity: number;
     geometry: { x: number; y: number; width: number; height: number; imageId: string };
   } | undefined;
   if (!worn) return null;
   const { x, y, width, height, imageId } = worn.geometry;
-  return { x, y, width, height, imageId };
+  return { x, y, width, height, imageId, opacity: worn.opacity };
 }, HOOKS);
 
 /** The title line's box, as fractions of the picture, read from the clip's own model. */
 const watermarkTitleRect = (page: Page) => page.evaluate(async url => {
   const { session } = await import(/* @vite-ignore */ url);
   const worn = session.clip.watermarks().find((one: { kind: string }) => one.kind === 'text') as {
+    opacity: number;
     geometry: { x: number; y: number; width: number; height: number; text: string };
   } | undefined;
   if (!worn) return null;
   const { x, y, width, height, text } = worn.geometry;
-  return { x, y, width, height, text };
+  return { x, y, width, height, text, opacity: worn.opacity };
 }, HOOKS);
 
 test('a clip that wears a logo wears it as a watermark, with its title under it, and the lane lists both', async ({ page }) => {
@@ -114,16 +118,20 @@ test('a clip that wears a logo wears it as a watermark, with its title under it,
   const marked = await exportFile(page, '#exp-webm');
   expect(await frameDiff(page, bare, marked, 'video/webm', IN_THE_CLIP, WATERMARK_BAND)).toBeGreaterThan(300);
 
-  // The line: under the mark, half its height, right-aligned with it so the block reads as
-  // one — a subtitle to the mark, not a second heading beside it.
+  // The line: under the mark, much smaller than it, right-aligned with it so the block reads
+  // as one — a caption to the mark, not a second heading beside it — and at half strength, as
+  // the mark is, so the whole watermark sits lightly over the picture.
   await setTitle(page, 'A demo');
   await expect(page.locator('#tl-annots .tl-annot')).toHaveCount(2);
   const mark = await watermarkRect(page);
   const title = await watermarkTitleRect(page);
   if (!mark || !title) throw new Error('no watermark');
+  expect(mark.opacity).toBe(0.5);
+  expect(title.opacity).toBe(0.5);
   expect(title.text).toBe('A demo');
   expect(title.y).toBeGreaterThanOrEqual(mark.y + mark.height);
-  expect(title.height).toBeCloseTo(mark.height * 0.5, 5);
+  expect(title.height).toBeCloseTo(mark.height * 0.3, 5);
+  expect(title.height).toBeLessThan(mark.height * 0.5);
   expect(title.x + title.width).toBeCloseTo(mark.x + mark.width, 5);
 
   // And it is drawn: the band under the mark is not the same picture any more.
@@ -142,9 +150,10 @@ test('a clip that wears a logo wears it as a watermark, with its title under it,
   expect(repainted!.y).toBeCloseTo(title.y, 5);
 
   // And the file carries the new colour: exported again, the band the line is drawn in differs
-  // from the red line's own file.
+  // from the red line's own file. The line is small and at half strength, so few of its pixels
+  // differ by more than the helper's threshold — but a real change, not none.
   const recoloured = await exportFile(page, '#exp-webm');
-  expect(await frameDiff(page, withTitle, recoloured, 'video/webm', IN_THE_CLIP, TITLE_BAND)).toBeGreaterThan(50);
+  expect(await frameDiff(page, withTitle, recoloured, 'video/webm', IN_THE_CLIP, TITLE_BAND)).toBeGreaterThan(20);
 
   // It goes with the title: cleared, the line goes and the mark stays.
   await setTitle(page, '');

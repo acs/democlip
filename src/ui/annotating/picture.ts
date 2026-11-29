@@ -104,6 +104,13 @@ export function placePicture(
 export const WATERMARK = { width: 0.07, maxHeight: 0.09, margin: 0.03 };
 
 /**
+ * How strongly the **watermark** is drawn: **half strength**, so the clip's branding sits over
+ * every frame without competing with the recording under it. The same for the mark and the line,
+ * so the block reads as one thing laid over the picture.
+ */
+export const WATERMARK_OPACITY = 0.5;
+
+/**
  * The geometry for the clip's **watermark** mark: the app-served logo, kept as bytes under
  * `imageId` (`src/infra/images.ts`), placed small in the top-right corner with its own
  * proportions kept.
@@ -127,18 +134,19 @@ export function placeWatermark(
 }
 
 /**
- * The clip's **title** under the mark: **half** the height the mark is drawn at — a subtitle, not
- * a second heading — and how far below it the line sits, both as fractions of the picture's
- * height. Half reads as a caption beside a mark; a larger fraction left the line nearly as tall as
- * the mark and, being the words, far wider, so it dominated the corner instead of naming it.
+ * The clip's **title** under the mark: a **small fraction of the height the mark is drawn at** —
+ * a caption, not a second heading — and how far below it the line sits, both as fractions of the
+ * picture's height. The line is kept well under the mark so it names the corner without
+ * competing with it; a larger fraction left the line nearly as tall as the mark and, being the
+ * words, far wider, so it dominated the corner instead of naming it.
  */
-export const WATERMARK_TITLE = { scale: 0.5, gap: 0.015 };
+export const WATERMARK_TITLE = { scale: 0.3, gap: 0.015 };
 
 /**
- * The clip's **title** as the line of the watermark: **half** the height the mark is drawn at, and
- * right-aligned with it. `mark` is the mark's box when the clip wears one, so the line sits a gap
- * below it — and null when the clip has a title but no mark, where the line stands on its own in
- * the corner, half the height the mark would have been.
+ * The clip's **title** as the line of the watermark: a small fraction of the height the mark is
+ * drawn at, and right-aligned with it. `mark` is the mark's box when the clip wears one, so the
+ * line sits a gap below it — and null when the clip has a title but no mark, where the line stands
+ * on its own in the corner, the same small fraction of the height the mark would have been.
  *
  * `measure` is handed the words and the size and answers their width, as a fraction of the
  * picture: the measuring is the view's (it needs a canvas), so the placement itself stays free of

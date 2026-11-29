@@ -201,6 +201,7 @@ export const es_ES: Record<TranslationKey, string> = {
   'annotation.kind.sound.title': 'Añade un sonido sobre esta sección',
   'annotation.kind.generic': 'Anotación',
   'annotation.property.colour': 'Color',
+  'annotation.property.opacity': 'Opacidad',
   'annotation.property.zoom': 'Aumento',
   'annotation.property.sound': 'Sonido',
   'annotation.property.words': 'Palabras',

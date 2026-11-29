@@ -140,13 +140,17 @@ export function drawAnnotations(
   for (const annotation of drawOrder(annotations)) {
     const renderer = renderers.get(annotation.kind);
     if (!renderer) continue;
-    const alpha = dissolve && dissolve.total > 0
+    const fade = dissolve && dissolve.total > 0
       ? annotation.span.fadeAt(dissolve.at / dissolve.total, dissolve.seconds / dissolve.total)
       : 1;
+    // The annotation's own strength, laid over the picture, is composed with the dissolve
+    // so a mark that fades in is never more solid than its opacity allows.
+    const strength = Number.isFinite(annotation.opacity) ? annotation.opacity : 1;
+    const alpha = fade * strength;
     if (alpha <= 0) continue;                 // not on the picture yet, or already off it
     if (alpha < 1) {
-      // Blend it over the picture for its first and last moments, so it does not
-      // pop on or off — the same softness as a take's join.
+      // Blend it over the picture for its first and last moments, or for the whole of a
+      // stretch at less than full strength, so it does not pop on or off.
       ctx.save();
       ctx.globalAlpha = alpha;
       renderer.draw(ctx, annotation, w, h, picture);

@@ -80,3 +80,50 @@ describe('annotation duration', () => {
     expect(resized.geometry.imageId).toBe('p1');
   });
 });
+
+describe('annotation opacity', () => {
+  const arrow = (opacity?: number): Arrow => {
+    const made = Arrow.create(Span.of(0.2, 0.4), { x: 0.3, y: 0.3 }, { x: 0.6, y: 0.6 }, undefined, undefined, opacity);
+    if (!made) throw new Error('no arrow');
+    return made;
+  };
+
+  it('is fully opaque unless told otherwise', () => {
+    expect(arrow().opacity).toBe(1);
+  });
+
+  it('draws the same annotation more or less strongly, keeping what the kind carries', () => {
+    const before = arrow();
+    const faint = before.withOpacity(0.5) as Arrow;
+    expect(faint.opacity).toBe(0.5);
+    expect(faint.id).toBe(before.id);
+    expect(faint.colour).toBe(before.colour);
+    expect(faint.from).toEqual(before.from);
+    expect(faint.to).toEqual(before.to);
+  });
+
+  it('clamps a value outside the range rather than drawing nothing', () => {
+    expect(arrow().withOpacity(0).opacity).toBeGreaterThan(0);
+    expect(arrow().withOpacity(5).opacity).toBe(1);
+  });
+
+  it('is carried by every rebuild, so moving or resizing never makes it solid again', () => {
+    const faint = arrow(0.5);
+    expect((faint.movedBy(0.1, 0) as Arrow).opacity).toBe(0.5);
+    expect((faint.withHandle('to', { x: 0.9, y: 0.9 }) as Arrow).opacity).toBe(0.5);
+    expect((faint.withSpan(Span.of(0, 1)) as Arrow).opacity).toBe(0.5);
+    expect((faint.duplicated(Span.of(0, 1)) as Arrow).opacity).toBe(0.5);
+  });
+
+  it('is written down with the annotation and read back', () => {
+    const faint = arrow(0.5);
+    expect(faint.stored().opacity).toBe(0.5);
+    expect(Arrow.restore(faint.stored())?.opacity).toBe(0.5);
+  });
+
+  it('reads a clip written before opacity existed as fully opaque', () => {
+    const stored = { ...arrow().stored(), opacity: undefined };
+    expect(Arrow.restore(stored)?.opacity).toBe(1);
+    expect(Arrow.restore({ ...stored, opacity: 4 })?.opacity).toBe(1);
+  });
+});

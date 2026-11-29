@@ -18,6 +18,7 @@
 // how it *looks* is the plugin's renderer, under the same id.
 
 import { Span } from '../clip/Span.js';
+import { DEFAULT_OPACITY, opacityOf } from './AnnotationOpacity.js';
 import {
   Annotation, newAnnotationId,
   type AnnotationHandle, type HandleOptions, type Point, type StoredAnnotation,
@@ -65,22 +66,25 @@ function rect(x: unknown, y: unknown, width: unknown, height: unknown): { x: num
 export class ImageAnnotation extends Annotation {
   static readonly id = 'image';
 
-  private constructor(id: string, span: Span, readonly geometry: ImageGeometry) {
-    super(id, span, ImageAnnotation.id);
+  private constructor(id: string, span: Span, readonly geometry: ImageGeometry, opacity: number) {
+    super(id, span, ImageAnnotation.id, opacity);
   }
 
   /**
    * A new image, its rect pulled inside the picture. Null when it is too small to be
    * worth keeping, or carries no picture id — a stray one is not an image.
    */
-  static create(span: Span, geometry: ImageGeometry, id: string = newAnnotationId()): ImageAnnotation | null {
+  static create(
+    span: Span, geometry: ImageGeometry, id: string = newAnnotationId(),
+    opacity: number = DEFAULT_OPACITY,
+  ): ImageAnnotation | null {
     const r = rect(geometry?.x, geometry?.y, geometry?.width, geometry?.height);
     const image = new ImageAnnotation(id, span, {
       imageId: String(geometry?.imageId ?? ''),
       ...r,
       imageAspect: positive(geometry?.imageAspect),
       pictureAspect: positive(geometry?.pictureAspect),
-    });
+    }, opacity);
     return image.isUsable ? image : null;
   }
 
@@ -92,7 +96,7 @@ export class ImageAnnotation extends Annotation {
       imageId: String(g.imageId ?? ''),
       x: g.x as number, y: g.y as number, width: g.width as number, height: g.height as number,
       imageAspect: g.imageAspect as number, pictureAspect: g.pictureAspect as number,
-    }, stored.id);
+    }, stored.id, opacityOf(stored.opacity, DEFAULT_OPACITY));
   }
 
   /** Is this worth keeping, or too small to draw? */
@@ -138,27 +142,32 @@ export class ImageAnnotation extends Annotation {
     return ImageAnnotation.create(this.span, {
       imageId: this.geometry.imageId,
       x: left, y: top, width: w, height: h, imageAspect, pictureAspect,
-    }, this.id);
+    }, this.id, this.opacity);
   }
 
   movedBy(dx: number, dy: number): ImageAnnotation | null {
     const { x, y, width, height, imageId, imageAspect, pictureAspect } = this.geometry;
     return ImageAnnotation.create(this.span, {
       imageId, x: x + dx, y: y + dy, width, height, imageAspect, pictureAspect,
-    }, this.id);
+    }, this.id, this.opacity);
+  }
+
+  /** The same image, same rect and stretch, drawn more or less strongly. */
+  withOpacity(opacity: number): ImageAnnotation {
+    return new ImageAnnotation(this.id, this.span, this.geometry, opacity);
   }
 
   withSpan(span: Span): ImageAnnotation {
     // The stretch says when it is shown, not what shape it is, so it can never make an
     // image unusable — the rect is untouched.
-    return new ImageAnnotation(this.id, span, this.geometry);
+    return new ImageAnnotation(this.id, span, this.geometry, this.opacity);
   }
 
   duplicated(span: Span): ImageAnnotation {
     // Built straight rather than through `create`: this came from an image already
     // inside the picture and worth keeping. It carries the same `imageId`, so a copy is
     // numbers, not megabytes.
-    return new ImageAnnotation(newAnnotationId(), span, this.geometry);
+    return new ImageAnnotation(newAnnotationId(), span, this.geometry, this.opacity);
   }
 
   hitTest(x: number, y: number): boolean {
@@ -173,6 +182,7 @@ export class ImageAnnotation extends Annotation {
       s: this.span.s,
       e: this.span.e,
       geometry: this.geometry,
+      opacity: this.opacity,
     };
   }
 }

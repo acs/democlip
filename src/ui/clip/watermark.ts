@@ -1,12 +1,13 @@
 // The watermark: the marks the clip wears over the whole of its picture.
 //
 // A clip that wears a **logo** wears it as a **watermark** — the same mark, over the whole clip
-// rather than only on the card at its head — and under it, at **half its height**, its **title**
-// when it has one. Both are ordinary annotations of the kinds the app already has: the mark an **image
-// annotation** whose picture is a file the app serves itself, the title a **line of text**. So
-// they show on the timeline lane, can be picked, moved, resized and edited exactly as anything
-// else the person places, are kept with the clip and are drawn into every export — and no kind
-// has to know it is one.
+// rather than only on the card at its head — and under it, much smaller, its **title**
+// when it has one. Both are laid over the picture at **half strength**, so the branding is on every
+// frame without competing with the recording under it. Both are ordinary annotations of the kinds
+// the app already has: the mark an **image annotation** whose picture is a file the app serves
+// itself, the title a **line of text**. So they show on the timeline lane, can be picked, moved,
+// resized and edited exactly as anything else the person places, are kept with the clip and are
+// drawn into every export — and no kind has to know it is one.
 //
 // Which annotations are the watermark is the **clip's** own fact (`Clip.watermarks()`,
 // `Clip.setWatermarks()`): it keeps their ids and writes them down with itself, so nothing inside
@@ -30,7 +31,7 @@ import { TextAnnotation } from '../../domain/annotation/TextAnnotation.js';
 import type { Annotation } from '../../domain/annotation/Annotation.js';
 import { images } from '../../infra/images.js';
 import { logoFile, logoPictureId } from '../logos.js';
-import { placeWatermark, placeWatermarkTitle } from '../annotating/picture.js';
+import { placeWatermark, placeWatermarkTitle, WATERMARK_OPACITY } from '../annotating/picture.js';
 import { measureTextWidth } from '../annotating/text-plugin.js';
 import { annotationColour } from './clip-properties.js';
 
@@ -130,7 +131,7 @@ async function applyWatermark(what: WatermarkChange): Promise<void> {
     if (aspect > 0) {
       mark = wornMark && wornMark.geometry.imageId === imageId
         ? wornMark
-        : ImageAnnotation.create(Span.of(0, 1), placeWatermark(imageId, aspect, picture), WATERMARK_ID);
+        : ImageAnnotation.create(Span.of(0, 1), placeWatermark(imageId, aspect, picture), WATERMARK_ID, WATERMARK_OPACITY);
     }
   }
 
@@ -148,6 +149,7 @@ async function applyWatermark(what: WatermarkChange): Promise<void> {
       placeWatermarkTitle(title, mark?.geometry ?? null, (text, height) => measureTextWidth(text, height, picture)),
       WATERMARK_TITLE_ID,
       colour,
+      WATERMARK_OPACITY,
     );
     line = placed && placed.colour !== colour ? placed.withColour(colour) : placed;
   }

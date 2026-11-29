@@ -32,13 +32,13 @@ function context(drags: Array<{ from: { x: number; y: number }; to: { x: number;
 }
 
 describe('the magnifier plugin', () => {
-  it('is registered, reads the picture, and offers its colour and its zoom', () => {
+  it('is registered, reads the picture, and offers its colour, its opacity and its zoom', () => {
     const plugin = pluginOf('magnifier');
     expect(plugin?.action.label).toBe('Magnifier');
     expect(plugin?.renderer.readsPicture).toBe(true);
-    expect(plugin?.properties?.map(property => property.id)).toEqual(['colour', 'zoom']);
+    expect(plugin?.properties?.map(property => property.id)).toEqual(['colour', 'opacity', 'zoom']);
 
-    const zoom = plugin!.properties![1];
+    const zoom = plugin!.properties![2];
     expect(zoom.control).toBe('number');
     expect(zoom.suffix).toBe('×');
     expect(zoom.step).toBe(0.5);
@@ -76,14 +76,18 @@ describe('the magnifier plugin', () => {
     expect(abandoned[1]).toContain('wider circle');
   });
 
-  it('changes its rim colour and its zoom through the properties, and refuses a zoom outside the range', () => {
+  it('changes its rim colour, its opacity and its zoom through the properties, and refuses a zoom outside the range', () => {
     const lens = Magnifier.create(Span.of(0.2, 0.4), { x: 0.5, y: 0.5, radius: 0.2, zoom: 2 })!;
-    const [colour, zoom] = propertiesOf(lens);
+    const [colour, opacity, zoom] = propertiesOf(lens);
 
     expect(colour.value(lens)).toBe(Magnifier.DEFAULT_COLOUR);
     expect(colour.with(lens, '#3182ce')).toBeInstanceOf(Magnifier);
     expect((colour.with(lens, '#3182ce') as Magnifier).colour).toBe('#3182ce');
     expect(colour.with(lens, 'nonsense')).toBeNull();
+
+    expect(opacity.value(lens)).toBe('100');
+    expect((opacity.with(lens, '50') as Magnifier).opacity).toBe(0.5);
+    expect(opacity.with(lens, '0')).toBeNull();
 
     expect(zoom.value(lens)).toBe('2');
     expect((zoom.with(lens, '3') as Magnifier).geometry.zoom).toBe(3);
