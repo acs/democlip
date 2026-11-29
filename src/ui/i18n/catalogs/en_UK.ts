@@ -57,6 +57,8 @@ export const en_UK = {
   // The timeline
   'timeline.play.aria': 'Play',
   'timeline.play.title': 'Play / pause',
+  'timeline.rewind.aria': 'Rewind',
+  'timeline.rewind.title': 'Play the clip backwards',
   'timeline.label': 'Timeline',
   'timeline.now': 'NOW',
   'timeline.encoding': 'ENCODING',

@@ -147,7 +147,7 @@ test('a section becomes a cut, one undo puts it back, and the clip is kept with 
   await expect.poll(() => canvasSize(page)).toEqual({ width: 1280, height: 720 });
 });
 
-test('P plays the clip forwards and R runs the same frames backwards', async ({ page }) => {
+test('P plays the clip forwards and R — or the rewind button — runs the frames backwards', async ({ page }) => {
   // Both directions of the transport, which is how a cut's edge is found exactly: the
   // frames move one way on P and the other on R, each toggle stopping where it is.
   const app = boot(page);
@@ -173,9 +173,9 @@ test('P plays the clip forwards and R runs the same frames backwards', async ({ 
     await page.waitForTimeout(250);
     return Math.abs((await at()) - before) < 0.05;
   }, { timeout: 5_000 }).toBe(true);
-  await park(0);
 
   // P plays forwards, as the ▶ button does; P again stops where the playhead is.
+  await park(0);
   await page.keyboard.press('p');
   await expect.poll(at, { timeout: 3_000 }).toBeGreaterThan(0.4);
   await page.keyboard.press('p');
@@ -183,16 +183,24 @@ test('P plays the clip forwards and R runs the same frames backwards', async ({ 
   await page.waitForTimeout(300);
   expect(Math.abs((await at()) - stopped)).toBeLessThan(0.2);
 
-  // R runs the frames backwards from where the playhead is, and toggles: R again holds
-  // the frame it has reached rather than running on.
-  await page.keyboard.press('r');
-  await expect.poll(at, { timeout: 3_000 }).toBeLessThan(stopped - 0.2);
-  await page.keyboard.press('r');
+  // The rewind button, before ▶, is the same transport the other way: it runs the frames
+  // backwards, and toggles — pressed again it holds the frame it has reached.
+  await park(2.5);
+  await page.locator('#rew-btn').click();
+  await expect.poll(at, { timeout: 3_000 }).toBeLessThan(2.3);
+  await expect(page.locator('#rew-btn')).toHaveAttribute('aria-label', 'Pause');
+  await page.locator('#rew-btn').click();
   const held = await at();
   await page.waitForTimeout(300);
   expect(Math.abs((await at()) - held)).toBeLessThan(0.2);
 
-  // Left to run, it stops itself at the start rather than running past it.
+  // The R key does the same, and left to run it stops itself at the start rather than past it.
+  await page.keyboard.press('r');
+  await expect.poll(at, { timeout: 3_000 }).toBeLessThan(held - 0.2);
+  await page.keyboard.press('r');
+  const heldAgain = await at();
+  await page.waitForTimeout(300);
+  expect(Math.abs((await at()) - heldAgain)).toBeLessThan(0.2);
   await page.keyboard.press('r');
   await expect.poll(at, { timeout: 6_000 }).toBeLessThan(0.05);
 });

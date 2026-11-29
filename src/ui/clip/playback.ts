@@ -32,6 +32,7 @@ import { DISSOLVE_S, dissolve } from './dissolve.js';
 
 const PLAY_ICON  = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const PAUSE_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+const REWIND_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5v14L5 12z"/></svg>';
 
 const STALL_MS  = 2500;   // how long the playhead may stand still before we stop
 const SEEK_MS   = 12000;  // ...but a seek gets longer: jumping a cut means seeking
@@ -329,8 +330,12 @@ export class Playback {
   private updateTransport(): void {
     el.playBtn.innerHTML = this.playing ? PAUSE_ICON : PLAY_ICON;
     el.playBtn.classList.toggle('playing', this.playing);
-    el.playBtn.classList.toggle('rewinding', this.reversing);
     el.playBtn.setAttribute('aria-label', this.playing ? 'Pause' : 'Play');
+    // The other direction, before the play button: it offers the pause it means while the
+    // frames run backwards, and the rewind it means while they do not.
+    el.rewBtn.innerHTML = this.reversing ? PAUSE_ICON : REWIND_ICON;
+    el.rewBtn.classList.toggle('rewinding', this.reversing);
+    el.rewBtn.setAttribute('aria-label', this.reversing ? 'Pause' : 'Rewind');
   }
 }
 

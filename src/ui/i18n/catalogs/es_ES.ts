@@ -54,6 +54,8 @@ export const es_ES: Record<TranslationKey, string> = {
   // The timeline
   'timeline.play.aria': 'Reproducir',
   'timeline.play.title': 'Reproducir / pausar',
+  'timeline.rewind.aria': 'Rebobinar',
+  'timeline.rewind.title': 'Reproducir el clip hacia atrás',
   'timeline.label': 'Línea de tiempo',
   'timeline.now': 'AHORA',
   'timeline.encoding': 'CODIFICANDO',

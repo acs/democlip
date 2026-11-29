@@ -94,6 +94,7 @@ function init(): void {
   publishDialog.init();
   youtubeDialog.init();
   el.playBtn.addEventListener('click', () => playback.toggle());
+  el.rewBtn.addEventListener('click', () => playback.reverse());
   initPlaybackKeys();   // P plays and pauses, as the button does; R runs the frames backwards
 
   // New is the way back to the share picker — it is how you re-share after
