@@ -144,12 +144,14 @@ export class Recordings {
     this.createdAt = 0;
   }
 
-  /** Every recording, in the order they were made. */
+  /** Every recording, **newest first** — the order the overview shows, newest at the top. */
   async list(): Promise<RecordingSummary[]> {
-    return (await this.deps.store.list()).map(header => this.summaryOf(header));
+    return (await this.deps.store.list())
+      .map(header => this.summaryOf(header))
+      .sort((a, b) => b.createdAt - a.createdAt);
   }
 
-  /** A project's recordings, in the order they were made. */
+  /** A project's recordings, newest first. */
   async listProject(projectId: string): Promise<RecordingSummary[]> {
     return (await this.list()).filter(recording => recording.projectId === projectId);
   }
