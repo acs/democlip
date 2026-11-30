@@ -28,6 +28,12 @@ export interface SeedFacts {
   readonly production: boolean;
   /** Did the page ask for it (`?sample=1`)? */
   readonly requested: boolean;
+  /**
+   * Is the page being driven by an agent (`?agent=1`)? The sample is for a person arriving;
+   * a driven page opens on a clean clip, so an agent and the MCP's own checks are never
+   * handed a take they did not make.
+   */
+  readonly driven: boolean;
   /** Is this a fresh install — no written project book and no recordings at all? */
   readonly freshInstall: boolean;
   /**
@@ -42,14 +48,14 @@ export interface SeedFacts {
 /**
  * Whether to preload the sample now.
  *
- * The sample is never a second copy and never interrupts a session: a recording already
- * under its id, or an open recording that holds a take, stops it. A page that asked for it
- * gets it anywhere — the dev server and a harness included — and a production build gets it
- * on a fresh install, so a deployed DemoClip opens with the clip. Everything else leaves the
- * app as it was.
+ * A page an agent drives is never seeded, and the sample is never a second copy and never
+ * interrupts a session: a recording already under its id, or an open recording that holds a
+ * take, stops it. A page that asked for it gets it anywhere — the dev server and a harness
+ * included — and a production build gets it on a fresh install, so a deployed DemoClip opens
+ * with the clip. Everything else leaves the app as it was.
  */
 export function shouldSeedSample(facts: SeedFacts): boolean {
-  if (facts.samplePresent || facts.sessionInProgress) return false;
+  if (facts.driven || facts.samplePresent || facts.sessionInProgress) return false;
   if (facts.requested) return true;
   return facts.production && facts.freshInstall;
 }

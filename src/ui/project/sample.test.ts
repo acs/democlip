@@ -21,6 +21,7 @@ describe('whether to preload the sample', () => {
   const fresh: SeedFacts = {
     production: true,
     requested: false,
+    driven: false,
     freshInstall: true,
     sessionInProgress: false,
     samplePresent: false,
@@ -33,6 +34,11 @@ describe('whether to preload the sample', () => {
   it('leaves the dev server alone unless the page asked', () => {
     expect(shouldSeedSample({ ...fresh, production: false })).toBe(false);
     expect(shouldSeedSample({ ...fresh, production: false, requested: true })).toBe(true);
+  });
+
+  it('never preloads a page an agent drives, even when asked', () => {
+    expect(shouldSeedSample({ ...fresh, driven: true })).toBe(false);
+    expect(shouldSeedSample({ ...fresh, driven: true, requested: true })).toBe(false);
   });
 
   it('honours ?sample=1 on a tenant that is not fresh', () => {

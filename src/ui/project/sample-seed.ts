@@ -19,6 +19,7 @@ import { takeFile } from '../../infra/take-file.js';
 import { images } from '../../infra/images.js';
 import { session } from '../../session.js';
 import { t } from '../i18n/index.js';
+import { agentAskedFor } from '../agent/surface.js';
 import { defaultProfileFor, projects, recordings } from './project-flow.js';
 import {
   SAMPLE_FILE,
@@ -38,13 +39,15 @@ const importTake = new ImportTake({
 export async function seedSampleIfWanted(): Promise<void> {
   const production = import.meta.env.PROD;
   const requested = sampleAskedFor(window.location.search);
-  // Asked for nowhere and a dev build: no fetch, no look at the store at all.
-  if (!production && !requested) return;
+  // An agent's page opens on a clean clip, and a dev page that did not ask does nothing:
+  // neither fetches, and neither looks at the store at all.
+  if (agentAskedFor(window.location.search) || (!production && !requested)) return;
 
   const [open, list] = await Promise.all([recordingStore.open(), recordings.list()]);
   const wanted = shouldSeedSample({
     production,
     requested,
+    driven: false,           // an agent's page already returned above
     freshInstall: !projects.wasStored && list.length === 0,
     // The app opens an empty draft on every load; it is not a session to protect. Only an
     // open recording that already holds a take is.
