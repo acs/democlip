@@ -67,7 +67,7 @@ flowchart LR
 | [[source-material]] | [[take]], [[take-file]], [[take-repository]] | `src/domain/clip/Take.ts` |
 | [[cutting]] | [[cut]], [[span]], [[spanset]], [[selection]] | `src/domain/clip/Span.ts`, `SpanSet.ts` |
 | [[composition]] | [[annotation]] and its kinds, [[annotation-plugin]] | `src/domain/annotation/`, `src/ui/annotating/` |
-| [[branding]] | [[logo]], [[watermark]], [[title-card]], [[final-card]], [[annotation-colour]] | `src/ui/clip/clip-properties.ts` |
+| [[branding]] | [[logo]], [[watermark]], [[card]], [[title-card]], [[final-card]], [[annotation-colour]] | `src/ui/clip/clip-properties.ts` |
 | [[output]] | [[export-plan]], [[export-target]], [[export-resolution]] | `src/domain/clip/ExportPlan.ts` |
 | [[publication]] | [[publish-to-bluesky]], [[publish-to-youtube]] | `src/application/publish-*.ts` |
 | [[channel]] | [[visibility]], [[uploadable-video]], [[bluesky-post]] | `src/domain/youtube/`, `src/domain/bluesky/` |
@@ -188,8 +188,9 @@ fully opaque unless chosen, and one a **sound** does not carry because nothing i
 | [[clip-property]] | clip property | one of them: a label, a control, and how to read and write the value | `ui/clip/clip-properties.ts` |
 | [[logo]] | logo | a mark the app serves, worn on the title card and as a watermark | `ui/logos.ts` |
 | [[watermark]] | watermark | the logo and title as annotations over the whole clip | `ui/clip/watermark.ts` |
-| [[title-card]] | title card | the head of the clip's timeline: the first frame held, with the clip's words, shown in the review and written into every file | `domain/clip/IntroCard.ts` |
-| [[final-card]] | final card | the end of the clip's timeline: the middle frame held, with the clip's logo, its URL and the day line, shown in the review and written into every file | `domain/clip/IntroCard.ts` |
+| [[card]] | card | one branding card's whole: its background (a frame and the opacity it is laid at), the mark and the words as annotations, and its duration | `domain/clip/Card.ts` |
+| [[title-card]] | title card | the head of the clip's timeline: the middle frame held, with the clip's words, shown in the review and written into every file | `domain/clip/Card.ts` |
+| [[final-card]] | final card | the end of the clip's timeline: the middle frame held, with the clip's logo, its URL and the day line, shown in the review and written into every file | `domain/clip/Card.ts` |
 | [[annotation-colour]] | annotation colour | the colour a new annotation is made in; a profile may fix it | `domain/annotation/AnnotationColour.ts` |
 | [[export-resolution]] | export resolution | the size the file is written at; the clip size scaled by one factor | `domain/clip/ExportResolution.ts` |
 
