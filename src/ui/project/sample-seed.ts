@@ -46,7 +46,10 @@ export async function seedSampleIfWanted(): Promise<void> {
     production,
     requested,
     freshInstall: !projects.wasStored && list.length === 0,
-    openPointer: open !== null,
+    // The app opens an empty draft on every load; it is not a session to protect. Only an
+    // open recording that already holds a take is.
+    sessionInProgress: open !== null
+      && list.some(recording => recording.id === open.recordingId && recording.count > 0),
     samplePresent: list.some(recording => recording.id === SAMPLE_RECORDING_ID),
   });
   if (!wanted) return;

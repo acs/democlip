@@ -30,8 +30,11 @@ export interface SeedFacts {
   readonly requested: boolean;
   /** Is this a fresh install — no written project book and no recordings at all? */
   readonly freshInstall: boolean;
-  /** Is a session open already? A draft in progress is never hijacked to seed. */
-  readonly openPointer: boolean;
+  /**
+   * Is a session in progress — an open recording that already holds a take? An empty draft
+   * is not: the app opens one on every load, and it is not work to interrupt.
+   */
+  readonly sessionInProgress: boolean;
   /** Is the sample already in the store, under its fixed id? */
   readonly samplePresent: boolean;
 }
@@ -40,13 +43,13 @@ export interface SeedFacts {
  * Whether to preload the sample now.
  *
  * The sample is never a second copy and never interrupts a session: a recording already
- * under its id, or an open draft, stops it. A page that asked for it gets it anywhere —
- * the dev server and a harness included — and a production build gets it on a fresh
- * install, so a deployed DemoClip opens with the clip. Everything else leaves the app as
- * it was.
+ * under its id, or an open recording that holds a take, stops it. A page that asked for it
+ * gets it anywhere — the dev server and a harness included — and a production build gets it
+ * on a fresh install, so a deployed DemoClip opens with the clip. Everything else leaves the
+ * app as it was.
  */
 export function shouldSeedSample(facts: SeedFacts): boolean {
-  if (facts.samplePresent || facts.openPointer) return false;
+  if (facts.samplePresent || facts.sessionInProgress) return false;
   if (facts.requested) return true;
   return facts.production && facts.freshInstall;
 }

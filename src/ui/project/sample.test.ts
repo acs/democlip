@@ -22,7 +22,7 @@ describe('whether to preload the sample', () => {
     production: true,
     requested: false,
     freshInstall: true,
-    openPointer: false,
+    sessionInProgress: false,
     samplePresent: false,
   };
 
@@ -40,10 +40,10 @@ describe('whether to preload the sample', () => {
     expect(shouldSeedSample({ ...fresh, freshInstall: false })).toBe(false);
   });
 
-  it('never seeds a second copy or interrupts a session', () => {
+  it('never seeds a second copy or interrupts a session holding a take', () => {
     expect(shouldSeedSample({ ...fresh, samplePresent: true })).toBe(false);
     expect(shouldSeedSample({ ...fresh, samplePresent: true, requested: true })).toBe(false);
-    expect(shouldSeedSample({ ...fresh, openPointer: true })).toBe(false);
-    expect(shouldSeedSample({ ...fresh, openPointer: true, requested: true })).toBe(false);
+    expect(shouldSeedSample({ ...fresh, sessionInProgress: true })).toBe(false);
+    expect(shouldSeedSample({ ...fresh, sessionInProgress: true, requested: true })).toBe(false);
   });
 });
