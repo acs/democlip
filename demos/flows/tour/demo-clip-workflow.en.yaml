@@ -8,14 +8,14 @@ steps:
     hold: 1200
   - action: setInputFiles
     selector: '#file-input'
-    file: out/demo-clip-tour.webm
+    file: fixtures/play-a-score-raw.mp4
     hold: 2000
     caption: Import it — the clip opens in the review.
   - action: waitFor
     selector: '#props-btn'
-  # The clip opens on its first frame, and the tour's recording opens on the studio's
-  # idle screen — so the review would show a blank frame. Step the playhead onto a
-  # moment with something in it (Shift+→ steps a whole second) before annotating.
+  # The clip opens on its first frame, and the recording's opening (Graditone's home
+  # screen) is not the part worth pointing at — the score is. Step the playhead onto a
+  # moment with the score in it (Shift+→ steps a whole second) before annotating.
   - action: press
     key: Shift+ArrowRight
     hold: 120
