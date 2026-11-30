@@ -94,12 +94,15 @@ bounded — anything holding the port can do anything to the page — so the bou
 - `README.md` — what it is and how to use it.
 - `docs/FEATURES.md` — the full feature list.
 - `docs/FILES.md` — where the code lives: the module map.
+- `docs/STYLE.md` — the interface's visual style: the token set, the roles and the
+  two themes.
 - `docs/GLOSSARY.md` — **the words**, and the words we do not use. Use them in code,
   tests, commits and pull requests; a new concept is written there first.
 - The sibling skills: **Domain model** (where a rule belongs, ports, lifetimes),
   **Verification** (unit test vs browser harness vs a real session), **Project
   workflow** (one change per PR, commit and PR shape), **Branding** (the mark, the
-  name as live text, the colours and the files).
+  name as live text, the colours and the files), and **Visual style** (the interface's
+  tokens, shape by role, the two themes).
 
 ## Things that surprise a newcomer
 
