@@ -14,7 +14,7 @@ import { t } from '../i18n/index.js';
 import { clipChoiceLabel, clipPropertyLabel } from '../i18n/labels.js';
 import { Profile } from '../../domain/profile/Profile.js';
 import { Profiles } from '../../domain/profile/Profiles.js';
-import { colourChoices } from '../clip/colour-choices.js';
+import { colourSelect } from '../clip/colour-select.js';
 import { defineRows, type DefineRow } from './profile-rows.js';
 
 export interface ProfileDefHandlers {
@@ -152,11 +152,11 @@ class ProfileDef {
       return host;
     }
 
-    // A colour: the palette as buttons, each showing the colour itself beside its name, with
-    // **Not fixed** above them — the same control the clip's own panel draws. The colour is part
+    // A colour: the palette as a drop-down, each entry showing the colour itself beside its name,
+    // with **Not fixed** leading — the same control the clip's own panel draws. The colour is part
     // of the choice, so a person is not left reading names to tell one from another.
     if (row.control === 'colour') {
-      host.append(colourChoices({
+      host.append(colourSelect({
         label: clipPropertyLabel(row.id, row.label),
         choices: row.choices.map(choice => ({
           value: choice.value,

@@ -52,13 +52,18 @@ test('each annotation kind — arrow, image and text — is placed over a sectio
   await app.seed(takes);
   await app.review();
 
-  // The clip's own panel offers the colour every new annotation is made in, each one drawn with
-  // its swatch and its name, and starts at the app's red.
+  // The clip's own panel offers the colour every new annotation is made in, as a drop-down of the
+  // palette — each entry the colour itself beside its name — and starts at the app's red.
   await page.locator('#props-btn').click();
-  const palette = page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"] .colour-choice');
+  const colour = page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"] .colour-select-face');
+  await expect(colour.locator('.colour-select-name')).toHaveText('Red');
+  await colour.click();
+  const palette = page.locator('.colour-select-list .colour-select-opt');
   await expect(palette).toHaveText(['Red', 'Orange', 'White', 'Yellow', 'Green', 'Blue', 'Black']);
-  await expect(page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"] .colour-choice[aria-pressed="true"]')).toHaveText('Red');
-  await page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"] .colour-choice[data-value="#38a169"]').click();
+  await expect(page.locator('.colour-select-list .colour-select-opt[data-value="#ff6c23"] .colour-swatch'))
+    .toHaveCSS('background-color', 'rgb(255, 108, 35)');
+  await page.locator('.colour-select-list .colour-select-opt[data-value="#38a169"]').click();
+  await expect(colour.locator('.colour-select-name')).toHaveText('Green');
   await page.locator('#props-btn').click();
 
   // An arrow, drawn across the picture — and in the clip's colour, not the kind's own red.
@@ -155,7 +160,8 @@ await expect(page.locator('#annotate-bar .annotate-row')).toHaveCount(5);
   // clip's panel is left holding: neither the white a text used to fall back to nor the
   // arrow's.
   await page.locator('#props-btn').click();
-  await page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"] .colour-choice[data-value="#3182ce"]').click();
+  await page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"] .colour-select-face').click();
+  await page.locator('.colour-select-list .colour-select-opt[data-value="#3182ce"]').click();
   await page.locator('#props-btn').click();
   await section(page);
   await page.locator('#annotate-bar .annotate-row[data-kind="text"]').click();

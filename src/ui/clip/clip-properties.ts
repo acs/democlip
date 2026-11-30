@@ -192,11 +192,12 @@ export function annotationColour(properties: ClipProperties): AnnotationColour {
   return colourOf(properties.get('annotationColour'), DEFAULT_ANNOTATION_COLOUR);
 }
 
-// And the colour every new arrow and text is made in — the palette itself, because a free-form
-// picker could not promise a colour that reads over any picture. It is the clip's own answer, and
-// a **profile** may fix it, so every annotation made under that profile starts in its colour.
-// Changing it recolours nothing already placed: an annotation carries the colour it was made in,
-// and its own settings change that one.
+// And the colour every new arrow and text is made in — the palette itself, as a **drop-down**:
+// a free-form picker could not promise a colour that reads over any picture, and the app's own
+// small set is the whole of the choice. It is the clip's own answer, and a **profile** may fix
+// it, so every annotation made under that profile starts in its colour. Changing it recolours
+// nothing already placed: an annotation carries the colour it was made in, and its own settings
+// change that one.
 registerClipProperty({
   id: 'annotationColour',
   label: 'Annotation colour',
