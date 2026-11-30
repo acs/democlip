@@ -250,6 +250,17 @@ test('the title card is a real head of the timeline, and the file is exactly tha
   await page.waitForTimeout(150);
   expect(cardShot).not.toBe(await shot());
 
+  // A break a person typed in the description is a break on the card: the words either side of
+  // it are lines of their own, and a description with no break is one line the card wraps.
+  const cardLines = (description: string): Promise<string[]> =>
+    page.evaluate(async ({ url, description }) => {
+      const { introText } = await import(/* @vite-ignore */ url);
+      return introText('', description, '', { w: 1280, h: 720 })
+        .map(one => (one as unknown as { geometry: { text: string } }).geometry.text);
+    }, { url: HOOKS, description });
+  expect(await cardLines('One\nTwo')).toEqual(['One', 'Two']);
+  expect(await cardLines('One Two')).toEqual(['One Two']);
+
   // The file is the timeline: as long as the readout says, and opening with the card — a still
   // head, then the recording moving under it.
   const bytes = await exportFile(page, '#exp-webm');
