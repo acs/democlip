@@ -283,22 +283,28 @@ test('the agent organises projects, and the person’s window follows', async ({
 });
 
 // The sample the app preloads: on a page that asks (`?sample=1`, since a dev build does not
-// preload on its own), a fresh DemoClip opens with the Graditone recording already in the
-// Default project, and opening it restores the clip the demo is reproduced from. The real
-// file is fetched from the app's own `web/public/samples/` and run through the app's own
-// import — nothing stands in for it.
-test('a page that asks is preloaded with the sample clip in Default', async ({ page }) => {
+// preload on its own), a fresh DemoClip **opens on** the Graditone recording — the review is
+// up with the clip loaded, no import step. The real file is fetched from the app's own
+// `web/public/samples/` and run through the app's own import — nothing stands in for it.
+test('a page that asks opens on the sample clip, and New keeps it in Default', async ({ page }) => {
   const app = boot(page);
   await page.goto('/?sample=1');
   await expect(page.locator('#s-text')).toHaveText(/^(Ready|Listo)$/);
 
+  // It opens directly: the review is up, with the clip and its picture.
+  await expect(page.locator('#play-btn')).toBeVisible();
+  await expect(page.locator('#thumbs canvas').first()).toBeVisible();
+  await expect.poll(() => app.clipLength()).toBeGreaterThan(20);
+
+  // It is the Default project's recording — in progress, because the app is on it.
   await openOverview(page, DEFAULT_NAME);
   await expect(page.locator('.proj-row-title')).toHaveText(['Play a score — raw']);
-  await expect(page.locator('#project-ov-progress')).toHaveText('1 of 1 finished');
+  await expect(page.locator('#project-ov-progress')).toHaveText('0 of 1 finished');
+  await page.locator('#project-ov-close').click();
 
-  // Opening it restores the clip: the sample is the recording the demo is reproduced from.
-  const row = page.locator('.proj-row').filter({ hasText: 'Play a score' });
-  await row.locator('.proj-btn', { hasText: 'Open' }).click();
-  await expect(page.locator('#project-ov-bd')).not.toHaveClass(/on/);
-  await expect.poll(() => app.clipLength()).toBeGreaterThan(20);
+  // New finishes it: the clip clears for a fresh draft, and the sample stays in Default.
+  await page.locator('#btn-new').click();
+  await expect.poll(() => app.clipLength()).toBe(0);
+  await openOverview(page, DEFAULT_NAME);
+  await expect(page.locator('#project-ov-progress')).toHaveText('1 of 1 finished');
 });
