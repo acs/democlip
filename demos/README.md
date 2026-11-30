@@ -32,4 +32,6 @@ Two flows:
   clip's audio through Web Audio — the same graph the demo harness records — while
   it is playing a boosted clip, so a flow that never presses play records silence.
   That is why the workflow cuts the lead-in and then plays: the music lands in the
-  demo.
+  demo. A cut rebuilds the timeline's thumbnail strip, which seeks the element
+  through the clip and leaves it at the end, so the flow brings the playhead back
+  to the start before playing.
