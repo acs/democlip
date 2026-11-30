@@ -14,3 +14,11 @@ DEMO_CONFIG=~/devel/democlip/demos/demo.config.ts node src/run.ts demo-clip-tour
 `demo.config.ts` starts DemoClip's dev server on `127.0.0.1:5173` when nothing
 answers, sets `postprocess: democlip` and brands the clip with the DemoClip
 logo. Outputs land in `demos/out/` (ignored).
+
+Two flows:
+
+- **`demo-clip-tour`** — the studio, the light/dark switch, the quick reference,
+  the projects and the profiles.
+- **`demo-clip-workflow`** — imports `out/demo-clip-tour.mp4` and shows the
+  properties/branding, an arrow annotation, a cut and the YouTube dialog. Run
+  the tour first: the workflow imports its file.
