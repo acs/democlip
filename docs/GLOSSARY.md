@@ -272,6 +272,12 @@ recording, with the **open pointer** naming the one the sitting is on. The **pro
 is the small set of projects, kept in localStorage beside the profile book. The previous
 version's one clip is adopted by the Default project, once, in one transaction.
 
+A fresh install is preloaded with the **sample clip** — the Graditone *play-a-score*
+recording the app itself serves — as a finished recording of the Default project, under a
+fixed id so opening the app again is the same recording rather than a second copy. It is a
+recording like any other: the person opens it from the Default overview to reproduce the
+demo video from it.
+
 | word | what it is | in the code |
 |---|---|---|
 | **project** | a body of work and its reason: a name, a description and a default profile. Kept in the project book, never inside a clip | `Project` (`src/domain/project/Project.ts`) |
@@ -283,6 +289,7 @@ version's one clip is adopted by the Default project, once, in one transaction.
 | **in progress** | a recording whose clip session is still open. At most one at a time, and never stored as a flag: it is the recording the open pointer names | `Recordings.list()`, the open pointer |
 | **finished** | a recording whose clip session has ended — at New, on export or publish. Derived, so an overview cannot disagree with the session | `Recordings.list()` |
 | **recording store** | where recordings outlive the page: IndexedDB, keyed by recording, with the takes and pictures kept apart from the small half | `src/infra/recording-store.ts` |
+| **sample clip** | the Graditone *play-a-score* recording the app serves and preloads into the Default project as a finished recording, under a fixed id so it is never a second copy. The file lives with the app (`web/public/samples/`) | `src/ui/project/sample.ts` (the rule), `sample-seed.ts` (the flow) |
 | **open pointer** | the app's record of which recording the sitting is on, written with a recording's first meta so a take can never exist without it | `app.current`; `RecordingStorePort.open()` |
 | **project default profile** | the profile a project names as the one its recordings start under. A **default**, not a lock: a recording may use another profile, chosen before it captures | `Project.defaultProfileId`, `defaultProfileFor()` |
 | **clip profile** | the profile a recording is made under — the project's default or one chosen for that clip — snapshotted with its declarations when the recording begins to capture. The lock reads the snapshot, so editing or removing the profile later never reaches a recording already made | `ClipProfile` (`src/domain/clip/ClipProfile.ts`), `Clip.profile` |
