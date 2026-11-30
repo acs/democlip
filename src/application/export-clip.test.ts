@@ -5,9 +5,12 @@ import { Clip } from '../domain/clip/Clip.js';
 import { Arrow } from '../domain/annotation/Arrow.js';
 import { SoundAnnotation } from '../domain/annotation/SoundAnnotation.js';
 import { Span } from '../domain/clip/Span.js';
-import { IntroCard } from '../domain/clip/IntroCard.js';
+import { Card, CARD_BG_OPACITY } from '../domain/clip/Card.js';
 import { Take } from '../domain/clip/Take.js';
 import type { TakeRepository } from '../domain/clip/TakeRepository.js';
+
+/** A card of a length, for the plan's tests. */
+const cardOf = (seconds: number): Card => Card.of({ at: 0, opacity: CARD_BG_OPACITY }, [], seconds)!;
 
 // The same smallest collection that behaves like the real one as in Clip.test.ts:
 // the port is what lets the use case run in node, with no browser anywhere.
@@ -114,7 +117,7 @@ describe('planExport', () => {
   });
 
   it('puts a title card at the head of the file when the export has one', () => {
-    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 3)!;
+    const intro = cardOf(3);
     const plan = planExport(clipOf(10), { ...settings, intro })!;
     expect(plan.intro).toBe(intro);
     expect(plan.pieces[0].at).toBe(3);              // the clip's own frames start after it
@@ -122,12 +125,21 @@ describe('planExport', () => {
   });
 
   it('puts a final card at the end of the file when the export has one', () => {
-    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 3, 'democlip')!;
+    const outro = cardOf(3);
     const plan = planExport(clipOf(10), { ...settings, outro })!;
     expect(plan.outro).toBe(outro);
     expect(plan.pieces[0].at).toBe(0);              // the clip's own frames start at the head
     expect(plan.outroAt).toBeCloseTo(9.95);         // the card is the last three seconds
     expect(plan.total).toBeCloseTo(12.95);          // 9.95s of clip and 3s of card
+  });
+
+  it('puts no card on a sound-only file, which has no picture to draw it on', () => {
+    const clip = Clip.empty(new FakeTakes());
+    clip.addTake(new Blob(['x']), 4);               // a sound-only take: no picture
+    const plan = planExport(clip, { ...settings, intro: cardOf(3) })!;
+    expect(plan.soundOnly).toBe(true);
+    expect(plan.intro).toBeNull();
+    expect(plan.introSeconds).toBe(0);
   });
 
   it('draws no annotations into a file that carries them beside it', () => {

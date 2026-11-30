@@ -26,7 +26,7 @@ democlip/
 │   ├── domain/clip/      # Pure logic — no DOM, no browser APIs; a test beside every rule
 │   │   ├── Clip.ts         # The aggregate: the takes, the cuts, the annotations, what it says
 │   │   ├── ClipProperties.ts # What a clip says about itself: its title, its description
-│   │   ├── IntroCard.ts    # The card a clip wears at its head or its end, from those two lines
+│   │   ├── Card.ts        # One branding card: its background, its annotations and its length
 │   │   ├── Take.ts         # One press of Record: id, blob, url, duration
 │   │   ├── TakeRepository.ts # The port the clip takes its takes from
 │   │   ├── TakeFile.ts     # Which files may be imported: WebM or MP4, what the export reads back
@@ -139,6 +139,7 @@ democlip/
 │       │   ├── image-plugin.ts        # The image kind: choose a picture, place and draw it
 │       │   ├── picture.ts             # Preparing and placing a picture, for the picker and the clipboard
 │       │   ├── text-plugin.ts         # The text kind: type a line, place and scale it
+│       │   ├── text-measure.ts        # The font a text is measured with, and the measurement
 │       │   ├── magnifier-plugin.ts    # The magnifier kind: drag a lens, read the picture beneath it
 │       │   ├── sound-plugin.ts        # The sound kind: choose a stock sound, play it over a stretch
 │       │   ├── properties-inspector.ts # What a picked annotation's kind offers, shown and edited

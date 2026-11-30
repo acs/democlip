@@ -23,7 +23,7 @@ import { gainOf, measureKept } from './sound-boost.js';
 import { stockSounds } from './stock-sounds.js';
 import type { Sounding } from '../domain/clip/ExportPlan.js';
 import { SOUND_LEVEL } from '../domain/sound/StockSounds.js';
-import { CARD_BG_ALPHA, type IntroCard } from '../domain/clip/IntroCard.js';
+import { type Card } from '../domain/clip/Card.js';
 
 const AUDIO_BITRATE = 128_000;
 const KEYFRAME_S = 2;
@@ -282,7 +282,7 @@ async function writeCard(
   video: CanvasSource,
   renderer: FrameRendererPort,
   still: HTMLCanvasElement,
-  card: IntroCard,
+  card: Card,
   recordingLength: number,
   from: number,
 ): Promise<number> {
@@ -293,7 +293,7 @@ async function writeCard(
     context.globalAlpha = 1;
     context.fillStyle = '#000';
     context.fillRect(0, 0, context.canvas.width, context.canvas.height);
-    context.globalAlpha = CARD_BG_ALPHA;
+    context.globalAlpha = card.background.opacity;
     context.drawImage(still, 0, 0);
     context.globalAlpha = 1;
     renderer.draw(context, {
@@ -301,7 +301,7 @@ async function writeCard(
       outputTime: at,
       annotations: [],
       recordingLength,
-      card: { title: card.title, description: card.description, stamp: card.stamp, logo: card.logo },
+      card,
     });
     renderer.preview(context);
     await video.add(at, duration);

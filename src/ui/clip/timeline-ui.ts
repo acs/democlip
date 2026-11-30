@@ -12,6 +12,7 @@ import { estimatePictureText, estimateSoundText } from './size-estimate.js';
 import { exportPicture } from '../../domain/clip/ExportResolution.js';
 import { cardFrameSource, cardNow, cardSecondsNow, keptLengthNow, keptOf, outroNow, outroSecondsNow, player, resizeReview, sourceOf } from './clip.js';
 import { drawCard, drawCardBackground } from '../exporting/card-render.js';
+import { loadCardMark } from '../exporting/logo-image.js';
 import { playback } from './playback.js';
 import { waveform } from './waveform.js';
 import { drawThumb, thumbBox } from './thumbnail.js';
@@ -169,14 +170,15 @@ class Strip {
         : outro && kept >= total - outro.seconds ? outro
           : null;
       if (shown) {
-        // The card's backdrop: a frame from the middle of the recording, at half strength,
-        // with the card over it — the same the review and the file show.
+        // The card's backdrop: a frame from the middle of the recording, at the card's own
+        // strength, with the card over it — the same the review and the file show.
+        await loadCardMark(shown);
         await player.seek(cardFrameSource());
         if (mine !== this.generation) return;
         const box = thumbBox(el.rv.videoWidth, el.rv.videoHeight);
         const ctx = frames[i].tc.getContext('2d');
         if (ctx) {
-          drawCardBackground(ctx, box.w, box.h, () => drawThumb(frames[i].tc, el.rv, 0, 0, el.rv.videoWidth, el.rv.videoHeight));
+          drawCardBackground(ctx, box.w, box.h, shown, () => drawThumb(frames[i].tc, el.rv, 0, 0, el.rv.videoWidth, el.rv.videoHeight));
           drawCard(ctx, shown, box.w, box.h);
         }
         continue;

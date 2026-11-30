@@ -5,10 +5,13 @@ import type { UploadedVideo, YouTubeService } from './youtube-service.js';
 import { VIDEO_MAX_SECONDS, type UploadableVideo } from '../domain/youtube/UploadableVideo.js';
 import { VideoDetails, watchUrl } from '../domain/youtube/VideoDetails.js';
 import { Clip } from '../domain/clip/Clip.js';
-import { IntroCard } from '../domain/clip/IntroCard.js';
+import { Card, CARD_BG_OPACITY } from '../domain/clip/Card.js';
 import type { ExportPlan } from '../domain/clip/ExportPlan.js';
 import { Take } from '../domain/clip/Take.js';
 import type { TakeRepository } from '../domain/clip/TakeRepository.js';
+
+/** A card of a length, for the publish's tests. */
+const cardOf = (seconds: number): Card => Card.of({ at: 0, opacity: CARD_BG_OPACITY }, [], seconds)!;
 
 // The same smallest collection that behaves like the real one as in Clip.test.ts:
 // the port is what lets the use case run in node, with no browser anywhere.
@@ -118,7 +121,7 @@ describe('publishToYouTube', () => {
   });
 
   it('carries the title card into the encode when the export has one', async () => {
-    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 3)!;
+    const intro = cardOf(3);
     const captured: { plan?: ExportPlan } = {};
     const service = new FakeService();
 
@@ -132,7 +135,7 @@ describe('publishToYouTube', () => {
   });
 
   it('refuses a clip the card would push past the account\u2019s ceiling', async () => {
-    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 3)!;
+    const intro = cardOf(3);
     const service = new FakeService();
     let encodes = 0;
 

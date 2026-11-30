@@ -2,11 +2,12 @@
 // join, the cards the file wears — at its head and at its end, their words and their logo —
 // and the preview. It lives in the view layer; the encoder imports no view.
 
-import type { CardFrame, Frame, FrameRendererPort } from '../../application/ports/EncoderPort.js';
+import type { Frame, FrameRendererPort } from '../../application/ports/EncoderPort.js';
+import type { Card } from '../../domain/clip/Card.js';
 import { drawAnnotations, pictureFor } from '../annotating/annotation-layer.js';
 import { DISSOLVE_S, dissolve } from '../clip/dissolve.js';
 import { drawCard } from './card-render.js';
-import { loadLogo } from './logo-image.js';
+import { loadCardMark } from './logo-image.js';
 import { el } from '../dom.js';
 
 export class FrameRenderer implements FrameRendererPort {
@@ -15,8 +16,8 @@ export class FrameRenderer implements FrameRendererPort {
    * card's first frame has to wear it rather than wait for it. Called by the flows that
    * export or publish; nothing to do for a clip with no logo.
    */
-  async prepare(...cards: ReadonlyArray<CardFrame | null | undefined>): Promise<void> {
-    await Promise.all(cards.map(card => loadLogo(card?.logo ?? '')));
+  async prepare(...cards: ReadonlyArray<Card | null | undefined>): Promise<void> {
+    await Promise.all(cards.map(card => loadCardMark(card)));
   }
 
   hold(context: CanvasRenderingContext2D): void {

@@ -12,7 +12,10 @@
 
 import { Span } from '../../domain/clip/Span.js';
 import { TextAnnotation } from '../../domain/annotation/TextAnnotation.js';
-import { measureTextWidth } from '../annotating/text-plugin.js';
+import { measureTextWidth } from '../annotating/text-measure.js';
+
+/** How a line's width is found: measured with the renderer's font, as a fraction of the picture. */
+export type Measure = (text: string, height: number, picture: { w: number; h: number }) => number;
 
 const TITLE_H = 0.11;    // the title's font size, as a fraction of the picture's height
 const DESC_H = 0.05;     // the description's
@@ -45,14 +48,15 @@ export function introText(
   stamp: string,
   picture: { w: number; h: number },
   top = 0,
+  measure: Measure = measureTextWidth,
 ): TextAnnotation[] {
-  const lines = cardLines(title, description, stamp, picture);
+  const lines = cardLines(title, description, stamp, picture, measure);
   if (!lines.length) return [];
 
   // Measure each line and shrink it to the widest it may be, so even a word wider than
   // the picture still lands wholly on it.
   const measured = lines.map(line => {
-    const width = measureTextWidth(line.text, line.size, picture);
+    const width = measure(line.text, line.size, picture);
     const k = width > MAX_W ? MAX_W / width : 1;
     return { text: line.text, height: line.size * k, width: width * k, spaceBefore: line.spaceBefore };
   });
@@ -80,11 +84,12 @@ function cardLines(
   description: string,
   stamp: string,
   picture: { w: number; h: number },
+  measure: Measure,
 ): CardLine[] {
   const lines: CardLine[] = [];
   if (title.trim()) lines.push({ text: title, size: TITLE_H, spaceBefore: 0 });
 
-  const words = wrap(description, DESC_H, picture);
+  const words = wrap(description, DESC_H, picture, measure);
   words.forEach((line, i) => {
     lines.push({ text: line, size: DESC_H, spaceBefore: i === 0 && lines.length > 0 ? GAP : 0 });
   });
@@ -99,7 +104,7 @@ function cardLines(
  * again by the words between them. A blank line inside the description is kept, as the space it
  * is; empty ones at either end are not, so a description that is nothing but breaks has no lines.
  */
-function wrap(text: string, size: number, picture: { w: number; h: number }): string[] {
+function wrap(text: string, size: number, picture: { w: number; h: number }, measure: Measure): string[] {
   const lines: string[] = [];
   for (const paragraph of text.split(/\r?\n/)) {
     const words = paragraph.split(/\s+/).filter(Boolean);
@@ -107,7 +112,7 @@ function wrap(text: string, size: number, picture: { w: number; h: number }): st
     let line = words[0];
     for (let i = 1; i < words.length; i++) {
       const candidate = `${line} ${words[i]}`;
-      if (measureTextWidth(candidate, size, picture) > MAX_W) { lines.push(line); line = words[i]; }
+      if (measure(candidate, size, picture) > MAX_W) { lines.push(line); line = words[i]; }
       else line = candidate;
     }
     lines.push(line);
