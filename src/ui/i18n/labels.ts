@@ -13,7 +13,7 @@ import { t, type TranslationKey } from './index.js';
 const KINDS = new Set(['arrow', 'image', 'text', 'magnifier', 'sound']);
 const PROPERTIES = new Set(['colour', 'opacity', 'zoom', 'sound', 'words', 'duration']);
 const CLIP_PROPERTIES = new Set([
-  'title', 'description', 'logo', 'addToExport', 'annotationColour', 'soundBoost', 'size', 'exportResolution',
+  'title', 'description', 'logo', 'url', 'addToExport', 'annotationColour', 'soundBoost', 'size', 'exportResolution',
 ]);
 
 const COLOUR_KEYS: Readonly<Record<string, TranslationKey>> = {

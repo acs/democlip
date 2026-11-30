@@ -8,13 +8,14 @@ import type { Clip } from '../../domain/clip/Clip.js';
 // no change to the panel or anywhere else — which is what the seam exists for.
 
 describe('the clip property register', () => {
-  it('offers the title, the description, the logo, the switches, the annotation colour, the size and the export resolution, in order', () => {
-    // The switch sits below the three things the card draws, because it is their switch.
+  it('offers the title, the description, the logo, the URL, the switches, the annotation colour, the size and the export resolution, in order', () => {
+    // The switch sits below the four things the cards draw, because it is their switch.
     expect(clipProperties().map(property => property.id)).toEqual([
-      'title', 'description', 'logo', 'addToExport', 'annotationColour', 'soundBoost', 'size', 'exportResolution',
+      'title', 'description', 'logo', 'url', 'addToExport', 'annotationColour', 'soundBoost', 'size', 'exportResolution',
     ]);
     expect(clipProperty('title')?.label).toBe('Title');
     expect(clipProperty('description')?.control).toBe('long-text');
+    expect(clipProperty('url')?.control).toBe('text');
     expect(clipProperty('addToExport')?.control).toBe('toggle');
     expect(clipProperty('annotationColour')?.control).toBe('colour');
     expect(clipProperty('size')?.readOnly).toBe(true);
@@ -149,10 +150,10 @@ describe('the clip property register', () => {
     expect(resolution.blocked?.(ClipProperties.EMPTY, soundOnly)).toBe('clip.exportResolution.blockedSoundOnly');
   });
 
-  it('marks the logo, the switch, the annotation colour, the boost and the export resolution as what a profile may control', () => {
+  it('marks the logo, the URL, the switch, the annotation colour, the boost and the export resolution as what a profile may control', () => {
     // What a profile may declare; the title, the description and the read-only size are never a
     // profile's.
-    expect(seedableClipProperties().map(property => property.id)).toEqual(['logo', 'addToExport', 'annotationColour', 'soundBoost', 'exportResolution']);
+    expect(seedableClipProperties().map(property => property.id)).toEqual(['logo', 'url', 'addToExport', 'annotationColour', 'soundBoost', 'exportResolution']);
   });
 
   it('makes a new annotation red until the clip is told another colour', () => {

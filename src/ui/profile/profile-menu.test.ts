@@ -50,22 +50,24 @@ describe('profileRows', () => {
 describe('defineRows', () => {
   it('offers one row per item a profile may control', () => {
     const rows = defineRows(book().get('tv')!, { active: true, locked: false });
-    expect(rows.map(row => row.id)).toEqual(['logo', 'addToExport', 'annotationColour', 'soundBoost', 'exportResolution']);
+    expect(rows.map(row => row.id)).toEqual(['logo', 'url', 'addToExport', 'annotationColour', 'soundBoost', 'exportResolution']);
     // A list rather than a switch, and free when the profile says nothing about it. The choices
     // are the property's own, so the sheet draws them without knowing what they are.
     expect(rows[0]).toMatchObject({ label: 'Logo', control: 'choice', free: true, value: '', editable: true });
     expect(rows[0].choices.map(choice => choice.value)).toEqual(['', 'democlip', 'graditone']);
-    expect(rows[1]).toMatchObject({ label: 'Add to video', control: 'toggle', free: false, value: 'true', editable: true });
+    // The URL the final card shows: a line of free text, free until a production fixes it.
+    expect(rows[1]).toMatchObject({ label: 'URL', control: 'text', free: true, value: '', editable: true });
+    expect(rows[2]).toMatchObject({ label: 'Add to video', control: 'toggle', free: false, value: 'true', editable: true });
     // The colour a new annotation is made in: another list, its own entries, free until fixed.
-    expect(rows[2]).toMatchObject({ label: 'Annotation colour', control: 'colour', free: true, value: '', editable: true });
-    expect(rows[2].choices.map(choice => choice.label)).toEqual(['#e53e3e', '#ff6c23', '#ffffff', '#f6e05e', '#38a169', '#3182ce', '#111827']);
+    expect(rows[3]).toMatchObject({ label: 'Annotation colour', control: 'colour', free: true, value: '', editable: true });
+    expect(rows[3].choices.map(choice => choice.label)).toEqual(['#e53e3e', '#ff6c23', '#ffffff', '#f6e05e', '#38a169', '#3182ce', '#111827']);
     // And the sound boost: the second switch, free here, which the sheet draws exactly as it
     // draws the card's — so the profile can be told to fix it on, off, or not at all.
-    expect(rows[3]).toMatchObject({ label: 'Boost the sound', control: 'toggle', free: true, value: '', editable: true });
+    expect(rows[4]).toMatchObject({ label: 'Boost the sound', control: 'toggle', free: true, value: '', editable: true });
     // And the size a file is written at: a list, the clip size first and then the levels, free
     // until a production fixes it.
-    expect(rows[4]).toMatchObject({ label: 'Export resolution', control: 'choice', free: true, value: '', editable: true });
-    expect(rows[4].choices).toEqual([
+    expect(rows[5]).toMatchObject({ label: 'Export resolution', control: 'choice', free: true, value: '', editable: true });
+    expect(rows[5].choices).toEqual([
       { value: '', label: 'Clip size' },
       { value: '2160', label: '2160p' },
       { value: '1440', label: '1440p' },
@@ -77,7 +79,7 @@ describe('defineRows', () => {
 
   it('says an item is free when the profile does not control it', () => {
     const rows = defineRows(book().get('gra')!, { active: false, locked: false });
-    expect(rows.map(row => row.free)).toEqual([true, true, true, true, true]);
+    expect(rows.map(row => row.free)).toEqual([true, true, true, true, true, true]);
   });
 
   it('offers the export resolution a production fixes at its level, and free when it does not', () => {

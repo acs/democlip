@@ -243,6 +243,7 @@ export const en_UK = {
   'clip.property.title': 'Title',
   'clip.property.description': 'Description',
   'clip.property.logo': 'Logo',
+  'clip.property.url': 'URL',
   'clip.property.addToExport': 'Add to video',
   'clip.property.annotationColour': 'Annotation colour',
   'clip.property.soundBoost': 'Boost the sound',

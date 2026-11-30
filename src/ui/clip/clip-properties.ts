@@ -61,7 +61,7 @@ export interface ClipProperty {
    * Why the control cannot be moved now, or null when it can. Absent for every property
    * that is always the person's to move. Only **add to export** has one: the switch asks
    * for the **cards**, and a title card with nothing to draw is not worth asking for, so it
-   * waits for a title, a description or a logo. The panel draws its control disabled; the
+   * waits for a title, a description, a logo or a URL. The panel draws its control disabled; the
    * automation surface refuses it with the same words.
    */
   blocked?(properties: ClipProperties, clip?: Clip): string | null;
@@ -82,9 +82,9 @@ export interface ClipProperty {
   readonly hidden?: boolean;
   /**
    * True for a property the clip's own panel draws a horizontal rule above — the first of the
-   * items after the four that say what the **video** is (**Title**, **Description**, **Logo**
-   * and **add to video**), so the panel reads as those four, a rule, and then the rest. The
-   * rule labels nothing: every item here is the clip's.
+   * items after the five that say what the **video** is (**Title**, **Description**, **Logo**,
+   * **URL** and **add to video**), so the panel reads as those five, a rule, and then the rest.
+   * The rule labels nothing: every item here is the clip's.
    */
   readonly dividerBefore?: boolean;
   /**
@@ -169,13 +169,26 @@ registerClipProperty({
   },
 });
 
+// And the **URL** a clip wears on its final card, under the mark: free text, because the link is
+// the clip's own and what a destination makes of it is the destination's rule. A **profile** may
+// fix it, so a production wears the same address on every clip. It is trimmed on the way in —
+// an address is not prose, and a trailing space would be carried into the picture.
+registerClipProperty({
+  id: 'url',
+  label: 'URL',
+  control: 'text',
+  seedable: true,
+  value: properties => properties.get('url'),
+  with: (properties, value) => properties.with('url', value.trim()),
+});
+
 // And the one switch: whether the video wears its cards — a title card at the head, the clip's
 // logo, title and description over a frame of the recording, and a final card at the end, its
-// logo and the day line over the same frame. Off unless it is turned on. It sits below the three
-// things the title card draws, because it is their switch: with nothing to put on the card there
-// is nothing to switch on, so it is offered only once the clip has a title, a description or a
-// logo (`blocked`). It is one of the two properties a **profile** may preload (`seedable`), so a
-// clip made under DemoClipTV opens its video with the card without the switch being pressed.
+// logo, its URL and the day line over the same frame. Off unless it is turned on. It sits below
+// the four things the cards draw, because it is their switch: with nothing to put on a card there
+// is nothing to switch on, so it is offered only once the clip has a title, a description, a logo
+// or a URL (`blocked`). It is one of the two properties a **profile** may preload (`seedable`), so
+// a clip made under DemoClipTV opens its video with the card without the switch being pressed.
 registerClipProperty({
   id: 'addToExport',
   label: 'Add to video',
@@ -197,9 +210,10 @@ registerClipProperty({
   },
 });
 
-/** Whether the clip has anything for a **title card** to draw: a title, a description or a logo. */
+/** Whether the clip has anything for a **card** to draw: a title, a description, a logo or a URL. */
 function hasCardContent(properties: ClipProperties): boolean {
-  return properties.get('title') !== '' || properties.get('description') !== '' || properties.get('logo') !== '';
+  return properties.get('title') !== '' || properties.get('description') !== ''
+    || properties.get('logo') !== '' || properties.get('url') !== '';
 }
 
 /**

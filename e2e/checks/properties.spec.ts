@@ -44,7 +44,7 @@ test('the panel gives the clip a title and a description, kept across a reload, 
   // clip property the panel no longer draws, so it is not among these rows.
   const ids = await page.locator('#clip-prop-menu .prop-row').evaluateAll(rows =>
     rows.map(row => (row as HTMLElement).dataset.id));
-  expect(ids).toEqual(['title', 'description', 'logo', 'addToExport', 'annotationColour', 'size', 'exportResolution']);
+  expect(ids).toEqual(['title', 'description', 'logo', 'url', 'addToExport', 'annotationColour', 'size', 'exportResolution']);
 
   // The four that say what the video is — Title, Description, Logo, Add to video — sit apart from
   // the rest by a rule and nothing else: no heading names either group, they are all the clip's.
