@@ -38,7 +38,7 @@ The headline capabilities; the **[full list is in docs/FEATURES.md](docs/FEATURE
 - **Annotations** — point at a detail with an arrow, put a picture over a chosen stretch, or write a line of text on it, each shown for its own **duration** — set from the annotation's **settings** — in playback and in the exported file, and kept with the clip
 - **Add more takes** — Record again appends to the end of the clip, with a fade and a dissolve across the join
 - **Import a video file** — bring a WebM or MP4 in as a take to cut, annotate and export alongside your recordings; nothing is re-recorded
-- **A sample to start from** — a fresh DemoClip opens with the Graditone *play-a-score* recording already in the **Default** project, ready to cut, annotate and export
+- **A sample to start from** — a fresh DemoClip **opens on** the Graditone *play-a-score* recording, loaded in the review ready to cut, annotate and export
 - **Export to a file, encoded offline** — WebM for size or MP4 for compatibility, written in the browser by WebCodecs about 10× faster than the clip, with a duration and cue points any player can scrub
 - **A clip that leaves and comes back** — **WebM for editing** writes the picture alone with its **annotations** beside it, so the video can be improved with anything you have and imported back with the annotations still yours to move
 - **Nothing leaves your machine** — recording, playback and export are entirely local; publishing to Bluesky or YouTube is optional, and only happens when you ask
