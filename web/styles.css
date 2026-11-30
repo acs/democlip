@@ -322,11 +322,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
    in use, a pencil and a bin; the settings it carries, as the same shared controls the clip
    properties use; and a New Profile button at the foot. */
 .icon-btn-lbl{pointer-events:none;}
-/* A pill is a button, so it is the same control as every other: the opaque `--control`
-   surface, a `--control-line` border and a `--control-text` label. It is wider only to
-   hold the entry's mark and initials, and it wears the entry's colour as **ink and
-   border** — never as a fill. */
-.profile-pill{width:auto;min-width:30px;padding:0 9px;border-radius:100px;font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;gap:5px;}
+/* The project/profile control is a button, so it is the same control as every other: the
+   opaque `--control` surface, a `--control-line` border and a `--control-text` label. It
+   wears the app's ordinary button shape — the rounded rectangle the sources, Import and New
+   wear — not a capsule: an icon-only control is a circle, a control with a label is this.
+   It is wider only to hold the entry's mark and initials, and it wears the entry's colour
+   as **ink and border** — never as a fill. */
+.profile-pill{width:auto;min-width:30px;padding:0 9px;border-radius:9px;font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;gap:5px;}
 .profile-pill.wears-colour{color:var(--pill-tone);border-color:color-mix(in srgb,var(--pill-tone) 55%,var(--control-line));}
 .profile-pill.wears-colour:hover{background:var(--control-hover);border-color:color-mix(in srgb,var(--pill-tone) 75%,var(--control-line));}
 .profile-pill.av-0{--pill-tone:var(--tone-0);}
