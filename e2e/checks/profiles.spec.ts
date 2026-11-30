@@ -216,7 +216,7 @@ test('an annotation colour a profile fixes is the colour a new arrow and text ar
   await page.locator('#props-btn').click();
   const row = page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"]');
   await expect(row.locator('.prop-value')).toHaveText('Blue');
-  await expect(row.locator('.colour-choice-dot')).toHaveCSS('background-color', 'rgb(49, 130, 206)');
+  await expect(row.locator('.colour-swatch')).toHaveCSS('background-color', 'rgb(49, 130, 206)');
   await expect(row.locator('.prop-lock')).toHaveAttribute('title', 'Set by DemoClipTV');
   await expect(row.locator('input, select')).toHaveCount(0);
   await page.locator('#props-btn').click();
@@ -270,17 +270,20 @@ test('a profile is made in the selector, defined in its own sheet, chosen, kept 
   await expect(row.locator('.profile-ico[data-act="rename"]')).toHaveCount(0);
   await defineIn(page, 'DemoClipTV', 'addToExport', 'on');
 
-  // And a colour, from the palette the sheet draws with each colour beside its name — so red and
-  // orange are told apart by looking, not by reading.
+  // And a colour, from the sheet's own drop-down — **Not fixed** leads, then the palette, each
+  // entry the colour itself beside its name.
   await row.locator('.profile-ico[data-act="define"]').click();
   // The sheet has one way out, **Done**: no × in its corner.
   await expect(page.locator('#profile-def-close')).toHaveCount(0);
-  const palette = page.locator('.pdef-row[data-id="annotationColour"] .colour-choice');
+  const colour = page.locator('.pdef-row[data-id="annotationColour"] .colour-select-face');
+  await expect(colour.locator('.colour-select-name')).toHaveText('Not fixed');
+  await colour.click();
+  const palette = page.locator('.colour-select-list .colour-select-opt');
   await expect(palette).toHaveText(['Not fixed', 'Red', 'Orange', 'White', 'Yellow', 'Green', 'Blue', 'Black']);
-  await expect(page.locator('.pdef-row[data-id="annotationColour"] .colour-choice[data-value="#ff6c23"] .colour-choice-dot'))
+  await expect(page.locator('.colour-select-list .colour-select-opt[data-value="#ff6c23"] .colour-swatch'))
     .toHaveCSS('background-color', 'rgb(255, 108, 35)');
-  await page.locator('.pdef-row[data-id="annotationColour"] .colour-choice[data-value="#ff6c23"]').click();
-  await expect(page.locator('.pdef-row[data-id="annotationColour"] .colour-choice[aria-pressed="true"]')).toHaveText('Orange');
+  await page.locator('.colour-select-list .colour-select-opt[data-value="#ff6c23"]').click();
+  await expect(colour.locator('.colour-select-name')).toHaveText('Orange');
   await page.locator('#profile-def-done').click();
 
   // The profile's badge in the list wears that colour, with the ink that reads on it.
@@ -346,9 +349,9 @@ test('a profile is made in the selector, defined in its own sheet, chosen, kept 
   await app.review();
   await page.locator('#props-btn').click();
   await expect(page.locator('#clip-prop-menu .prop-lock')).toHaveCount(0);
-  // The colour the profile fixed is still the clip's, now the person's to move, and it reads as
-  // the colour itself beside its name.
-  await expect(page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"] .colour-choice[aria-pressed="true"]')).toHaveText('Orange');
+  // The colour the profile fixed is still the clip's, now the person's to move, and the row reads
+  // it as the colour itself beside its name.
+  await expect(page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"] .colour-select-name')).toHaveText('Orange');
   const card = page.locator('#clip-prop-menu .prop-row[data-id="addToExport"] input.prop-check');
   await expect(card).toBeChecked();
   await card.uncheck();

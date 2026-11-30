@@ -29,7 +29,7 @@ import { el, toast } from '../dom.js';
 import { t, type TranslationKey } from '../i18n/index.js';
 import { clipChoiceLabel, clipPropertyLabel } from '../i18n/labels.js';
 import { clipProperties, type ClipProperty } from './clip-properties.js';
-import { colourChoices } from './colour-choices.js';
+import { colourSelect } from './colour-select.js';
 import type { Controlling } from '../profile/control.js';
 
 const GAP = 8;      // between the control and the panel
@@ -234,11 +234,10 @@ class ClipPropertiesPanel {
       return host;
     }
 
-    // A colour: the palette as buttons, each wearing its own colour beside its name, so the
-    // value is not a word the person has to translate. It applies on the press — there is nothing
-    // to type — and the row is rebuilt with the chosen one pressed.
+    // A colour: a drop-down of the palette, each entry showing the colour itself beside its name,
+    // so the value is not a word the person has to tell red from orange by reading.
     if (property.control === 'colour') {
-      const group = colourChoices({
+      host.append(name, colourSelect({
         label: clipPropertyLabel(property.id, property.label),
         choices: (property.choices ?? []).map(choice => ({
           value: choice.value,
@@ -247,8 +246,7 @@ class ClipPropertiesPanel {
         value: property.value(session.clip.properties, session.clip),
         disabled: blocked !== null,
         pick: value => { if (value !== null) this.applyColour(property, value); },
-      });
-      host.append(name, group);
+      }));
       if (hint) host.append(hint);
       return host;
     }
@@ -328,13 +326,13 @@ class ClipPropertiesPanel {
     const shown = document.createElement('span');
     shown.className = 'prop-colour';
     const dot = document.createElement('span');
-    dot.className = 'colour-choice-dot';
+    dot.className = 'colour-swatch';
     dot.style.background = property.value(session.clip.properties, session.clip);
     shown.append(dot, name);
     return shown;
   }
 
-  /** A colour picked: written through the clip, and the row rebuilt with it pressed. */
+  /** A colour picked from the drop-down: written through the clip, and the panel drawn again. */
   private applyColour(property: ClipProperty, value: string): void {
     if (value === property.value(session.clip.properties, session.clip)) return;
     const next = property.with(session.clip.properties, value);

@@ -438,17 +438,22 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
 .prop-edit{padding:5px 10px;border-radius:7px;border:1px solid var(--control-line);background:var(--control);color:var(--control-text);font-family:var(--font-ui);font-size:12px;cursor:pointer;transition:background .15s;}
 .prop-edit:hover{background:var(--control-hover);color:var(--text);}
 
-/* A COLOUR PROPERTY — the clip's annotation colour, in its own panel and a profile's sheet.
-   One button per colour, each showing the colour itself beside its name; the free state, which
-   only a profile has, leads. */
-.colour-choices{display:flex;flex-wrap:wrap;gap:5px;}
-.colour-choice{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 6px;border-radius:100px;border:1px solid var(--control-line);background:var(--control);color:var(--control-text);font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
-.colour-choice:hover:not(:disabled){background:var(--control-hover);color:var(--text);}
-.colour-choice[aria-pressed="true"]{background:var(--control-hover);border-color:var(--text-mid);color:var(--text);}
-.colour-choice:disabled{opacity:.45;cursor:not-allowed;}
-.colour-choice-free{padding:4px 9px;}
-.colour-choice-dot{width:11px;height:11px;flex-shrink:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.35);}
-[data-theme="light"] .colour-choice-dot{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 0 0 1px rgba(0,0,0,.22);}
+
+/* A COLOUR PROPERTY — the clip's annotation colour, in its own panel and a profile's sheet. A
+   drop-down of the palette, each entry showing the colour itself beside its name; the free state,
+   which only a profile has, leads. The list lives on the body, so a panel that scrolls cannot
+   clip it. */
+.colour-select-face{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--glass-b);background:var(--glass);color:var(--text);font-family:var(--font-ui);font-size:13px;text-align:left;cursor:pointer;transition:border-color .15s;}
+.colour-select-face:hover:not(:disabled){border-color:var(--glass-b2);}
+.colour-select-face:disabled{opacity:.45;cursor:not-allowed;}
+.colour-select-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.colour-select-caret{display:inline-flex;flex-shrink:0;color:var(--text-mid);}
+.colour-swatch{width:13px;height:13px;flex-shrink:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.35);}
+[data-theme="light"] .colour-swatch{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 0 0 1px rgba(0,0,0,.22);}
+.colour-select-list{position:fixed;z-index:200;min-width:150px;padding:5px;border-radius:9px;border:1px solid var(--glass-b2);background:var(--surface);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 24px rgba(0,0,0,.45);}
+.colour-select-list[hidden]{display:none;}
+.colour-select-opt{display:flex;align-items:center;gap:8px;padding:6px 8px;border:0;border-radius:6px;background:none;color:var(--text);font-family:var(--font-ui);font-size:13px;text-align:left;cursor:pointer;white-space:nowrap;}
+.colour-select-opt:hover,.colour-select-opt[aria-selected="true"]{background:var(--control-hover);}
 .prop-colour{display:inline-flex;align-items:center;gap:7px;}
 
 /* TEXT ENTRY — the app's dialog for typing a line, used for entering and for editing */
