@@ -166,6 +166,13 @@ test('P plays the clip forwards and R — or the rewind button — runs the fram
       await player.seekAndDraw(t);
     }, { url: HOOKS, t });
 
+  // Play is the transport's primary control: it is drawn larger than Rewind, so a person
+  // reads it first.
+  const play = await page.locator('#play-btn').boundingBox();
+  const rev = await page.locator('#rew-btn').boundingBox();
+  expect(play!.width).toBeGreaterThan(rev!.width);
+  expect(play!.height).toBeGreaterThan(rev!.height);
+
   // The strip is built by seeking the element through the clip, and its own seek would move
   // the playhead under the transport; wait until it has landed before asking for anything.
   await expect.poll(async () => {

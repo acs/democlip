@@ -254,6 +254,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .tl-play.playing{color:var(--crimson);border-color:rgba(229,62,62,.55);}
 .tl-play.rewinding{color:var(--blue);border-color:rgba(59,127,255,.55);}
 .tl-play svg{pointer-events:none;}
+/* Play is the transport's primary control, so it is a size up from Rewind and reads first. */
+#play-btn{width:32px;height:32px;}
+#play-btn svg{width:15px;height:15px;}
 .tl-now-wrap{color:var(--text);}
 .range-playhead{position:absolute;top:1px;bottom:1px;left:0%;width:2px;border-radius:2px;background:var(--text);box-shadow:0 0 6px rgba(255,255,255,.45);pointer-events:none;z-index:3;transform:translateX(-1px);}
 
