@@ -19,10 +19,17 @@ Two flows:
 
 - **`demo-clip-tour`** — the studio, the light/dark switch, the quick reference,
   the projects and the profiles.
-- **`demo-clip-workflow`** — imports the caption-free recording
-  `out/demo-clip-tour.webm`, scrubs to a moment with something in it (the clip
-  opens on the studio's idle frame otherwise) and shows the properties/branding,
-  an arrow annotation, a cut and the YouTube dialog. It takes the tour's muxed recording,
-  not its finished `out/demo-clip-tour.mp4`: the export has the captions drawn
-  into the picture, and the workflow needs a clean clip to finish. Run the tour
-  first: the workflow imports its file.
+- **`demo-clip-workflow`** — imports the caption-free Graditone recording
+  `fixtures/play-a-score-raw.mp4`, points an arrow at the score, cuts the clip's
+  silent lead-in, plays it, and shows the properties/branding and the YouTube
+  dialog. It finishes a real Graditone clip so the demo shows what DemoClip is
+  for: finishing someone else's recording. The fixture is Graditone's
+  `play-a-score` capture, re-encoded to a small H.264/AAC file — the raw,
+  caption-free one, not Graditone's finished `play-a-score.mp4`, whose captions
+  and branding are already drawn into the picture. It travels with the flow, so a
+  fresh clone can re-record the demo without running Graditone.
+- Playing the clip is what gives the demo its **sound**. The review only routes a
+  clip's audio through Web Audio — the same graph the demo harness records — while
+  it is playing a boosted clip, so a flow that never presses play records silence.
+  That is why the workflow cuts the lead-in and then plays: the music lands in the
+  demo.

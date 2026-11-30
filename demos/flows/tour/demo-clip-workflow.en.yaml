@@ -8,18 +8,21 @@ steps:
     hold: 1200
   - action: setInputFiles
     selector: '#file-input'
-    file: out/demo-clip-tour.webm
+    file: fixtures/play-a-score-raw.mp4
     hold: 2000
     caption: Import it — the clip opens in the review.
   - action: waitFor
     selector: '#props-btn'
-  # The clip opens on its first frame, and the tour's recording opens on the studio's
-  # idle screen — so the review would show a blank frame. Step the playhead onto a
-  # moment with something in it (Shift+→ steps a whole second) before annotating.
+  # The recording opens on Graditone's home screen and the score loads before the
+  # first note, so its lead-in is silent. Step the playhead into the music (Shift+→
+  # steps a whole second) before annotating.
   - action: press
     key: Shift+ArrowRight
     hold: 120
     caption: Scrub to the moment you want to point at.
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
   - action: press
     key: Shift+ArrowRight
     hold: 120
@@ -41,6 +44,31 @@ steps:
     from: { x: 0.32, y: 0.38 }
     to: { x: 0.58, y: 0.56 }
     hold: 1800
+  # The lead-in carries no sound. Select it on the timeline and cut it, so the clip
+  # opens on the music.
+  - action: clickAt
+    selector: '#timeline'
+    to: { x: 0.005, y: 0.75 }
+    hold: 400
+  - action: clickAt
+    selector: '#timeline'
+    to: { x: 0.21, y: 0.75 }
+    hold: 600
+    caption: The lead-in is silent — select it, then cut it.
+  - action: waitFor
+    selector: '[data-act="cut"]'
+  - action: click
+    selector: '[data-act="cut"]'
+    hold: 1500
+  # Play it. The review routes a clip's sound through Web Audio — the same graph the
+  # demo harness records — so the music lands in the demo.
+  - action: click
+    selector: '#play-btn'
+    hold: 9000
+    caption: Play it — the clip has sound.
+  - action: click
+    selector: '#play-btn'
+    hold: 600
   - action: click
     selector: '#props-btn'
     hold: 800
@@ -72,20 +100,6 @@ steps:
   - action: press
     key: Escape
     hold: 600
-  - action: clickAt
-    selector: '#timeline'
-    to: { x: 0.42, y: 0.75 }
-    hold: 400
-  - action: clickAt
-    selector: '#timeline'
-    to: { x: 0.58, y: 0.75 }
-    hold: 600
-    caption: Select the stretch you do not need, then cut it.
-  - action: waitFor
-    selector: '[data-act="cut"]'
-  - action: click
-    selector: '[data-act="cut"]'
-    hold: 1800
   - action: click
     selector: '#btn-exp'
     hold: 800
