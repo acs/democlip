@@ -2,6 +2,7 @@
 
 import type { ExportPlan } from '../../domain/clip/ExportPlan.js';
 import type { Annotation } from '../../domain/annotation/Annotation.js';
+import type { Card } from '../../domain/clip/Card.js';
 import type { ExportTarget } from '../../domain/export/ExportTarget.js';
 
 export interface ExportStats {
@@ -16,16 +17,7 @@ export interface EncodedVideo {
   readonly stats: ExportStats;
 }
 
-/** A card the file wears — at its head or its end: what it shows, without the picture under it. */
-export interface CardFrame {
-  readonly title: string;
-  readonly description: string;
-  /** The line under the words: the day the card was made, and the app's name. */
-  readonly stamp: string;
-  /** The name of the logo the clip wears on the card, or '' for none. */
-  readonly logo: string;
-}
-
+/** A card the file wears — at its head or its end: what it shows, and the frame under it. */
 export interface Frame {
   readonly sourceTime: number;
   readonly outputTime: number;
@@ -34,7 +26,7 @@ export interface Frame {
   /** The recording's own length, which the annotations' stretches are fractions of. */
   readonly recordingLength: number;
   /** Set on the frames of a card — at the head or the end — which hold no clip picture. */
-  readonly card?: CardFrame | null;
+  readonly card?: Card | null;
 }
 
 export interface EncodeOptions {

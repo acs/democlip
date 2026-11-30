@@ -25,9 +25,9 @@ import { drawClipFrame, drawSoundOnly } from '../recording/preview.js';
 import { drawAnnotations, pictureFor } from '../annotating/annotation-layer.js';
 import { clampToClip, typingIn } from '../../util.js';
 import { cardFrameSource, cardNow, cardSecondsNow, keptLengthNow, keptOf, outroNow, outroSecondsNow, player, reviewFrame, sourceOf } from './clip.js';
-import type { IntroCard } from '../../domain/clip/IntroCard.js';
+import type { Card } from '../../domain/clip/Card.js';
 import { drawCard, drawCardBackground } from '../exporting/card-render.js';
-import { loadLogo } from '../exporting/logo-image.js';
+import { loadCardMark } from '../exporting/logo-image.js';
 import { FADE_S, elementAudio, fadeIn, fadeOut, fadeReset } from './fade.js';
 import { boostNow } from './boost.js';
 import { resetSounds, tickSounds, unlockSounds } from './sounds.js';
@@ -311,9 +311,9 @@ export class Playback {
   }
 
   /** Draw a card over the recording's middle frame, brought down to the card's own strength. */
-  private paintCard(card: IntroCard): void {
-    void loadLogo(card.logo);                       // decoded once; the first frames draw bare
-    drawCardBackground(ctx, el.cv.width, el.cv.height, () => {
+  private paintCard(card: Card): void {
+    void loadCardMark(card);                        // decoded once; the first frames draw bare
+    drawCardBackground(ctx, el.cv.width, el.cv.height, card, () => {
       try { drawClipFrame(el.rv, reviewFrame(el.rv)); } catch { /* a frame still decoding */ }
     });
     drawCard(ctx, card, el.cv.width, el.cv.height);

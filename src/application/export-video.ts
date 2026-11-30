@@ -6,7 +6,7 @@
 import type { Clip } from '../domain/clip/Clip.js';
 import type { ExportTarget } from '../domain/export/ExportTarget.js';
 import type { AnnotationExport } from '../domain/clip/ExportPlan.js';
-import type { IntroCard } from '../domain/clip/IntroCard.js';
+import type { Card } from '../domain/clip/Card.js';
 import type { EncoderPort, ExportStats, FrameRendererPort } from './ports/EncoderPort.js';
 import type { DownloadPort } from './ports/DownloadPort.js';
 import type { ClockPort } from './ports/ClockPort.js';
@@ -32,9 +32,9 @@ export interface ExportDeps {
 export interface ExportRunOptions {
   readonly annotations?: AnnotationExport;
   /** A title card at the head of the file, or null for none. */
-  readonly intro?: IntroCard | null;
+  readonly intro?: Card | null;
   /** A final card at the end of the file, or null for none. */
-  readonly outro?: IntroCard | null;
+  readonly outro?: Card | null;
   readonly onProgress?: (source: number) => void;
   /**
    * The largest file the caller will take, in bytes. The export holds its bitrate under

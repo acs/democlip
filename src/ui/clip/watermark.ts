@@ -36,7 +36,8 @@ import { ImageAnnotation } from '../../domain/annotation/ImageAnnotation.js';
 import { TextAnnotation } from '../../domain/annotation/TextAnnotation.js';
 import type { Annotation } from '../../domain/annotation/Annotation.js';
 import { images } from '../../infra/images.js';
-import { logoFile, logoPictureId } from '../logos.js';
+import { logoPictureId } from '../logos.js';
+import { loadLogo } from '../exporting/logo-image.js';
 import { placeWatermark, placeWatermarkTitle, WATERMARK_OPACITY } from '../annotating/picture.js';
 import { measureTextWidth } from '../annotating/text-plugin.js';
 import { annotationColour, clipProperty } from './clip-properties.js';
@@ -104,23 +105,13 @@ async function applyWatermark(what: WatermarkChange): Promise<void> {
   const wornMark = worn.find((one): one is ImageAnnotation => one instanceof ImageAnnotation) ?? null;
   const wornLine = worn.find((one): one is TextAnnotation => one instanceof TextAnnotation) ?? null;
 
-  // The mark's picture: the app's own file, fetched once into the picture store under its name.
-  // It is fetched even when nothing is placed, so a mark restored from a reload draws.
+  // The mark's picture: the app's own file, put into the picture store under its name. It is
+  // loaded even when nothing is placed, so a mark restored from a reload draws.
   let imageId: string | null = null;
   if (name) {
     imageId = logoPictureId(name);
-    if (!images.get(imageId)) {
-      const file = logoFile(name);
-      if (file) {
-        try {
-          await images.put(imageId, await (await fetch(file)).blob());
-        } catch {
-          imageId = null;                        // a mark that will not load leaves no mark
-        }
-      } else {
-        imageId = null;
-      }
-    }
+    await loadLogo(name);
+    if (!images.get(imageId)) imageId = null;     // a mark that will not load leaves no mark
     // The logo changed under us while its file loaded: that change's own sync will place its mark.
     if (session.clip.properties.get('logo') !== name) return;
   }

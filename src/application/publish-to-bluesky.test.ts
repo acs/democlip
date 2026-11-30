@@ -3,13 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { publishToBluesky, type PublicationDeps, type PublicationProgress } from './publish-to-bluesky.js';
 import type { BlueskyService, PostedPost, VideoJob } from './bluesky-service.js';
 import { AspectRatio } from '../domain/bluesky/AspectRatio.js';
-import { IntroCard } from '../domain/clip/IntroCard.js';
+import { Card, CARD_BG_OPACITY } from '../domain/clip/Card.js';
 import type { ExportPlan } from '../domain/clip/ExportPlan.js';
 import type { BlobRef, PostRecord } from '../domain/bluesky/BlueskyPost.js';
 import type { PublishableVideo } from '../domain/bluesky/PublishableVideo.js';
 import { Clip } from '../domain/clip/Clip.js';
 import { Take } from '../domain/clip/Take.js';
 import type { TakeRepository } from '../domain/clip/TakeRepository.js';
+
+/** A card of a length, for the publish's tests. */
+const cardOf = (seconds: number): Card => Card.of({ at: 0, opacity: CARD_BG_OPACITY }, [], seconds)!;
 
 // The same smallest collection that behaves like the real one as in Clip.test.ts:
 // the port is what lets the use case run in node, with no browser anywhere.
@@ -123,7 +126,7 @@ describe('publishToBluesky', () => {
   });
 
   it('carries the title card into the encode when the export has one', async () => {
-    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 3)!;
+    const intro = cardOf(3);
     const captured: { plan?: ExportPlan } = {};
     const service = new FakeService(
       { jobId: 'job-1', state: 'JOB_STATE_CREATED' },

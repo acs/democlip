@@ -125,8 +125,11 @@ test('exporting writes a real file in the take’s own size, and a cut leaves th
   await app.seed(cardedTakes);
   await app.review();
 
-  // The recording's own first frame: whatever light the take itself carries.
-  const plain = await frameCounts(page, await exportFile(page, '#exp-webm'), 'video/webm', 0);
+  // The recording's own first frame: whatever light the take itself carries. With the switch
+  // off there is no card at all — the file is the recording alone, no longer than the take.
+  const plainBytes = await exportFile(page, '#exp-webm');
+  const plain = await frameCounts(page, plainBytes, 'video/webm', 0);
+  expect((await probeFile(page, plainBytes, 'video/webm')).duration).toBeLessThan(2);
 
   // Give the clip its words, and turn the card on — through the panel, as a person would.
   await page.locator('#props-btn').click();
@@ -138,7 +141,8 @@ test('exporting writes a real file in the take’s own size, and a cut leaves th
 
   const carded = await exportFile(page, '#exp-webm');
   // One second of clip and two cards, at the head and the end: about 4.95s, the export
-  // stopping a hair early.
+  // stopping a hair early. The length holds both cards — the head's two seconds and the
+  // end's — so a file that lost either would be far shorter.
   const duration = (await probeFile(page, carded, 'video/webm')).duration;
   expect(duration).toBeGreaterThan(4.4);
   expect(duration).toBeLessThan(6);
@@ -147,6 +151,10 @@ test('exporting writes a real file in the take’s own size, and a cut leaves th
   // difference, since the take's frame is what the card is drawn over.
   const words = await frameCounts(page, carded, 'video/webm', 0);
   expect(words.light).toBeGreaterThan(plain.light * 3);
+
+  // The final card closes the file: the same frame, with the day line over it, at the end.
+  const closing = await frameCounts(page, carded, 'video/webm', duration - 0.4);
+  expect(closing.light).toBeGreaterThan(0);
 });
 
 /** Choose an export resolution in the clip's settings, the way a person does. */

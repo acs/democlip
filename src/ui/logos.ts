@@ -24,11 +24,15 @@ export interface Logo {
   readonly label: string;
   /** Where the app serves it from — **beside** the app, so it follows the base it is served on. */
   readonly file: string;
+  /** The mark's own pixel width, so its proportions are known without decoding it. */
+  readonly width: number;
+  /** The mark's own pixel height, so its proportions are known without decoding it. */
+  readonly height: number;
 }
 
 export const LOGOS: readonly Logo[] = [
-  { name: 'democlip', label: 'DemoClip', file: './logos/democlip.png' },
-  { name: 'graditone', label: 'Graditone', file: './logos/graditone.png' },
+  { name: 'democlip', label: 'DemoClip', file: './logos/democlip.png', width: 294, height: 216 },
+  { name: 'graditone', label: 'Graditone', file: './logos/graditone.png', width: 748, height: 1140 },
 ];
 
 /** The file a logo's name means, or null for one this build does not ship. */
@@ -36,11 +40,25 @@ export function logoFile(name: string): string | null {
   return LOGOS.find(logo => logo.name === name)?.file ?? null;
 }
 
+/** A mark's own pixel size, or null for a name this build does not ship. */
+export function logoSize(name: string): { readonly width: number; readonly height: number } | null {
+  const logo = LOGOS.find(one => one.name === name);
+  return logo ? { width: logo.width, height: logo.height } : null;
+}
+
 /**
  * The name a logo's picture is kept under in the **picture store** (`src/infra/images.ts`), where
- * an image annotation's bytes live: the watermark's mark is an image annotation, so the app's own
- * file is fetched there once and drawn by the image kind, rather than by a kind fitted to it.
+ * an image annotation's bytes live: the watermark's mark and a card's mark are image annotations,
+ * so the app's own file is fetched there once and drawn by the image kind, rather than by a kind
+ * fitted to it.
  */
+const LOGO_PICTURE_PREFIX = 'logo:';
+
 export function logoPictureId(name: string): string {
-  return `logo:${name}`;
+  return `${LOGO_PICTURE_PREFIX}${name}`;
+}
+
+/** The logo name a picture id means, or null for one that is not a mark. */
+export function logoNameOf(pictureId: string): string | null {
+  return pictureId.startsWith(LOGO_PICTURE_PREFIX) ? pictureId.slice(LOGO_PICTURE_PREFIX.length) : null;
 }

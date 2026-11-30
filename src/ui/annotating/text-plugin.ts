@@ -36,8 +36,6 @@ const DEFAULT_HEIGHT = 0.08;
 // And the widest it may be placed, so a long line still fits on the picture.
 const MAX_WIDTH = 0.9;
 
-const FONT_WEIGHT = '600';
-const FONT_FAMILY = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
 const OUTLINE = 'rgba(2,3,8,0.72)';   // a dark edge, so any palette colour reads over any picture
 
 // A new line is made in the clip's annotation colour, red by default — the same colour a new
@@ -46,22 +44,10 @@ const OUTLINE = 'rgba(2,3,8,0.72)';   // a dark edge, so any palette colour read
 
 const ACTION_ICON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14"/><path d="M12 5v14"/><path d="M9 19h6"/></svg>';
 
-/** The font a size is drawn — and measured — with, so the two cannot disagree. */
-function fontFor(pixels: number): string {
-  return `${FONT_WEIGHT} ${pixels}px ${FONT_FAMILY}`;
-}
-
-/** The width a line measures at a given font-size fraction, as a fraction of the picture. */
-export function measureTextWidth(text: string, height: number, picture: { w: number; h: number }): number {
-  if (!(picture.w > 0) || !(picture.h > 0)) return 0;
-  const context = el.cv.getContext('2d');
-  if (!context) return 0;
-  const previous = context.font;
-  context.font = fontFor(height * picture.h);
-  const measured = context.measureText(text).width;
-  context.font = previous;
-  return measured / picture.w;
-}
+// The font and the measurement are `text-measure`'s, so a caller that only lays text out does not
+// drag this kind's view in; re-exported here, where a text's own callers already look.
+import { fontFor, measureTextWidth } from './text-measure.js';
+export { fontFor, measureTextWidth } from './text-measure.js';
 
 /**
  * The box a line needs at the default size, in fractions of the picture: its width

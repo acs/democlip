@@ -3,12 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { ExportVideo } from './export-video.js';
 import { Clip } from '../domain/clip/Clip.js';
 import { Take } from '../domain/clip/Take.js';
-import { IntroCard } from '../domain/clip/IntroCard.js';
+import { Card, CARD_BG_OPACITY } from '../domain/clip/Card.js';
 import type { TakeRepository } from '../domain/clip/TakeRepository.js';
 import type { EncoderPort, EncodeOptions, ExportStats, FrameRendererPort } from './ports/EncoderPort.js';
 import type { ExportPlan } from '../domain/clip/ExportPlan.js';
 import type { DownloadPort } from './ports/DownloadPort.js';
 import type { ClockPort } from './ports/ClockPort.js';
+
+/** A card of a length, for the export's tests. */
+const cardOf = (seconds: number): Card => Card.of({ at: 0, opacity: CARD_BG_OPACITY }, [], seconds)!;
 
 class FakeTakes implements TakeRepository {
   private takes: Take[] = [];
@@ -150,7 +153,7 @@ describe('ExportVideo', () => {
   });
 
   it('puts a title card at the head of the plan when the caller asks for one', async () => {
-    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 3)!;
+    const intro = cardOf(3);
     const { useCase, enc } = build(clipOf(2));
 
     await useCase.run('webm', { intro });
@@ -169,7 +172,7 @@ describe('ExportVideo', () => {
   });
 
   it('puts a final card at the end of the plan when the caller asks for one', async () => {
-    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 2, 'democlip')!;
+    const outro = cardOf(2);
     const { useCase, enc } = build(clipOf(2));
 
     await useCase.run('webm', { outro });

@@ -17,7 +17,7 @@ import { AnnotationSet } from '../annotation/AnnotationSet.js';
 import type { Annotation } from '../annotation/Annotation.js';
 import type { SoundAnnotation } from '../annotation/SoundAnnotation.js';
 import { TimelineMap } from './TimelineMap.js';
-import type { IntroCard } from './IntroCard.js';
+import type { Card } from './Card.js';
 
 /** One kept stretch of one take, placed in the file the export will write. */
 export interface ExportPiece {
@@ -104,9 +104,9 @@ export interface ExportSettings {
   /** Drawn in for a file to watch, carried in a **sidecar** for a file to work on. */
   annotations: AnnotationExport;
   /** A title card at the head of the file, or null for none. */
-  intro?: IntroCard | null;
+  intro?: Card | null;
   /** A final card at the end of the file, or null for none. */
-  outro?: IntroCard | null;
+  outro?: Card | null;
 }
 
 export class ExportPlan {
@@ -122,11 +122,11 @@ export class ExportPlan {
     private readonly map: TimelineMap,
     private readonly starts: readonly number[],
     /** The card at the head of the file, or null. */
-    readonly intro: IntroCard | null,
+    readonly intro: Card | null,
     /** How long that card is, which is how far the clip's own frames are pushed along. */
     readonly introSeconds: number,
     /** The card at the end of the file, or null. */
-    readonly outro: IntroCard | null,
+    readonly outro: Card | null,
     /** How long that card is, which is how far past the clip the file runs. */
     readonly outroSeconds: number,
     /**
@@ -168,10 +168,10 @@ export class ExportPlan {
     map: TimelineMap,
     settings: ExportSettings,
     annotations: AnnotationSet = AnnotationSet.EMPTY,
-    intro: IntroCard | null = null,
+    intro: Card | null = null,
     soundBoost = false,
     sound: readonly SoundAnnotation[] = [],
-    outro: IntroCard | null = null,
+    outro: Card | null = null,
   ): ExportPlan {
     // The kept takes' own facts decide what the file holds: a picture from any take that
     // has one, and sound from any take that carries an audio track. A sound-only file has
@@ -281,20 +281,12 @@ export class ExportPlan {
   }
 
   /**
-   * A moment of the recording to draw the card's background from: the **middle** of the kept
-   * recording, so the card sits over a frame once the recording has settled rather than over
-   * its opening transition. It is the inverse of `outputTimeOf`, found piece by piece so a cut
-   * in the middle is skipped and a moment the file really holds comes back.
+   * A moment of the recording to draw a card's background from: the **middle** of the kept
+   * recording, which is the card's own background moment. Both cards hold the same one — the
+   * title card's is the final card's — so either answers; a plan with neither has none.
    */
   cardSource(): number {
-    const kept = this.total - this.introSeconds - this.outroSeconds;
-    if (!(kept > 0)) return 0;
-    const at = this.introSeconds + kept / 2;
-    for (const piece of this.pieces) {
-      const end = piece.at + (piece.to - piece.from);
-      if (at < end) return piece.from + Math.max(0, at - piece.at);
-    }
-    return this.to;
+    return this.intro?.background.at ?? this.outro?.background.at ?? 0;
   }
 
   /** Where the **final card** begins in the file: after the recording, at the file's own end. */

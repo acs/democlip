@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ExportPlan, type ExportSettings } from './ExportPlan.js';
 import { Take } from './Take.js';
-import { IntroCard } from './IntroCard.js';
+import { Card, CARD_BG_OPACITY } from './Card.js';
 import { TimelineMap } from './TimelineMap.js';
 import { Span } from './Span.js';
 import { AnnotationSet } from '../annotation/AnnotationSet.js';
@@ -45,6 +45,10 @@ const sound = (id: string, s: number, e: number, name = 'chime'): SoundAnnotatio
   if (!made) throw new Error('the test sound should be usable');
   return made;
 };
+
+/** A card of a length and a background moment, for the plan's layout tests. */
+const cardOf = (seconds: number, at = 0): Card =>
+  Card.of({ at, opacity: CARD_BG_OPACITY }, [], seconds)!;
 
 describe('the plan’s sound annotations', () => {
   it('answers where a sound lands in the file, in its own seconds — one entry per kept part', () => {
@@ -101,7 +105,7 @@ describe('ExportPlan', () => {
   it('keeps the file’s own time out of the takes’ seconds, card or no card', () => {
     // `at` is where a stretch lands in the file, so a card at the head pushes it along; `from`
     // and `to` are the take's own either way, since the card is not part of any take.
-    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 3)!;
+    const intro = cardOf(3);
     const plan = ExportPlan.of(
       parts().segments, takes, 10, parts().map,
       { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, intro,
@@ -179,7 +183,7 @@ describe('ExportPlan', () => {
 
   it('pushes the clip along by the title card at the head', () => {
     const { map, segments } = parts();
-    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 3)!;
+    const intro = cardOf(3);
     const plan = ExportPlan.of(segments, takes, 10, map, { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, intro);
 
     expect(plan.intro).toBe(intro);
@@ -199,7 +203,7 @@ describe('ExportPlan', () => {
 
   it('puts no card on a sound-only file, which has no picture to draw it on', () => {
     const { map, segments } = parts();
-    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 3)!;
+    const intro = cardOf(3);
     const plan = ExportPlan.of(segments, soundOnlyTakes, 10, map,
       { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, intro);
 
@@ -212,7 +216,7 @@ describe('ExportPlan', () => {
 
   it('runs the file past the clip by the final card, which begins at the file’s own end', () => {
     const { map, segments } = parts();
-    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 3, 'democlip')!;
+    const outro = cardOf(3);
     const plan = ExportPlan.of(segments, takes, 10, map,
       { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, null, false, [], outro);
 
@@ -226,8 +230,8 @@ describe('ExportPlan', () => {
 
   it('wears a card at each end, with the clip between them', () => {
     const { map, segments } = parts();
-    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 3)!;
-    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 2, 'democlip')!;
+    const intro = cardOf(3);
+    const outro = cardOf(2);
     const plan = ExportPlan.of(segments, takes, 10, map,
       { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, intro, false, [], outro);
 
@@ -236,22 +240,21 @@ describe('ExportPlan', () => {
     expect(plan.outroAt).toBeCloseTo(12);
   });
 
-  it('draws the cards’ backdrop from the middle of the recording, cards and all', () => {
+  it('draws the cards’ backdrop from the card’s own background moment', () => {
     const { map, segments } = parts();
-    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 2)!;
-    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 2, 'democlip')!;
+    const intro = cardOf(2, 5.5);
+    const outro = cardOf(2, 5.5);
     const plan = ExportPlan.of(segments, takes, 10, map,
       { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, intro, false, [], outro);
 
-    // The recording is 9s of the 13s file, and its middle is 6.5s into the file — the second
-    // kept stretch, 5.5s into the recording. A final card must not be read as part of the
-    // recording, or the middle would land at 6.5s instead.
+    // The card holds the moment — the middle of the kept recording — and the plan reads it, so
+    // the review and the file draw the same backdrop, cards and all.
     expect(plan.cardSource()).toBeCloseTo(5.5);
   });
 
   it('puts no final card on a sound-only file either', () => {
     const { map, segments } = parts();
-    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 2, 'democlip')!;
+    const outro = cardOf(2);
     const plan = ExportPlan.of(segments, soundOnlyTakes, 10, map,
       { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, null, false, [], outro);
 

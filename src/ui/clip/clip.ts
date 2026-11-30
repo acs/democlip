@@ -24,7 +24,7 @@ import { ctx, el } from '../dom.js';
 import { drawFrame, drawSoundOnly, seekTo } from '../recording/preview.js';
 import { drawAnnotations, pictureFor } from '../annotating/annotation-layer.js';
 import { introFor, outroFor } from '../exporting/intro.js';
-import type { IntroCard } from '../../domain/clip/IntroCard.js';
+import type { Card } from '../../domain/clip/Card.js';
 import type { Frame } from '../../domain/clip/ClipSize.js';
 import type { Span } from '../../domain/clip/Span.js';
 
@@ -51,8 +51,8 @@ import type { Span } from '../../domain/clip/Span.js';
  * They are worked out once and kept until the clip changes: the playhead, the marks and the
  * strip all ask for them many times a second, and `keepsPicture` walks the takes.
  */
-let cardCache: IntroCard | null = null;
-let outroCache: IntroCard | null = null;
+let cardCache: Card | null = null;
+let outroCache: Card | null = null;
 let cardStale = true;
 session.clip.onChange(() => { cardStale = true; });
 function refreshCards(): void {
@@ -63,13 +63,13 @@ function refreshCards(): void {
   cardStale = false;
 }
 /** The card the clip puts at the head of its timeline, or null when it asks for none. */
-export function cardNow(): IntroCard | null {
+export function cardNow(): Card | null {
   refreshCards();
   return cardCache;
 }
 
 /** The final card the clip wears at the end of its timeline, or null when it asks for none. */
-export function outroNow(): IntroCard | null {
+export function outroNow(): Card | null {
   refreshCards();
   return outroCache;
 }
@@ -85,14 +85,13 @@ export function outroSecondsNow(): number {
 }
 
 /**
- * The frame the card is drawn over: a moment in the **middle** of the kept recording — once
- * the recording has settled, past any opening transition — rather than its first frame. The
- * same moment the export's plan answers, so the review and the file show the same backdrop.
+ * The frame a card is drawn over: the moment the card holds — the **middle** of the kept recording,
+ * once the recording has settled, past any opening transition — rather than its first frame. Both
+ * cards hold the same one, so either answers; the card's own background is where it lives, so the
+ * review and the file cannot disagree.
  */
 export function cardFrameSource(): number {
-  const kept = session.clip.keptLength();
-  if (!(kept > 0)) return 0;
-  return sourceOf(cardSecondsNow() + kept / 2);
+  return cardNow()?.background.at ?? outroNow()?.background.at ?? 0;
 }
 
 // The length the timeline is drawn over: the card at the head, the whole clip with the cuts
