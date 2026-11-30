@@ -143,6 +143,18 @@ class Strip {
   /** Build the strip from the clip. A build already running is abandoned. */
   async build(): Promise<void> {
     const mine = ++this.generation;
+    try {
+      await this.buildFrames(mine);
+    } finally {
+      // The seeks carried the element through the clip and left it at the end; the playhead is
+      // the playback's own, so it is put back where it stood — a press of play then starts there
+      // rather than at the end and stopping. Only the build still current does it; a superseded
+      // one leaves it to its successor.
+      if (mine === this.generation) playback.restore();
+    }
+  }
+
+  private async buildFrames(mine: number): Promise<void> {
     el.thumbs.replaceChildren();
     const frames: Array<{ tc: HTMLCanvasElement }> = [];
     for (let i = 0; i < COUNT; i++) {

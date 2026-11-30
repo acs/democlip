@@ -74,6 +74,7 @@ export class Playback {
   private outroAt = 0;                     // when the final card started, in ms
   private showingOutro = false;            // the preview is holding the final card
   private keptAt = 0;                      // where the playhead last stood, in kept time
+  private atSource = 0;                    // ...and the same moment in the recording's own time
 
   isPlaying(): boolean {
     return this.playing;
@@ -345,6 +346,20 @@ export class Playback {
     else this.drawFrame();
   }
 
+  /**
+   * Put the element back where the playhead stands, when something moved it behind the
+   * playhead's back — the timeline's thumbnail strip seeks the element through the clip to take
+   * its frames, and the last seek leaves it at the end, so a press of play would start there and
+   * stop at once. Called once a build is over, so play starts where the playhead is. Nothing to
+   * do while the element is itself the clock — a run, either way — or while the preview is on a
+   * card, which the element does not hold.
+   */
+  restore(): void {
+    if (currentPhase() !== 'review' || el.rv.readyState < 1) return;
+    if (this.playing || this.reversing || this.showingCard || this.showingOutro) return;
+    void player.seekAndDraw(this.atSource);
+  }
+
   private stopCard(): void {
     this.cardLeft = 0;
     if (this.cardRaf !== null) { cancelAnimationFrame(this.cardRaf); this.cardRaf = null; }
@@ -408,7 +423,9 @@ export class Playback {
   // The playhead is shown in timeline time: the card at the head, then the recording with
   // its cuts closed up, so the head sits where the timeline draws it.
   private updatePlayhead(time?: number): void {
-    this.updatePlayheadKept(keptOf(time ?? player.time()));
+    const at = time ?? player.time();
+    this.atSource = at;                      // the playhead's own moment, not just its kept one
+    this.updatePlayheadKept(keptOf(at));
   }
 
   // The playhead at a moment of the timeline in its own seconds — card included — which is
