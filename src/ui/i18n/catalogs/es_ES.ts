@@ -240,6 +240,7 @@ export const es_ES: Record<TranslationKey, string> = {
   'clip.property.title': 'Título',
   'clip.property.description': 'Descripción',
   'clip.property.logo': 'Logotipo',
+  'clip.property.url': 'URL',
   'clip.property.addToExport': 'Añadir al vídeo',
   'clip.property.annotationColour': 'Color de anotación',
   'clip.property.soundBoost': 'Mejorar el sonido',

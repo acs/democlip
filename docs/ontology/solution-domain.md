@@ -189,7 +189,7 @@ fully opaque unless chosen, and one a **sound** does not carry because nothing i
 | [[logo]] | logo | a mark the app serves, worn on the title card and as a watermark | `ui/logos.ts` |
 | [[watermark]] | watermark | the logo and title as annotations over the whole clip | `ui/clip/watermark.ts` |
 | [[title-card]] | title card | the head of the clip's timeline: the first frame held, with the clip's words, shown in the review and written into every file | `domain/clip/IntroCard.ts` |
-| [[final-card]] | final card | the end of the clip's timeline: the middle frame held, with the clip's logo and the day line, shown in the review and written into every file | `domain/clip/IntroCard.ts` |
+| [[final-card]] | final card | the end of the clip's timeline: the middle frame held, with the clip's logo, its URL and the day line, shown in the review and written into every file | `domain/clip/IntroCard.ts` |
 | [[annotation-colour]] | annotation colour | the colour a new annotation is made in; a profile may fix it | `domain/annotation/AnnotationColour.ts` |
 | [[export-resolution]] | export resolution | the size the file is written at; the clip size scaled by one factor | `domain/clip/ExportResolution.ts` |
 

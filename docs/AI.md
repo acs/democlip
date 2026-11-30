@@ -38,7 +38,7 @@ place the picture on your clipboard, set a property, remove, undo, seek, record 
 take, import a video file as a take, export, publish, read the
 clip, and organise the projects and the **profiles** it is made under. A profile is
 a named set of the clip's own properties an agent may make and fix — the logo, the
-annotation colour, the title card, the export resolution, the sound boost — so
+URL, the annotation colour, the title card, the export resolution, the sound boost — so
 every clip made under it opens with them; a project names one as its default, which
 is how a series of videos is branded the same way. (The title and the description
 are each clip's own free words, so a profile does not carry them.) One of the

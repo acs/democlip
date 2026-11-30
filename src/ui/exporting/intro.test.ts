@@ -115,6 +115,15 @@ describe('outroFor', () => {
     expect(outroFor(clip, DAY)?.description).toBe('');
   });
 
+  it('wears the clip\'s URL as the card\'s headline', () => {
+    const clip = clipOf(4);
+    clip.setProperty('addToExport', 'true');
+    clip.setProperty('url', 'democlip.example');
+    // The URL is the final card's headline — the same slot a title takes on the title card —
+    // and the clip's own title and description do not reach it.
+    expect(outroFor(clip, DAY)).toMatchObject({ title: 'democlip.example', description: '' });
+  });
+
   it('is no card for a logo alone: the switch gates it, as it gates the title card', () => {
     const clip = clipOf(4);
     clip.setProperty('logo', 'democlip');

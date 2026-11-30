@@ -9,7 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { boot } from '../helpers/app.js';
 import { makeTakes } from '../fixtures/takes.js';
 import { pageModule } from '../helpers/page-module.js';
-import { exportFile, meanLumaIn, probeFile } from '../helpers/exports.js';
+import { exportFile, frameCounts, meanLumaIn, probeFile } from '../helpers/exports.js';
 
 const HOOKS = pageModule('e2e/support/app-hooks.ts');
 
@@ -324,13 +324,30 @@ test('the final card closes the timeline, and the file ends with it', async ({ p
   await page.waitForTimeout(150);
   expect(cardShot).not.toBe(await shot());
 
+  // The URL is the final card's headline: a clip that sets one wears it under the mark — in the
+  // review, and in the file, where a clip with none shows the mark and the day line alone.
+  const setUrl = (value: string): Promise<void> =>
+    page.evaluate(async ({ url, value }) => {
+      const { session } = await import(/* @vite-ignore */ url);
+      session.clip.setProperty('url', value);
+    }, { url: HOOKS, value });
+  await setUrl('democlip.example');
+  await hold('outro');
+  await page.waitForTimeout(150);
+  expect(await shot()).not.toBe(cardShot);              // the URL is drawn on the card
+  const withUrl = await exportFile(page, '#exp-webm');
+  await setUrl('');
+  const withoutUrl = await exportFile(page, '#exp-webm');
+  const urlFrame = await frameCounts(page, withUrl, 'video/webm', 6.0);
+  const bareFrame = await frameCounts(page, withoutUrl, 'video/webm', 6.0);
+  expect(urlFrame.light).toBeGreaterThan(bareFrame.light);   // ...and written into the file
+
   // The file is the timeline: as long as the readout says, and closing with the card — the
   // recording moving under the head, then a still tail.
-  const bytes = await exportFile(page, '#exp-webm');
-  expect((await probeFile(page, bytes, 'video/webm')).duration).toBeCloseTo(7, 0);
-  const tail = await meanLumaIn(page, bytes, 'video/webm', 6.0);
-  const tailAgain = await meanLumaIn(page, bytes, 'video/webm', 6.8);
-  const body = await meanLumaIn(page, bytes, 'video/webm', 4.5);
+  expect((await probeFile(page, withoutUrl, 'video/webm')).duration).toBeCloseTo(7, 0);
+  const tail = await meanLumaIn(page, withoutUrl, 'video/webm', 6.0);
+  const tailAgain = await meanLumaIn(page, withoutUrl, 'video/webm', 6.8);
+  const body = await meanLumaIn(page, withoutUrl, 'video/webm', 4.5);
   expect(tailAgain).toBeCloseTo(tail, 0);                // the final card is held
   expect(Math.abs(body - tail)).toBeGreaterThan(1);      // the recording is not
 

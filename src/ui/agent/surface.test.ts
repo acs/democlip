@@ -122,6 +122,7 @@ describe('describeClip', () => {
       { id: 'title', label: 'Title', control: 'text', value: '', readOnly: false },
       { id: 'description', label: 'Description', control: 'long-text', value: '', readOnly: false },
       { id: 'logo', label: 'Logo', control: 'choice', value: '', choices: ['', 'democlip', 'graditone'], readOnly: false },
+      { id: 'url', label: 'URL', control: 'text', value: '', readOnly: false },
       // The switch is read-only with nothing to put on the card, and comes to life with a word.
       { id: 'addToExport', label: 'Add to video', control: 'toggle', value: '', readOnly: true },
       // The colour a new annotation is made in: the app's red until the clip says otherwise, and
