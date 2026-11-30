@@ -4,8 +4,8 @@
 // the day it was made and the app's name. They are drawn **as text annotations** — the
 // app's own kind — so they look like every other line the app draws. This is where the
 // lines become annotations: the title on a line of its own, the description broken into
-// as many lines as it needs, the day line under both, the whole block centred on the
-// picture.
+// as many lines as it needs — a **break a person typed** among them, kept where they put
+// it — the day line under both, the whole block centred on the picture.
 //
 // It measures with the renderer's own font, so a line is exactly as wide as it will be
 // drawn — the same measurement the text kind uses, one place.
@@ -93,17 +93,26 @@ function cardLines(
   return lines;
 }
 
-/** The words broken into lines no wider than `MAX_W`, by the words between them. */
+/**
+ * The words broken into lines no wider than `MAX_W`. A **break a person typed** — a newline in
+ * the description — starts a line of its own, and a paragraph wider than the picture is broken
+ * again by the words between them. A blank line inside the description is kept, as the space it
+ * is; empty ones at either end are not, so a description that is nothing but breaks has no lines.
+ */
 function wrap(text: string, size: number, picture: { w: number; h: number }): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  if (!words.length) return [];
   const lines: string[] = [];
-  let line = words[0];
-  for (let i = 1; i < words.length; i++) {
-    const candidate = `${line} ${words[i]}`;
-    if (measureTextWidth(candidate, size, picture) > MAX_W) { lines.push(line); line = words[i]; }
-    else line = candidate;
+  for (const paragraph of text.split(/\r?\n/)) {
+    const words = paragraph.split(/\s+/).filter(Boolean);
+    if (!words.length) { lines.push(''); continue; }
+    let line = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const candidate = `${line} ${words[i]}`;
+      if (measureTextWidth(candidate, size, picture) > MAX_W) { lines.push(line); line = words[i]; }
+      else line = candidate;
+    }
+    lines.push(line);
   }
-  lines.push(line);
+  while (lines.length && lines[0] === '') lines.shift();
+  while (lines.length && lines[lines.length - 1] === '') lines.pop();
   return lines;
 }

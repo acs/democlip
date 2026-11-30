@@ -21,4 +21,6 @@ export { measure } from '../../src/domain/sound/Loudness.js';
 // layer draws it...
 export { canvas } from '../../src/ui/annotating/annotation-canvas.js';
 export { selection } from '../../src/ui/cutting/selection.js';
+// The card's own words, so a check can read the lines the card is drawn with...
+export { introText } from '../../src/ui/exporting/intro-text.js';
 export { settingsControl } from '../../src/ui/annotating/annotation-layer.js';
