@@ -23,7 +23,7 @@ import { stockSounds } from '../../infra/stock-sounds.js';
 import { SOUND_LEVEL } from '../../domain/sound/StockSounds.js';
 import type { Sounding } from '../../domain/clip/ExportPlan.js';
 import { FADE_S } from './fade.js';
-import { cardNow } from './clip.js';
+import { cardNow, outroNow } from './clip.js';
 import { toast } from '../dom.js';
 import { t } from '../i18n/index.js';
 
@@ -62,7 +62,7 @@ export function initSounds(): void {
 export function refreshSounds(): void {
   resetSounds();
   if (currentPhase() !== 'review' || !(session.clip.total() > 0)) { soundings = []; return; }
-  const plan = planExport(session.clip, { fadeSeconds: FADE_S, annotations: 'drawn', intro: cardNow() });
+  const plan = planExport(session.clip, { fadeSeconds: FADE_S, annotations: 'drawn', intro: cardNow(), outro: outroNow() });
   soundings = plan?.soundings() ?? [];
   // Decode them now, so a play is not a decode at the moment the sound is due.
   for (const name of new Set(soundings.map(sounding => sounding.sound))) void stockSounds.buffer(name);

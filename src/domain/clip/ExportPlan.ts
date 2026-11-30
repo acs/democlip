@@ -105,6 +105,8 @@ export interface ExportSettings {
   annotations: AnnotationExport;
   /** A title card at the head of the file, or null for none. */
   intro?: IntroCard | null;
+  /** A final card at the end of the file, or null for none. */
+  outro?: IntroCard | null;
 }
 
 export class ExportPlan {
@@ -123,6 +125,10 @@ export class ExportPlan {
     readonly intro: IntroCard | null,
     /** How long that card is, which is how far the clip's own frames are pushed along. */
     readonly introSeconds: number,
+    /** The card at the end of the file, or null. */
+    readonly outro: IntroCard | null,
+    /** How long that card is, which is how far past the clip the file runs. */
+    readonly outroSeconds: number,
     /**
      * No kept take carries a picture: the file the export writes holds the sound and
      * no picture at all. The clip's own fact — a **sound-only** file — and what tells the
@@ -151,7 +157,8 @@ export class ExportPlan {
    * ways, which is where a frame's position comes from; `annotations` is what the
    * clip says is drawn over the picture. `intro` is a card at the head of the file,
    * if the export has one: it takes the first seconds, and every kept stretch lands
-   * that much later. `soundBoost` is whether the clip's sound is to be brought to the
+   * that much later. `outro` is a card at the end: it takes the last seconds, after the
+   * recording. `soundBoost` is whether the clip's sound is to be brought to the
    * app's target loudness — the clip's own setting, handed in by `planExport`.
    */
   static of(
@@ -164,13 +171,16 @@ export class ExportPlan {
     intro: IntroCard | null = null,
     soundBoost = false,
     sound: readonly SoundAnnotation[] = [],
+    outro: IntroCard | null = null,
   ): ExportPlan {
     // The kept takes' own facts decide what the file holds: a picture from any take that
     // has one, and sound from any take that carries an audio track. A sound-only file has
-    // no picture for a **title card** to be drawn on, so the card is not part of the plan.
+    // no picture for a **title card** to be drawn on, so neither card is part of the plan.
     const soundOnly = !segments.some(seg => !!takes[seg.takeIndex]?.picture);
     const card = soundOnly ? null : intro;
     const offset = card?.seconds ?? 0;
+    const finalCard = soundOnly ? null : outro;
+    const outroOffset = finalCard?.seconds ?? 0;
     const starts: number[] = [];
     let running = 0;
     for (const take of takes) { starts.push(running); running += take.duration; }
@@ -205,8 +215,8 @@ export class ExportPlan {
     });
 
     return new ExportPlan(
-      pieces, steps, takes, to, offset + total, audio, settings.fadeSeconds,
-      annotations, map, starts, card, offset, soundOnly, soundBoost, sound,
+      pieces, steps, takes, to, offset + total + outroOffset, audio, settings.fadeSeconds,
+      annotations, map, starts, card, offset, finalCard, outroOffset, soundOnly, soundBoost, sound,
     );
   }
 
@@ -277,7 +287,7 @@ export class ExportPlan {
    * in the middle is skipped and a moment the file really holds comes back.
    */
   cardSource(): number {
-    const kept = this.total - this.introSeconds;
+    const kept = this.total - this.introSeconds - this.outroSeconds;
     if (!(kept > 0)) return 0;
     const at = this.introSeconds + kept / 2;
     for (const piece of this.pieces) {
@@ -285,6 +295,11 @@ export class ExportPlan {
       if (at < end) return piece.from + Math.max(0, at - piece.at);
     }
     return this.to;
+  }
+
+  /** Where the **final card** begins in the file: after the recording, at the file's own end. */
+  get outroAt(): number {
+    return this.total - this.outroSeconds;
   }
 
   /**

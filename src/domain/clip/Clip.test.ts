@@ -504,6 +504,19 @@ describe('Clip, leaving as a file and coming back', () => {
     expect(written.e).toBeCloseTo(5 / 10);
   });
 
+  it('lengthens the file by the final card at the end, leaving the annotations where they were', () => {
+    const clip = clipOf(4, 4);                     // 8s
+    clip.addAnnotation(arrow('a', 0.25, 0.375));   // 2s-3s
+    clip.approve(Span.of(0, 0.125));               // 0s-1s gone: the file holds 7s
+
+    const [written] = clip.annotationsAsExported(0, 3);
+
+    // The file is ten long, the final card takes the last three, and the arrow is one second
+    // into the clip: 1s to 2s of the ten.
+    expect(written.s).toBeCloseTo(1 / 10);
+    expect(written.e).toBeCloseTo(2 / 10);
+  });
+
   it('writes nothing for an annotation the cuts took entirely', () => {
     const clip = clipOf(4);
     clip.addAnnotation(arrow('a', 0.25, 0.375));   // 1s-1.5s

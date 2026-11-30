@@ -23,7 +23,7 @@ import { currentPhase } from '../../state.js';
 import { ctx, el } from '../dom.js';
 import { drawFrame, drawSoundOnly, seekTo } from '../recording/preview.js';
 import { drawAnnotations, pictureFor } from '../annotating/annotation-layer.js';
-import { introFor } from '../exporting/intro.js';
+import { introFor, outroFor } from '../exporting/intro.js';
 import type { IntroCard } from '../../domain/clip/IntroCard.js';
 import type { Frame } from '../../domain/clip/ClipSize.js';
 import type { Span } from '../../domain/clip/Span.js';
@@ -34,35 +34,54 @@ import type { Span } from '../../domain/clip/Span.js';
 // shows what the export will hold. Everything the user sees and points at goes
 // through these; the recording itself is still addressed in its own time.
 //
-// The **title card** is the one stretch of the timeline that is not the recording: a
-// property-driven head — the clip's logo, title and description over its first frame,
-// held still — that the clip asks for and that every file opens with. It is a prefix on
-// the timeline, so a moment of the recording lands `cardSeconds` later, exactly as the
-// export plan's own `outputTimeOf` puts it. These three functions are the whole of that
-// offset, so the strip, the marks, the lane and the playhead cannot disagree about it.
+// The two cards are the stretches of the timeline that are not the recording: a property-driven
+// head — the clip's logo, title and description over a frame of the recording, held still — that
+// every file opens with, and a tail — its logo and the day line over the same frame — that every
+// file closes with. Both are asked for by the same switch. The head is a prefix, so a moment of
+// the recording lands `cardSeconds` later, exactly as the export plan's own `outputTimeOf` puts
+// it; the tail is a suffix, so it lands after the recording and nothing before it moves. These
+// functions are the whole of that layout, so the strip, the marks, the lane and the playhead
+// cannot disagree about it.
 
 /**
- * The card the clip puts at the head of its timeline, or null when it asks for none —
- * neither **add to export** nor a **logo**, or a clip with no kept picture to draw it on.
- * The same value the export builds, so the review and the file show the same card.
+ * The two cards the clip wears, or null each when it asks for none — the **add to video**
+ * switch off, or a clip with no kept picture to draw them on. The same values the export
+ * builds, so the review and the file show the same cards.
  *
- * It is worked out once and kept until the clip changes: the playhead, the marks and the
- * strip all ask for it many times a second, and `keepsPicture` walks the takes.
+ * They are worked out once and kept until the clip changes: the playhead, the marks and the
+ * strip all ask for them many times a second, and `keepsPicture` walks the takes.
  */
 let cardCache: IntroCard | null = null;
+let outroCache: IntroCard | null = null;
 let cardStale = true;
 session.clip.onChange(() => { cardStale = true; });
+function refreshCards(): void {
+  if (!cardStale) return;
+  const pictured = session.clip.keepsPicture();
+  cardCache = pictured ? introFor(session.clip) : null;
+  outroCache = pictured ? outroFor(session.clip) : null;
+  cardStale = false;
+}
+/** The card the clip puts at the head of its timeline, or null when it asks for none. */
 export function cardNow(): IntroCard | null {
-  if (cardStale) {
-    cardCache = session.clip.keepsPicture() ? introFor(session.clip) : null;
-    cardStale = false;
-  }
+  refreshCards();
   return cardCache;
+}
+
+/** The final card the clip wears at the end of its timeline, or null when it asks for none. */
+export function outroNow(): IntroCard | null {
+  refreshCards();
+  return outroCache;
 }
 
 /** How long the card at the head of the timeline is, in seconds — 0 when there is none. */
 export function cardSecondsNow(): number {
   return cardNow()?.seconds ?? 0;
+}
+
+/** How long the final card at the end of the timeline is, in seconds — 0 when there is none. */
+export function outroSecondsNow(): number {
+  return outroNow()?.seconds ?? 0;
 }
 
 /**
@@ -76,11 +95,11 @@ export function cardFrameSource(): number {
   return sourceOf(cardSecondsNow() + kept / 2);
 }
 
-// The length the timeline is drawn over: the card, then the whole clip with the cuts
-// taken out. Everything laid out on it — the strip, the waveform, the marks, the
-// playhead — is measured against this.
+// The length the timeline is drawn over: the card at the head, the whole clip with the cuts
+// taken out, and the final card at the end. Everything laid out on it — the strip, the waveform,
+// the marks, the playhead — is measured against this.
 export function keptLengthNow(): number {
-  return cardSecondsNow() + session.clip.keptLength();
+  return cardSecondsNow() + session.clip.keptLength() + outroSecondsNow();
 }
 
 // A time in the recording, as the timeline shows it — past the card at the head.
@@ -105,10 +124,12 @@ export function stretchLayout(span: Span): { left: string; width: string } {
   };
 }
 
-// A time on the timeline, as the recording holds it. A moment inside the card at the
-// head — which the recording does not hold — is the recording's own start.
+// A time on the timeline, as the recording holds it. A moment inside either card — which the
+// recording does not hold — is the recording's own start or end.
 export function sourceOf(kept: number): number {
-  return session.clip.timeline().sourceOf(Math.max(0, kept - cardSecondsNow()));
+  const into = kept - cardSecondsNow();
+  const recording = session.clip.keptLength();
+  return session.clip.timeline().sourceOf(Math.max(0, Math.min(into, recording)));
 }
 
 // The band the timeline is laid out against. A picture clip has the thumbnail strip; a

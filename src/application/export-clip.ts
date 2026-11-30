@@ -39,5 +39,6 @@ export function planExport(clip: Clip, settings: ExportSettings): ExportPlan | n
     // gets the one answer and no caller can disagree with the clip.
     boostsSound(clip.properties),
     sound,
+    settings.outro ?? null,
   );
 }

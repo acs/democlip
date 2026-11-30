@@ -224,10 +224,11 @@ test('the title card is a real head of the timeline, and the file is exactly tha
   const cardSeconds = (): Promise<number> =>
     page.evaluate(async url => (await import(/* @vite-ignore */ url)).cardSecondsNow(), HOOKS);
 
-  // The card is two seconds of the timeline: the readout is the recording plus it, so nothing
+  // The card is two seconds of the timeline: the readout is the recording plus the cards the
+  // switch asks for — the title card at the head, and the final card at the end — so nothing
   // is left for the export to add.
   expect(await cardSeconds()).toBe(2);
-  await expect(page.locator('#t-clip')).toHaveText('5.00s');
+  await expect(page.locator('#t-clip')).toHaveText('7.00s');
 
   // Its room is greyed out and named, so it reads as the clip's branding rather than as
   // recording there is something to do with.
@@ -264,7 +265,7 @@ test('the title card is a real head of the timeline, and the file is exactly tha
   // The file is the timeline: as long as the readout says, and opening with the card — a still
   // head, then the recording moving under it.
   const bytes = await exportFile(page, '#exp-webm');
-  expect((await probeFile(page, bytes, 'video/webm')).duration).toBeCloseTo(5, 0);
+  expect((await probeFile(page, bytes, 'video/webm')).duration).toBeCloseTo(7, 0);
   const head = await meanLumaIn(page, bytes, 'video/webm', 0.5);
   const still = await meanLumaIn(page, bytes, 'video/webm', 1.5);
   const body = await meanLumaIn(page, bytes, 'video/webm', 3.5);
@@ -279,4 +280,66 @@ test('the title card is a real head of the timeline, and the file is exactly tha
   expect(await cardSeconds()).toBe(0);
   await expect(page.locator('#t-clip')).toHaveText('3.00s');
   await expect(page.locator('#tl-card')).toBeHidden();
+});
+
+test('the final card closes the timeline, and the file ends with it', async ({ page }) => {
+  // The final card is the title card's twin, at the other end: the switch puts it on the
+  // timeline — its own two seconds after the recording — and every file is written from that.
+  const app = boot(page);
+  await app.goto();
+  const takes = await makeTakes(page, { width: 640, height: 360, seconds: 3 });
+  await app.seed(takes);
+
+  // A clip that asks for a card: a logo, and the switch. Set on the model, as a panel edit is.
+  await page.evaluate(async url => {
+    const { session } = await import(/* @vite-ignore */ url);
+    session.clip.setProperty('logo', 'democlip');
+    session.clip.setProperty('addToExport', 'true');
+  }, HOOKS);
+  await app.review();
+
+  const outroSeconds = (): Promise<number> =>
+    page.evaluate(async url => (await import(/* @vite-ignore */ url)).outroSecondsNow(), HOOKS);
+
+  // The final card is two seconds of the timeline: the readout is the recording plus both cards.
+  expect(await outroSeconds()).toBe(2);
+  await expect(page.locator('#t-clip')).toHaveText('7.00s');
+
+  // Its room is greyed out and named at the end of the strip, where the playhead leaves it.
+  await expect(page.locator('#tl-outro')).toBeVisible();
+  await expect(page.locator('#tl-outro .tl-card-lbl')).toHaveText('Logo & date');
+
+  // Holding it draws the card, which is not the bare recording frame.
+  const shot = (): Promise<string> =>
+    page.evaluate(() => (document.getElementById('preview') as HTMLCanvasElement).toDataURL());
+  const hold = (which: 'outro' | 'frame'): Promise<void> =>
+    page.evaluate(async ({ url, which }) => {
+      const { playback } = await import(/* @vite-ignore */ url);
+      if (which === 'outro') playback.holdOutro(); else playback.hold(0);
+    }, { url: HOOKS, which });
+  await hold('outro');
+  await page.waitForTimeout(150);
+  const cardShot = await shot();
+  await hold('frame');
+  await page.waitForTimeout(150);
+  expect(cardShot).not.toBe(await shot());
+
+  // The file is the timeline: as long as the readout says, and closing with the card — the
+  // recording moving under the head, then a still tail.
+  const bytes = await exportFile(page, '#exp-webm');
+  expect((await probeFile(page, bytes, 'video/webm')).duration).toBeCloseTo(7, 0);
+  const tail = await meanLumaIn(page, bytes, 'video/webm', 6.0);
+  const tailAgain = await meanLumaIn(page, bytes, 'video/webm', 6.8);
+  const body = await meanLumaIn(page, bytes, 'video/webm', 4.5);
+  expect(tailAgain).toBeCloseTo(tail, 0);                // the final card is held
+  expect(Math.abs(body - tail)).toBeGreaterThan(1);      // the recording is not
+
+  // The switch off takes the final card off the timeline with the title card.
+  await page.evaluate(async url => {
+    const { session } = await import(/* @vite-ignore */ url);
+    session.clip.setProperty('addToExport', '');
+  }, HOOKS);
+  expect(await outroSeconds()).toBe(0);
+  await expect(page.locator('#t-clip')).toHaveText('3.00s');
+  await expect(page.locator('#tl-outro')).toBeHidden();
 });

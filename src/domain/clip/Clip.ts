@@ -345,16 +345,17 @@ export class Clip {
 
   /**
    * The annotations as a file of the kept stretches holds them: every stretch moved
-   * into the file's own time — the cuts applied there, and a title card at the head
-   * pushing them along by `introSeconds` — and any annotation the cuts took entirely
-   * dropped. This is what an export writes beside a file rather than into it, so that
-   * what comes back is what the file holds.
+   * into the file's own time — the cuts applied there, a title card at the head
+   * pushing them along by `introSeconds`, and a final card at the end lengthening the
+   * file by `outroSeconds` — and any annotation the cuts took entirely dropped. This is
+   * what an export writes beside a file rather than into it, so that what comes back is
+   * what the file holds.
    */
-  annotationsAsExported(introSeconds = 0): StoredAnnotation[] {
+  annotationsAsExported(introSeconds = 0, outroSeconds = 0): StoredAnnotation[] {
     const total = this.total();
     const kept = this.keptLength();
     if (!(total > 0) || !(kept > 0)) return [];
-    const length = kept + introSeconds;         // the file's own length, card and all
+    const length = kept + introSeconds + outroSeconds;   // the file's own length, cards and all
     const map = this.timeline();
     const out: StoredAnnotation[] = [];
     for (const annotation of this.notes.all) {

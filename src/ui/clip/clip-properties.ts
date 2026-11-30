@@ -60,7 +60,7 @@ export interface ClipProperty {
   /**
    * Why the control cannot be moved now, or null when it can. Absent for every property
    * that is always the person's to move. Only **add to export** has one: the switch asks
-   * for a **title card**, and a card with nothing to draw is not worth asking for, so it
+   * for the **cards**, and a title card with nothing to draw is not worth asking for, so it
    * waits for a title, a description or a logo. The panel draws its control disabled; the
    * automation surface refuses it with the same words.
    */
@@ -169,13 +169,13 @@ registerClipProperty({
   },
 });
 
-// And the one switch: whether the video opens with a title card — the clip's logo, title and
-// description over its first frame — at the head of the file. Off unless it is turned on. It
-// sits below the three things the card draws, because it is their switch: with nothing to put
-// on the card there is nothing to switch on, so it is offered only once the clip has a title, a
-// description or a logo (`blocked`). It is one of the two properties a **profile** may preload
-// (`seedable`), so a clip made under DemoClipTV opens its video with the card without the
-// switch being pressed.
+// And the one switch: whether the video wears its cards — a title card at the head, the clip's
+// logo, title and description over a frame of the recording, and a final card at the end, its
+// logo and the day line over the same frame. Off unless it is turned on. It sits below the three
+// things the title card draws, because it is their switch: with nothing to put on the card there
+// is nothing to switch on, so it is offered only once the clip has a title, a description or a
+// logo (`blocked`). It is one of the two properties a **profile** may preload (`seedable`), so a
+// clip made under DemoClipTV opens its video with the card without the switch being pressed.
 registerClipProperty({
   id: 'addToExport',
   label: 'Add to video',

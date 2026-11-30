@@ -60,6 +60,8 @@ export const es_ES: Record<TranslationKey, string> = {
   'timeline.now': 'AHORA',
   'timeline.card': 'Logo y título',
   'timeline.card.title': 'La tarjeta de logo y título al principio del clip: se reproduce, pero no se puede cortar ni anotar',
+  'timeline.outroCard': 'Logo y fecha',
+  'timeline.outroCard.title': 'La tarjeta de logo y fecha al final del clip: se reproduce, pero no se puede cortar ni anotar',
   'timeline.encoding': 'CODIFICANDO',
   'timeline.undo.title': 'Recuperar el último cambio',
   'timeline.undo.aria': 'Recuperar el último cambio',

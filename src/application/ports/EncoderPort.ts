@@ -16,8 +16,8 @@ export interface EncodedVideo {
   readonly stats: ExportStats;
 }
 
-/** The title card shown at the head of the file. */
-export interface IntroFrame {
+/** A card the file wears — at its head or its end: what it shows, without the picture under it. */
+export interface CardFrame {
   readonly title: string;
   readonly description: string;
   /** The line under the words: the day the card was made, and the app's name. */
@@ -33,8 +33,8 @@ export interface Frame {
   readonly annotations: readonly Annotation[];
   /** The recording's own length, which the annotations' stretches are fractions of. */
   readonly recordingLength: number;
-  /** Set on the frames of the card at the head of the file, which holds no clip picture. */
-  readonly intro?: IntroFrame | null;
+  /** Set on the frames of a card — at the head or the end — which hold no clip picture. */
+  readonly card?: CardFrame | null;
 }
 
 export interface EncodeOptions {

@@ -12,7 +12,7 @@ import { finishRecording } from '../lifecycle/finish-session.js';
 import { publishToYouTube, type YouTubePublicationProgress } from '../../application/publish-to-youtube.js';
 import { encoder } from '../../infra/offline-encoder.js';
 import { frameRenderer } from '../exporting/frame-renderer.js';
-import { introFor } from '../exporting/intro.js';
+import { introFor, outroFor } from '../exporting/intro.js';
 import { el } from '../dom.js';
 import { VideoDetails } from '../../domain/youtube/VideoDetails.js';
 import { Visibility } from '../../domain/youtube/Visibility.js';
@@ -100,12 +100,13 @@ export async function uploadClip(settings: YouTubeSettings, handlers: YouTubeHan
     // it holds none — the encoder is given it so every take is written at one size.
     const picture = exportPicture(session.clip.properties, session.clip.size())
       ?? { width: el.cv.width || 1280, height: el.cv.height || 720 };
-    // The same card the export puts at its head, when the clip asks for one — a published
-    // video is an exported video too — with its logo decoded before the first frame.
+    // The same cards the export puts at the head and the end, when the clip asks for them — a
+    // published video is an exported video too — with their logo decoded before the first frame.
     const intro = introFor(session.clip);
-    await frameRenderer.prepare(intro);
+    const outro = outroFor(session.clip);
+    await frameRenderer.prepare(intro, outro);
     const video = await publishToYouTube(session.clip, {
-      export: { fadeSeconds: FADE_S, annotations: 'drawn', intro },
+      export: { fadeSeconds: FADE_S, annotations: 'drawn', intro, outro },
       details,
     }, {
       service,

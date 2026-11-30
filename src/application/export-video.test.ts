@@ -168,6 +168,16 @@ describe('ExportVideo', () => {
     expect(enc.plan?.introSeconds).toBe(0);
   });
 
+  it('puts a final card at the end of the plan when the caller asks for one', async () => {
+    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 2, 'democlip')!;
+    const { useCase, enc } = build(clipOf(2));
+
+    await useCase.run('webm', { outro });
+
+    expect(enc.plan?.outro).toBe(outro);
+    expect(enc.plan?.outroSeconds).toBe(2);
+  });
+
   it('refuses, and writes nothing, when the budget cannot be met', async () => {
     const { useCase, enc, dl } = build(clipOf(2), { fits: false });
 
