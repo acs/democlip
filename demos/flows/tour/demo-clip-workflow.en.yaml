@@ -13,6 +13,25 @@ steps:
     caption: Import it — the clip opens in the review.
   - action: waitFor
     selector: '#props-btn'
+  # The clip opens on its first frame, and the tour's recording opens on the studio's
+  # idle screen — so the review would show a blank frame. Step the playhead onto a
+  # moment with something in it (Shift+→ steps a whole second) before annotating.
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+    caption: Scrub to the moment you want to point at.
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 900
   - action: click
     selector: '.annotate-row[data-kind="arrow"]'
     hold: 600

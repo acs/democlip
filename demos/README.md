@@ -20,8 +20,9 @@ Two flows:
 - **`demo-clip-tour`** — the studio, the light/dark switch, the quick reference,
   the projects and the profiles.
 - **`demo-clip-workflow`** — imports the caption-free recording
-  `out/demo-clip-tour.webm` and shows the properties/branding, an arrow
-  annotation, a cut and the YouTube dialog. It takes the tour's muxed recording,
+  `out/demo-clip-tour.webm`, scrubs to a moment with something in it (the clip
+  opens on the studio's idle frame otherwise) and shows the properties/branding,
+  an arrow annotation, a cut and the YouTube dialog. It takes the tour's muxed recording,
   not its finished `out/demo-clip-tour.mp4`: the export has the captions drawn
   into the picture, and the workflow needs a clean clip to finish. Run the tour
   first: the workflow imports its file.
