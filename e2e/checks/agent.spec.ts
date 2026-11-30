@@ -17,6 +17,9 @@ import { boot } from '../helpers/app.js';
 import { makeTakes } from '../fixtures/takes.js';
 import { activationAtShare, askedFor, installStandInShare } from '../helpers/stand-ins.js';
 import { probeFile } from '../helpers/exports.js';
+import { pageModule } from '../helpers/page-module.js';
+
+const HOOKS = pageModule('e2e/support/app-hooks.ts');
 
 interface SurfaceWindow {
   democlip?: Record<string, unknown>;
@@ -214,6 +217,13 @@ test('the surface edits the clip and its annotations, and the app’s undo takes
   await expect(page.locator('#t-clip')).toHaveText('4.00s');
 
   // A clip property, set and read back through the surface.
+  // The undone cut is selected again — the app's own answer, so the section offers the cut once
+  // more — and while a section is up the header carries the cut's actions, not the undo. Clear
+  // it, as a click elsewhere on the timeline would, so the property below is what the undo holds.
+  await page.evaluate(async url => {
+    const { selection } = await import(/* @vite-ignore */ url);
+    selection.clear();
+  }, HOOKS);
   const set = await call<{ ok: boolean; value: string }>(page, 'edit.setClipProperty', 'title', 'Set by an agent');
   expect(set).toEqual({ ok: true, value: 'Set by an agent' });
   const described = await call<{ properties: Array<{ id: string; value: string }> }>(page, 'describe');

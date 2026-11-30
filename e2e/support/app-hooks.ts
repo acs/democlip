@@ -20,4 +20,5 @@ export { measure } from '../../src/domain/sound/Loudness.js';
 // The picked annotation's own settings control, so a check can press it wherever the
 // layer draws it...
 export { canvas } from '../../src/ui/annotating/annotation-canvas.js';
+export { selection } from '../../src/ui/cutting/selection.js';
 export { settingsControl } from '../../src/ui/annotating/annotation-layer.js';

@@ -82,9 +82,12 @@ describe('introFor', () => {
     expect(introFor(plain, DAY)?.logo).toBe('');
   });
 
-  it('is a card for a logo alone: a logo lives on the card, so a clip that wears one opens with it', () => {
+  it('is no card for a logo alone: the switch gates the card, as it gates the watermark', () => {
     const clip = clipOf(4);
     clip.setProperty('logo', 'democlip');
+    expect(introFor(clip, DAY)).toBeNull();
+
+    clip.setProperty('addToExport', 'true');
     expect(introFor(clip, DAY)).toMatchObject({ logo: 'democlip', seconds: INTRO_S, title: '' });
   });
 });

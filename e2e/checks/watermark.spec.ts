@@ -251,12 +251,14 @@ test('a logo set and then a title, with no wait between, leaves both in the wate
   await app.seed(takes);
   await app.review();
 
-  // An agent sets one property per call, with no wait for the watermark to settle in between, so
-  // the title's sync arrives while the mark's own file is still loading. That must not lose the
-  // mark: the two parts are placed in turn, not at once. (Set on the clip directly — the surface's
-  // `setClipProperty` is the same event, and this is the timing that matters.)
+  // The switch on, so the clip's words reach the picture at all; then an agent sets one property
+  // per call, with no wait for the watermark to settle in between, so the title's sync arrives
+  // while the mark's own file is still loading. That must not lose the mark: the two parts are
+  // placed in turn, not at once. (Set on the clip directly — the surface's `setClipProperty` is
+  // the same event, and this is the timing that matters.)
   await page.evaluate(async url => {
     const { session } = await import(/* @vite-ignore */ url);
+    session.clip.setProperty('addToExport', 'true');
     session.clip.setProperty('logo', 'graditone');
     session.clip.setProperty('title', 'Play a Score');
   }, HOOKS);
