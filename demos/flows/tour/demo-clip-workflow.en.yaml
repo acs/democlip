@@ -8,7 +8,7 @@ steps:
     hold: 1200
   - action: setInputFiles
     selector: '#file-input'
-    file: out/demo-clip-tour.mp4
+    file: out/demo-clip-tour.webm
     hold: 2000
     caption: Import it — the clip opens in the review.
   - action: waitFor
