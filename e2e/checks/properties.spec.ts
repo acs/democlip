@@ -51,6 +51,19 @@ test('the panel gives the clip a title and a description, kept across a reload, 
   await expect(page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"]')).toHaveClass(/divided/);
   await expect(page.locator('#clip-prop-menu .prop-row[data-id="addToExport"]')).not.toHaveClass(/divided/);
 
+  // The description's scrollbar wears the app's own colour, not the platform's light one: the
+  // theme's mid grey, whichever theme is in force.
+  const scrollbar = await page.evaluate(() => {
+    const area = document.querySelector('#clip-prop-menu .prop-row[data-id="description"] textarea') as HTMLTextAreaElement;
+    const probe = document.createElement('span');
+    probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--text-mid').trim();
+    document.body.append(probe);
+    const rgb = getComputedStyle(probe).color;
+    probe.remove();
+    return { rgb, colour: getComputedStyle(area).scrollbarColor };
+  });
+  expect(scrollbar.colour).toContain(scrollbar.rgb);
+
   // With nothing on the card, the switch is drawn disabled — and it says why, so a person
   // reads what to do rather than guessing at the grey. The fields beside it are never
   // disabled: they are what the switch is waiting for.

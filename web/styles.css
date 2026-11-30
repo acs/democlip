@@ -423,6 +423,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .prop-input{width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--glass-b);background:var(--glass);color:var(--text);font-family:var(--font-ui);font-size:13px;outline:none;transition:border-color .15s;}
 .prop-input:focus{border-color:var(--glass-b2);}
 .prop-textarea{resize:vertical;min-height:56px;line-height:1.4;}
+/* A field that scrolls wears the app's own scrollbar, not the platform's light one: the
+   description's textarea, and the panel itself when its rows outrun the viewport. The thumb is
+   the app's mid grey on a transparent track, so it reads as part of the dialog in either theme. */
+.prop-textarea,.prop-menu{scrollbar-color:var(--text-mid) transparent;}
+.prop-textarea::-webkit-scrollbar,.prop-menu::-webkit-scrollbar{width:10px;}
+.prop-textarea::-webkit-scrollbar-track,.prop-menu::-webkit-scrollbar-track{background:transparent;}
+.prop-textarea::-webkit-scrollbar-thumb,.prop-menu::-webkit-scrollbar-thumb{background:var(--text-mid);border:2px solid transparent;background-clip:padding-box;border-radius:6px;}
+.prop-textarea::-webkit-scrollbar-thumb:hover,.prop-menu::-webkit-scrollbar-thumb:hover{background:var(--text);background-clip:padding-box;}
 /* A list — the app's own control for a property whose values it knows, so a person chooses
    rather than types. The select wears the field's own look (`.prop-input` / `.pdef-input`);
    only its options have to be said, and the arrow is the platform's. */
