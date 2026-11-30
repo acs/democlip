@@ -1,6 +1,10 @@
-// The title card an export may put at its head: the clip's first frame held still, with
-// what the clip says about itself — its **title**, its **description** and its **logo** —
-// drawn over it, and, under them, the day the card was made and the app's name.
+// A card the clip wears on its timeline: a frame of the recording held still, with what the clip
+// wears drawn over it, and, under that, the day the card was made and the app's name.
+//
+// There are two of them, and they share this value: the **title card** at the head — the clip's
+// **title** and **description** — and the **final card** at the end — its **logo** and the day
+// line, and nothing the clip says about itself. Both hold the same frame, from the middle of the
+// recording, at the same strength.
 //
 // It is the clip's own, like a **clip property**, and it is a **value**: how long the
 // card lasts and what it shows, decided before anything is encoded, so a plan
@@ -27,7 +31,7 @@ export class IntroCard {  private constructor(
     readonly stamp: string,
     /** How long the card lasts, in seconds. */
     readonly seconds: number,
-    /** The name of the logo the clip wears at the head of the file; '' for none. */
+    /** The name of the logo the clip wears on the card; '' for none. */
     readonly logo: string,
   ) {}
 

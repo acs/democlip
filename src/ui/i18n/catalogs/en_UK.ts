@@ -63,6 +63,8 @@ export const en_UK = {
   'timeline.now': 'NOW',
   'timeline.card': 'Logo & title',
   'timeline.card.title': 'The logo and title card at the head of the clip — it plays, but it cannot be cut or annotated',
+  'timeline.outroCard': 'Logo & date',
+  'timeline.outroCard.title': 'The logo and date card at the end of the clip — it plays, but it cannot be cut or annotated',
   'timeline.encoding': 'ENCODING',
   'timeline.undo.title': 'Put the last change back',
   'timeline.undo.aria': 'Put the last change back',

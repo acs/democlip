@@ -22,7 +22,7 @@ import { session } from '../../session.js';
 import type { ClipEvent } from '../../domain/clip/Clip.js';
 import { el } from '../dom.js';
 import { Span } from '../../domain/clip/Span.js';
-import { fractionAtX as fractionAt, cardSecondsNow, keptAtX, keptLengthNow, keptOf, player, stretchLayout, timelineTrack } from '../clip/clip.js';
+import { fractionAtX as fractionAt, cardSecondsNow, keptAtX, keptLengthNow, keptOf, outroSecondsNow, player, stretchLayout, timelineTrack } from '../clip/clip.js';
 import { playback } from '../clip/playback.js';
 import { typingIn } from '../../util.js';
 import { MIN_SECTION, selection } from './selection.js';
@@ -201,10 +201,12 @@ function onTimelineClick(evt: MouseEvent): void {
 
   const width = track().width;
   if (width <= 0) return;
-  // The card at the head of the timeline is not the recording: a click on its room holds
-  // the card, and drops no mark.
+  // The cards at the head and the end of the timeline are not the recording: a click on either
+  // room holds that card, and drops no mark.
   const card = cardSecondsNow();
   if (card > 0 && keptAtX(evt.clientX) < card) { playback.holdCard(); return; }
+  const outro = outroSecondsNow();
+  if (outro > 0 && keptAtX(evt.clientX) >= keptLengthNow() - outro) { playback.holdOutro(); return; }
   // A click on the last couple of pixels means the end of the clip.
   const atEnd = evt.clientX - track().left >= width - 2;
   const f = atEnd ? 1 : fractionAt(evt.clientX);

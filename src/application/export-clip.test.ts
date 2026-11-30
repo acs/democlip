@@ -121,6 +121,15 @@ describe('planExport', () => {
     expect(plan.total).toBeCloseTo(12.95);          // 9.95s of clip and 3s of card
   });
 
+  it('puts a final card at the end of the file when the export has one', () => {
+    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 3, 'democlip')!;
+    const plan = planExport(clipOf(10), { ...settings, outro })!;
+    expect(plan.outro).toBe(outro);
+    expect(plan.pieces[0].at).toBe(0);              // the clip's own frames start at the head
+    expect(plan.outroAt).toBeCloseTo(9.95);         // the card is the last three seconds
+    expect(plan.total).toBeCloseTo(12.95);          // 9.95s of clip and 3s of card
+  });
+
   it('draws no annotations into a file that carries them beside it', () => {
     const clip = clipOf(4);
     const arrow = Arrow.create(Span.of(0.25, 0.5), { x: 0.1, y: 0.1 }, { x: 0.5, y: 0.5 }, 'an-1');

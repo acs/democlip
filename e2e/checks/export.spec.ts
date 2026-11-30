@@ -137,10 +137,11 @@ test('exporting writes a real file in the take’s own size, and a cut leaves th
   await page.locator('#props-btn').click();
 
   const carded = await exportFile(page, '#exp-webm');
-  // One second of clip and two of card: about 2.95s, the export stopping a hair early.
+  // One second of clip and two cards, at the head and the end: about 4.95s, the export
+  // stopping a hair early.
   const duration = (await probeFile(page, carded, 'video/webm')).duration;
-  expect(duration).toBeGreaterThan(2.4);
-  expect(duration).toBeLessThan(4);
+  expect(duration).toBeGreaterThan(4.4);
+  expect(duration).toBeLessThan(6);
 
   // The card's own first frame is far more lit than the take's: the words are the
   // difference, since the take's frame is what the card is drawn over.

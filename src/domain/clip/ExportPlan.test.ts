@@ -210,6 +210,57 @@ describe('ExportPlan', () => {
     expect(plan.total).toBeCloseTo(9);
   });
 
+  it('runs the file past the clip by the final card, which begins at the file’s own end', () => {
+    const { map, segments } = parts();
+    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 3, 'democlip')!;
+    const plan = ExportPlan.of(segments, takes, 10, map,
+      { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, null, false, [], outro);
+
+    expect(plan.outro).toBe(outro);
+    expect(plan.outroSeconds).toBe(3);
+    expect(plan.pieces.map(p => p.at)).toEqual([0, 3, 4]);   // the recording is not pushed along
+    expect(plan.total).toBeCloseTo(12);                      // 9s of clip and 3s of card
+    expect(plan.outroAt).toBeCloseTo(9);                     // the card is the last three seconds
+    expect(plan.outputTimeOf(2)).toBeCloseTo(2);             // a moment of the clip is where it was
+  });
+
+  it('wears a card at each end, with the clip between them', () => {
+    const { map, segments } = parts();
+    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 3)!;
+    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 2, 'democlip')!;
+    const plan = ExportPlan.of(segments, takes, 10, map,
+      { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, intro, false, [], outro);
+
+    expect(plan.pieces.map(p => p.at)).toEqual([3, 6, 7]);   // pushed along by the head card only
+    expect(plan.total).toBeCloseTo(14);                      // 9s of clip, 3s at the head, 2s at the end
+    expect(plan.outroAt).toBeCloseTo(12);
+  });
+
+  it('draws the cards’ backdrop from the middle of the recording, cards and all', () => {
+    const { map, segments } = parts();
+    const intro = IntroCard.of('A demo', 'What it shows', new Date(2026, 0, 2, 12), 2)!;
+    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 2, 'democlip')!;
+    const plan = ExportPlan.of(segments, takes, 10, map,
+      { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, intro, false, [], outro);
+
+    // The recording is 9s of the 13s file, and its middle is 6.5s into the file — the second
+    // kept stretch, 5.5s into the recording. A final card must not be read as part of the
+    // recording, or the middle would land at 6.5s instead.
+    expect(plan.cardSource()).toBeCloseTo(5.5);
+  });
+
+  it('puts no final card on a sound-only file either', () => {
+    const { map, segments } = parts();
+    const outro = IntroCard.of('', '', new Date(2026, 0, 2, 12), 2, 'democlip')!;
+    const plan = ExportPlan.of(segments, soundOnlyTakes, 10, map,
+      { fadeSeconds: 0.08, annotations: 'drawn' }, AnnotationSet.EMPTY, null, false, [], outro);
+
+    expect(plan.soundOnly).toBe(true);
+    expect(plan.outro).toBeNull();
+    expect(plan.outroSeconds).toBe(0);
+    expect(plan.total).toBeCloseTo(9);
+  });
+
   it('shows the annotations through the same mapping the review uses', () => {
     const { map, segments } = parts();                    // 3s-4s cut out of 10s
     // Added in the reverse of their draw order, so the order asserted below is the

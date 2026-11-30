@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { INTRO_S, introFor } from './intro.js';
+import { INTRO_S, OUTRO_S, introFor, outroFor } from './intro.js';
 import { Clip } from '../../domain/clip/Clip.js';
 import { Take } from '../../domain/clip/Take.js';
 import type { TakeRepository } from '../../domain/clip/TakeRepository.js';
@@ -89,5 +89,38 @@ describe('introFor', () => {
 
     clip.setProperty('addToExport', 'true');
     expect(introFor(clip, DAY)).toMatchObject({ logo: 'democlip', seconds: INTRO_S, title: '' });
+  });
+});
+
+describe('outroFor', () => {
+  it('is no card until the clip asks for one', () => {
+    expect(outroFor(withWords(), DAY)).toBeNull();
+  });
+
+  it('is a card of two seconds when the clip asks, showing only the day line', () => {
+    const clip = withWords();
+    clip.setProperty('addToExport', 'true');
+    expect(outroFor(clip, DAY)).toMatchObject({
+      title: '', description: '', stamp: '2026-11-22 - DemoClip', seconds: 2,
+    });
+    expect(OUTRO_S).toBe(2);
+  });
+
+  it('carries the logo the clip wears, and nothing the clip says about itself', () => {
+    const clip = withWords();
+    clip.setProperty('addToExport', 'true');
+    clip.setProperty('logo', 'democlip');
+    expect(outroFor(clip, DAY)?.logo).toBe('democlip');
+    expect(outroFor(clip, DAY)?.title).toBe('');
+    expect(outroFor(clip, DAY)?.description).toBe('');
+  });
+
+  it('is no card for a logo alone: the switch gates it, as it gates the title card', () => {
+    const clip = clipOf(4);
+    clip.setProperty('logo', 'democlip');
+    expect(outroFor(clip, DAY)).toBeNull();
+
+    clip.setProperty('addToExport', 'true');
+    expect(outroFor(clip, DAY)).toMatchObject({ logo: 'democlip', seconds: OUTRO_S });
   });
 });

@@ -23,14 +23,14 @@ import { gainOf, measureKept } from './sound-boost.js';
 import { stockSounds } from './stock-sounds.js';
 import type { Sounding } from '../domain/clip/ExportPlan.js';
 import { SOUND_LEVEL } from '../domain/sound/StockSounds.js';
-import { CARD_BG_ALPHA } from '../domain/clip/IntroCard.js';
+import { CARD_BG_ALPHA, type IntroCard } from '../domain/clip/IntroCard.js';
 
 const AUDIO_BITRATE = 128_000;
 const KEYFRAME_S = 2;
 const SAMPLE_RATE = 48_000;
 const REPORT_EVERY = 8;
-/** The card at the head of a file is drawn at this rate — a still, so it costs little. */
-const INTRO_FPS = 30;
+/** A card — at the head or the end of a file — is drawn at this rate: a still, so it costs little. */
+const CARD_FPS = 30;
 /** The rate a sound-only stretch is filled at in a file that has a picture elsewhere. */
 const BLACK_FPS = 30;
 
@@ -94,32 +94,12 @@ export class EncoderAdapter implements EncoderPort {
     await output.start();
     let frames = 0;
 
-    // The card at the head, if the export has one: a frame from the middle of the recording,
-    // held still, laid down at half strength, with the clip's title and description over it.
-    if (plan.intro) {
-      const still = await cardStill(plan, takes, canvas.width, canvas.height);
-      if (still) {
-        const step = 1 / INTRO_FPS;
-        for (let at = 0; at < plan.intro.seconds - 0.0001; at += step) {
-          const duration = Math.min(step, plan.intro.seconds - at);
-          context.globalAlpha = 1;
-          context.fillStyle = '#000';
-          context.fillRect(0, 0, canvas.width, canvas.height);
-          context.globalAlpha = CARD_BG_ALPHA;
-          context.drawImage(still, 0, 0);
-          context.globalAlpha = 1;
-          renderer.draw(context, {
-            sourceTime: 0,
-            outputTime: at,
-            annotations: [],
-            recordingLength: plan.recordingLength,
-            intro: { title: plan.intro.title, description: plan.intro.description, stamp: plan.intro.stamp, logo: plan.intro.logo },
-          });
-          renderer.preview(context);
-          await video.add(at, duration);
-          frames++;
-        }
-      }
+    // The cards the file wears — at its head and at its end: a frame from the middle of the
+    // recording, held still, laid down at half strength, with the card drawn over it. The same
+    // still answers both, so the file opens and closes over the same backdrop.
+    const still = (plan.intro || plan.outro) ? await cardStill(plan, takes, canvas.width, canvas.height) : null;
+    if (plan.intro && still) {
+      frames += await writeCard(context, video, renderer, still, plan.intro, plan.recordingLength, 0);
     }
 
     for (const step of plan.steps) {
@@ -181,6 +161,10 @@ export class EncoderAdapter implements EncoderPort {
       } finally {
         input.dispose();
       }
+    }
+    // The card at the end, if the export has one: the same still, laid down after the recording.
+    if (plan.outro && still) {
+      frames += await writeCard(context, video, renderer, still, plan.outro, plan.recordingLength, plan.outroAt);
     }
     if (!frames) throw new Error('no frames came back from the takes');
     if (sound && audio) await sound.add(audio);
@@ -286,6 +270,44 @@ async function addBlackFrames(
 function fitIn(width: number, height: number, picture: { width: number; height: number }): Frame {
   const size = ClipSize.of(width, height);
   return size ? size.frameFor(picture) : { x: 0, y: 0, width, height };
+}
+
+/**
+ * Write one card — at the head or at the end of the file: the still held on the canvas at half
+ * strength, with the card drawn over it, from `from` for the card's own seconds. Returns how many
+ * frames were written.
+ */
+async function writeCard(
+  context: CanvasRenderingContext2D,
+  video: CanvasSource,
+  renderer: FrameRendererPort,
+  still: HTMLCanvasElement,
+  card: IntroCard,
+  recordingLength: number,
+  from: number,
+): Promise<number> {
+  const step = 1 / CARD_FPS;
+  let frames = 0;
+  for (let at = from; at < from + card.seconds - 0.0001; at += step) {
+    const duration = Math.min(step, from + card.seconds - at);
+    context.globalAlpha = 1;
+    context.fillStyle = '#000';
+    context.fillRect(0, 0, context.canvas.width, context.canvas.height);
+    context.globalAlpha = CARD_BG_ALPHA;
+    context.drawImage(still, 0, 0);
+    context.globalAlpha = 1;
+    renderer.draw(context, {
+      sourceTime: 0,
+      outputTime: at,
+      annotations: [],
+      recordingLength,
+      card: { title: card.title, description: card.description, stamp: card.stamp, logo: card.logo },
+    });
+    renderer.preview(context);
+    await video.add(at, duration);
+    frames++;
+  }
+  return frames;
 }
 
 /**

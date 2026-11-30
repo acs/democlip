@@ -33,6 +33,8 @@ export interface ExportRunOptions {
   readonly annotations?: AnnotationExport;
   /** A title card at the head of the file, or null for none. */
   readonly intro?: IntroCard | null;
+  /** A final card at the end of the file, or null for none. */
+  readonly outro?: IntroCard | null;
   readonly onProgress?: (source: number) => void;
   /**
    * The largest file the caller will take, in bytes. The export holds its bitrate under
@@ -53,6 +55,7 @@ export class ExportVideo {
       fadeSeconds: this.deps.fadeSeconds,
       annotations: options.annotations ?? 'drawn',
       intro: options.intro ?? null,
+      outro: options.outro ?? null,
     });
     if (!plan) return { kind: 'refused', reason: 'There is nothing to export.' };
     const picture = this.deps.picture();

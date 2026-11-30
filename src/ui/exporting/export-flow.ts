@@ -14,7 +14,7 @@ import { sidecarNameFor, writeSidecar } from '../../infra/annotation-sidecar.js'
 import { clock } from '../../infra/clock.js';
 import { images } from '../../infra/images.js';
 import { frameRenderer } from './frame-renderer.js';
-import { cardNow } from '../clip/clip.js';
+import { cardNow, outroNow } from '../clip/clip.js';
 import { el, setStatus, toast } from '../dom.js';
 import { beginEncoding, endEncoding, encodingAt } from '../clip/timeline-ui.js';
 import { playback } from '../clip/playback.js';
@@ -61,22 +61,24 @@ export async function doExport(target: ExportTarget = 'webm', annotations: Annot
   // The export draws frames in a tight loop, so it waits once, here, for every picture
   // an image annotation needs to be decoded. A picture not decoded draws nothing.
   await images.ready();
-  // Whether the clip asks for a title card at the head of the file — its own timeline's head,
-  // the same card the review shows, read here and handed to the export. Its logo, if it wears
-  // one, is decoded before the first frame rather than during it. A clip whose kept stretches
-  // have no picture has no card to draw, and its file is the sound alone.
+  // Whether the clip asks for a card at the head and the end of the file — its own timeline's
+  // cards, the same the review shows, read here and handed to the export. Their logos, if they
+  // wear one, are decoded before the first frame rather than during it. A clip whose kept
+  // stretches have no picture has no card to draw, and its file is the sound alone.
   const intro = cardNow();
-  await frameRenderer.prepare(intro);
+  const outro = outroNow();
+  await frameRenderer.prepare(intro, outro);
   const outcome = await exportVideo.run(target, {
     annotations,
     intro,
+    outro,
     onProgress: source => encodingAt(source, session.clip.total()),
   });
   if (outcome.kind === 'exported') {
     // A file that carries its annotations does not hold them: they are written beside it,
     // under the file's own name, so a clip that goes out to be worked on comes back with
     // them. Written before the clip is forgotten, since the pictures travel too.
-    if (annotations === 'carried') await saveSidecar(outcome.filename, intro?.seconds ?? 0);
+    if (annotations === 'carried') await saveSidecar(outcome.filename, intro?.seconds ?? 0, outro?.seconds ?? 0);
     // The file is written: the recording is finished. The clip stays on screen, no longer
     // kept, so the person may write another file from it.
     await finishRecording({ keepClip: true });
@@ -113,10 +115,10 @@ export async function doExport(target: ExportTarget = 'webm', annotations: Annot
  * the clip kept goes with it: a picture is bytes, not numbers, and the store they live in
  * is let go with the clip.
  */
-async function saveSidecar(forFile: string, introSeconds: number): Promise<void> {
+async function saveSidecar(forFile: string, introSeconds: number, outroSeconds: number): Promise<void> {
   const sidecar = AnnotationSidecar.of(
-    session.clip.keptLength() + introSeconds,
-    session.clip.annotationsAsExported(introSeconds),
+    session.clip.keptLength() + introSeconds + outroSeconds,
+    session.clip.annotationsAsExported(introSeconds, outroSeconds),
     await images.all(),
   );
   downloadPort.save(new Blob([await writeSidecar(sidecar)], { type: 'application/json' }), sidecarNameFor(forFile));

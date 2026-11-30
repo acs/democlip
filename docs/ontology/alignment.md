@@ -77,8 +77,8 @@ Two of these are the same gaps the [problem domain](problem-domain.md) already n
   with the least to borrow.
 - **A production environment as a lock.** A [[profile]] declares the items it *controls* and
   freezes them; no standard has this, because no standard is a tool.
-- **Branding as clip properties.** The [[logo]], the [[watermark]] and the [[title-card]] are
-  [[clip-property]], not metadata fields.- **The round trip.** The [[sidecar]] carries annotations beside a file and brings them back.
+- **Branding as clip properties.** The [[logo]], the [[watermark]], the [[title-card]] and the
+  [[final-card]] are [[clip-property]], not metadata fields.- **The round trip.** The [[sidecar]] carries annotations beside a file and brings them back.
 - **Being driven.** The [[automation-surface]] and its [[operation]]s.
 
 ## A note on levels

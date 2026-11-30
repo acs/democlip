@@ -348,8 +348,8 @@ test('uploading writes the video, sends the details, and answers with the link',
 
   const chunk = asked.find(call => call.method === 'PUT' && (call.bytes?.length ?? 0) > 0);
   expect(chunk?.bytes).toBeTruthy();
-  // One second of clip and two of card: about 2.95s.
+  // One second of clip and two cards, at the head and the end: about 4.95s.
   const duration = (await probeFile(page, chunk!.bytes!, 'video/mp4')).duration;
-  expect(duration).toBeGreaterThan(2.4);
-  expect(duration).toBeLessThan(4);
+  expect(duration).toBeGreaterThan(4.4);
+  expect(duration).toBeLessThan(6);
 });

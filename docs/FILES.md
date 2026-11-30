@@ -26,7 +26,7 @@ democlip/
 │   ├── domain/clip/      # Pure logic — no DOM, no browser APIs; a test beside every rule
 │   │   ├── Clip.ts         # The aggregate: the takes, the cuts, the annotations, what it says
 │   │   ├── ClipProperties.ts # What a clip says about itself: its title, its description
-│   │   ├── IntroCard.ts    # The card an export may put at its head, from those two lines
+│   │   ├── IntroCard.ts    # The card a clip wears at its head or its end, from those two lines
 │   │   ├── Take.ts         # One press of Record: id, blob, url, duration
 │   │   ├── TakeRepository.ts # The port the clip takes its takes from
 │   │   ├── TakeFile.ts     # Which files may be imported: WebM or MP4, what the export reads back
@@ -149,7 +149,7 @@ democlip/
 │       ├── exporting/      # Writing the file
 │       │   ├── export-flow.ts  # The Export button — a sequence over ExportVideo
 │       │   ├── export-menu.ts  # The File/Bluesky/YouTube menu under the Export button (ExportMenu)
-│       │   ├── intro.ts        # Whether the export gets a title card, and how long it is
+│       │   ├── intro.ts        # Whether the export gets a title card and a final card, and how long each is
 │       │   ├── intro-text.ts   # The card's title and description as text annotations
 │       │   └── frame-renderer.ts # The FrameRendererPort the encoder draws through
 │       ├── publishing/     # Publishing to a video service
