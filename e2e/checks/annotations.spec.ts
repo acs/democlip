@@ -387,9 +387,12 @@ test('a sound annotation is heard in the file over its stretch, and the recordin
   const takes = await makeTakes(page, { width: 640, height: 360, seconds: 4, hasAudio: true, level: 0.01 });
   await app.seed(takes);
   await app.review();
-  await page.locator('#props-btn').click();
-  await page.locator('#clip-prop-menu .prop-row[data-id="soundBoost"] input[type="checkbox"]').uncheck();
-  await page.locator('#props-btn').click();
+  // The boost off, so the measurement below is the recording's own level: the sound boost is
+  // still the clip's own property, though the clip's panel no longer draws its switch.
+  await page.evaluate(async url => {
+    const { session } = await import(/* @vite-ignore */ url);
+    session.clip.setProperty('soundBoost', 'false');
+  }, HOOKS);
 
   // A sound over a section of the clip: the kind is offered on the picture, and the new one
   // plays at once in the app's default sound, with its preferences open.

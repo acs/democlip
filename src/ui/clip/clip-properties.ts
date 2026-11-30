@@ -73,6 +73,13 @@ export interface ClipProperty {
    */
   readonly seedable?: boolean;
   /**
+   * True for a property the clip's own **settings panel** does not draw — **Boost the sound**,
+   * which the app keeps on — while a profile's sheet and the agent still offer it. A property
+   * steps out of that one dialog without being thrown away, so its switch can be drawn again
+   * when there is a reason to.
+   */
+  readonly hidden?: boolean;
+  /**
    * The value the control shows for these properties. The clip is handed in for a
    * property whose value it derives rather than stores — the clip size — so the panel
    * and the agent surface show the size the clip is shown and exported at.
@@ -89,7 +96,11 @@ export function registerClipProperty(property: ClipProperty): void {
   registry.set(property.id, property);
 }
 
-/** The clip properties this build offers, in the order they were registered. */
+/**
+ * The clip properties this build offers, in the order they were registered. Every surface that
+ * offers one reads this: the clip's own panel (which leaves a **hidden** property out), a
+ * profile's sheet and the automation surface.
+ */
 export function clipProperties(): readonly ClipProperty[] {
   return [...registry.values()];
 }
@@ -208,16 +219,18 @@ registerClipProperty({
   with: (properties, value) => (isColour(value) ? properties.with('annotationColour', value) : null),
 });
 
-// And the switch that brings the clip's sound to a competitive loudness. It is the first
-// property whose default is **on**: a clip that never touched it is boosted, and a profile may
-// fix it either way. That is why its **off** is a stored `'false'` rather than an empty value —
-// `ClipProperties` deletes an empty one, so "fixed off" and "never set" would be the same
-// thing, and only one of them means off.
+// And the switch that brings the clip's sound to a competitive loudness. It is **on** by default
+// — a clip that never touched it is boosted — and a profile may fix it either way; what changes
+// is that the clip's own panel no longer draws it, so it is `hidden` there. It is kept declared,
+// and offered everywhere else (a profile's sheet, the agent), so the switch can come back. Its
+// **off** is a stored `'false'` rather than an empty value: `ClipProperties` deletes an empty
+// one, so "fixed off" and "never set" would be the same thing, and only one of them means off.
 registerClipProperty({
   id: BOOST_ID,
   label: 'Boost the sound',
   control: 'toggle',
   seedable: true,
+  hidden: true,
   value: properties => (boostsSound(properties) ? 'true' : ''),
   with: (properties, value) => properties.with(BOOST_ID, value === 'true' ? '' : OFF),
 });
