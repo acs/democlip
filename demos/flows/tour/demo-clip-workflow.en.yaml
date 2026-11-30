@@ -59,14 +59,7 @@ steps:
     selector: '[data-act="cut"]'
   - action: click
     selector: '[data-act="cut"]'
-    hold: 1800
-  # A cut rebuilds the timeline's thumbnail strip, which seeks the element through the
-  # clip and leaves it at the end — so bring the playhead back to the start before
-  # playing, or the press starts at the end and nothing moves.
-  - action: clickAt
-    selector: '#timeline'
-    to: { x: 0.001, y: 0.75 }
-    hold: 800
+    hold: 1500
   # Play it. The review routes a clip's sound through Web Audio — the same graph the
   # demo harness records — so the music lands in the demo.
   - action: click
