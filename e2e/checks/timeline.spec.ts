@@ -115,6 +115,21 @@ test('a section becomes a cut, one undo puts it back, and the clip is kept with 
   await expect(page.locator('#cut-undo')).toBeVisible();
   await expect(page.locator('#t-clip')).toHaveText('3.00s');   // 1 s of the 4 removed
 
+  // The strip is built by seeking the element through the clip to take its frames, and its last
+  // seek would leave the playhead at the end; the review puts it back where the cut left it — at
+  // the section's start — so a press of play starts there rather than running out at once.
+  const at = (): Promise<number> =>
+    page.evaluate(async url => (await import(/* @vite-ignore */ url)).player.time(), HOOKS);
+  await expect.poll(async () => {
+    const before = await at();
+    await page.waitForTimeout(250);
+    return Math.abs((await at()) - before) < 0.05;
+  }, { timeout: 5_000 }).toBe(true);
+  expect(await at()).toBeLessThan(1.5);                        // the cut's start, not the clip's end
+  await page.locator('#play-btn').click();
+  await expect.poll(at, { timeout: 3_000 }).toBeGreaterThan(1.5);
+  await page.locator('#play-btn').click();
+
   // The one undo brings it back.
   await page.locator('#cut-undo').click();
   await expect(page.locator('#t-clip')).toHaveText('4.00s');
