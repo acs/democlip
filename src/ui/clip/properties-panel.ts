@@ -174,7 +174,9 @@ class ClipPropertiesPanel {
 
   private row(property: ClipProperty): HTMLElement {
     const host = document.createElement('div');
-    host.className = 'prop-row';
+    // A property the declaration marks draws a rule above its row, so the four that say what the
+    // video is read apart from the rest without a word being spent on either.
+    host.className = property.dividerBefore ? 'prop-row divided' : 'prop-row';
     // Named by the property it draws, as the profile rows are: the panel names no property of
     // its own, but a row still has to be findable.
     host.dataset.id = property.id;

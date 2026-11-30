@@ -166,7 +166,7 @@ test('an item a profile fixes is applied and locked — on or off — and refuse
     return surface?.edit.setClipProperty('addToExport', '');
   });
   expect(refused).toMatchObject({ ok: false });
-  expect((refused as { reason: string }).reason).toMatch(/DemoClipTV fixes add to export/);
+  expect((refused as { reason: string }).reason).toMatch(/DemoClipTV fixes add to video/);
   const refusedSize = await page.evaluate(() => {
     const surface = (globalThis as { democlip?: { edit: { setClipProperty(p: string, v: string): unknown } } }).democlip;
     return surface?.edit.setClipProperty('exportResolution', '720');
@@ -376,11 +376,13 @@ test('a profile is made in the selector, defined in its own sheet, chosen, kept 
 
 // ── A logo a profile fixes is drawn into the file ────────────────────────────────────
 
-test('a logo a profile fixes is drawn on the card, and is not the person’s to change', async ({ page }) => {
+test('a logo a profile fixes is drawn only with the switch, and is not the person’s to change', async ({ page }) => {
   const app = boot(page);
   await app.goto();
 
-  // A logo is defined in the profile's own sheet, and reaches the export from there.
+  // A logo is defined in the profile's own sheet — but the profile fixes the logo **alone**, the
+  // switch off — and nothing of it reaches the video: the mark, like the card, is gated by
+  // **add to video**.
   await page.locator('#profile-btn').click();
   await createProfile(page, 'SheetTV');
   const made = page.locator('.profile-row', { has: page.locator('.profile-name', { hasText: 'SheetTV' }) });
@@ -400,8 +402,9 @@ test('a logo a profile fixes is drawn on the card, and is not the person’s to 
   const takes = await makeTakes(page, { width: 640, height: 360, seconds: 1 });
   await app.add(takes);
   await app.review();
-  const edited = await exportFile(page, '#exp-webm');
-  expect((await frameCounts(page, edited, 'video/webm', 0.5, LOGO_BAND)).light).toBeGreaterThan(500);
+  const gated = await frameCounts(page, await exportFile(page, '#exp-webm'), 'video/webm', 0.5, LOGO_BAND);
+  expect(gated.light).toBeLessThan(30);           // the logo alone draws nothing
+  expect(gated.painted).toBeGreaterThan(5000);    // the picture is there; only the mark is not
 
   // A book that fixes the logo **and** the card, so the mark sits on the card's head: the
   // value shown as the mark is called, the lock naming the profile, and no control.

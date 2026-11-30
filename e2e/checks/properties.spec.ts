@@ -46,13 +46,18 @@ test('the panel gives the clip a title and a description, kept across a reload, 
     rows.map(row => (row as HTMLElement).dataset.id));
   expect(ids).toEqual(['title', 'description', 'logo', 'addToExport', 'annotationColour', 'size', 'exportResolution']);
 
+  // The four that say what the video is — Title, Description, Logo, Add to video — sit apart from
+  // the rest by a rule and nothing else: no heading names either group, they are all the clip's.
+  await expect(page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"]')).toHaveClass(/divided/);
+  await expect(page.locator('#clip-prop-menu .prop-row[data-id="addToExport"]')).not.toHaveClass(/divided/);
+
   // With nothing on the card, the switch is drawn disabled — and it says why, so a person
   // reads what to do rather than guessing at the grey. The fields beside it are never
   // disabled: they are what the switch is waiting for.
   const card = page.locator('#clip-prop-menu .prop-row[data-id="addToExport"] input.prop-check');
   const hint = page.locator('#clip-prop-menu .prop-row[data-id="addToExport"] .prop-hint');
   await expect(card).toBeDisabled();
-  await expect(hint).toHaveText('Add to export needs something to put on the card — a title, a description or a logo');
+  await expect(hint).toHaveText('Add to video needs something to put on the card — a title, a description or a logo');
   await expect(page.locator('#clip-prop-menu .prop-row[data-id="title"] input')).toBeEnabled();
   await expect(page.locator('#clip-prop-menu .prop-row[data-id="logo"] select')).toBeEnabled();
 

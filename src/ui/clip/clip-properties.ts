@@ -73,12 +73,20 @@ export interface ClipProperty {
    */
   readonly seedable?: boolean;
   /**
+  /**
    * True for a property the clip's own **settings panel** does not draw — **Boost the sound**,
    * which the app keeps on — while a profile's sheet and the agent still offer it. A property
    * steps out of that one dialog without being thrown away, so its switch can be drawn again
    * when there is a reason to.
    */
   readonly hidden?: boolean;
+  /**
+   * True for a property the clip's own panel draws a horizontal rule above — the first of the
+   * items after the four that say what the **video** is (**Title**, **Description**, **Logo**
+   * and **add to video**), so the panel reads as those four, a rule, and then the rest. The
+   * rule labels nothing: every item here is the clip's.
+   */
+  readonly dividerBefore?: boolean;
   /**
    * The value the control shows for these properties. The clip is handed in for a
    * property whose value it derives rather than stores — the clip size — so the panel
@@ -161,16 +169,16 @@ registerClipProperty({
   },
 });
 
-// And the one switch: whether an export puts a title card — the clip's logo, title and
+// And the one switch: whether the video opens with a title card — the clip's logo, title and
 // description over its first frame — at the head of the file. Off unless it is turned on. It
 // sits below the three things the card draws, because it is their switch: with nothing to put
 // on the card there is nothing to switch on, so it is offered only once the clip has a title, a
 // description or a logo (`blocked`). It is one of the two properties a **profile** may preload
-// (`seedable`), so a clip made under DemoClipTV opens its export with the card without the
+// (`seedable`), so a clip made under DemoClipTV opens its video with the card without the
 // switch being pressed.
 registerClipProperty({
   id: 'addToExport',
-  label: 'Add to export',
+  label: 'Add to video',
   control: 'toggle',
   seedable: true,
   value: properties => (properties.get('addToExport') === 'true' ? 'true' : ''),
@@ -213,6 +221,7 @@ registerClipProperty({
   id: 'annotationColour',
   label: 'Annotation colour',
   control: 'colour',
+  dividerBefore: true,
   seedable: true,
   choices: COLOURS.map(colour => ({ value: colour, label: colour })),
   value: annotationColour,

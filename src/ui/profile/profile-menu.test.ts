@@ -55,7 +55,7 @@ describe('defineRows', () => {
     // are the property's own, so the sheet draws them without knowing what they are.
     expect(rows[0]).toMatchObject({ label: 'Logo', control: 'choice', free: true, value: '', editable: true });
     expect(rows[0].choices.map(choice => choice.value)).toEqual(['', 'democlip', 'graditone']);
-    expect(rows[1]).toMatchObject({ label: 'Add to export', control: 'toggle', free: false, value: 'true', editable: true });
+    expect(rows[1]).toMatchObject({ label: 'Add to video', control: 'toggle', free: false, value: 'true', editable: true });
     // The colour a new annotation is made in: another list, its own entries, free until fixed.
     expect(rows[2]).toMatchObject({ label: 'Annotation colour', control: 'colour', free: true, value: '', editable: true });
     expect(rows[2].choices.map(choice => choice.label)).toEqual(['#e53e3e', '#ff6c23', '#ffffff', '#f6e05e', '#38a169', '#3182ce', '#111827']);
