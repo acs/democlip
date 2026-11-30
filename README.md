@@ -21,10 +21,10 @@ No installation. No recording server. Just open DemoClip and start creating.
 [![PWA](https://img.shields.io/badge/PWA-offline-5A0FC8)](https://web.dev/progressive-web-apps/)
 [![Bluesky](https://img.shields.io/badge/Bluesky-AT_Protocol-0285FF)](https://atproto.com/)
 
-A minute and a half of DemoClip recording, cutting and exporting a clip — recorded with DemoClip itself:
+A minute of DemoClip importing, annotating, cutting, playing and exporting a clip — recorded with DemoClip itself:
 
-https://github.com/user-attachments/assets/81f83dc4-a036-4e10-a398-b36ceca93122
-
+[https://github.com/user-attachments/assets/81f83dc4-a036-4e10-a398-b36ceca93122
+](https://github.com/user-attachments/assets/ec77d4d0-093c-4c6e-b705-95cf0afea35b)
 ---
 
 ## Features
