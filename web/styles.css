@@ -534,8 +534,6 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
 .act-btn:not(:disabled):hover{background:var(--control-hover);color:var(--text);}
 .act-btn:active:not(:disabled){transform:scale(.97);}
 .act-btn:disabled{opacity:.3;cursor:not-allowed;}
-.act-btn.export{color:var(--blue);border-color:rgba(59,127,255,.45);}
-.act-btn.export:not(:disabled):hover{background:var(--control-hover);border-color:rgba(59,127,255,.7);}
 
 /* Import and Export are a pair — a file coming in as a take, the clip going out to a
    file — so each carries its mark at every width: the mark beside the word on a wide

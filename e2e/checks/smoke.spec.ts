@@ -20,6 +20,15 @@ test('the app boots, reads Ready, carries no duplicate ids, and wears the brand 
   });
   expect(duplicates).toEqual([]);
 
+  // The action row is one kind of button: Export is the ordinary control — the palette's ink
+  // and border, like Import beside it — not a blue of its own.
+  const importBtn = await page.locator('#file-btn').evaluate((el) => {
+    const c = getComputedStyle(el);
+    return { color: c.color, border: c.borderTopColor };
+  });
+  await expect(page.locator('#btn-exp')).toHaveCSS('color', importBtn.color);
+  await expect(page.locator('#btn-exp')).toHaveCSS('border-top-color', importBtn.border);
+
   // The default theme is dark, where the brand is the record button's own crimson.
   await expect(page.locator('.logo-title-accent')).toHaveCSS('color', 'rgb(229, 62, 62)');
   await expect(page.locator('#help-more')).toHaveCSS('color', 'rgb(229, 62, 62)');
