@@ -61,6 +61,9 @@ describe('the clip property register', () => {
     const boost = clipProperty('soundBoost')!;
     expect(boost.control).toBe('toggle');
     expect(boost.seedable).toBe(true);
+    // The clip's own settings panel does not draw it, so the switch steps out of that one dialog
+    // while a profile's sheet and the agent still offer it.
+    expect(boost.hidden).toBe(true);
     // The first property whose default is on: a clip that never set it reads as on.
     expect(boost.value(ClipProperties.EMPTY)).toBe('true');
     // Its off is a stored 'false', not an empty value — an empty one would be deleted, and

@@ -274,7 +274,7 @@ async function waveformPixels(page: Page): Promise<number> {
 // **Two takes of different levels, deliberately**: the loudness is measured over the whole kept
 // sound, and reading a piece's times against the wrong take's buffer once made a clip of two
 // takes measured by its first alone — one gain, far too large, over both. One take hides it.
-test('the sound is boosted by default, the switch gives the recording back, and a mixed clip keeps its picture and sound in step', async ({ page }) => {
+test('the sound is boosted by default, the boost gives the recording back, and a mixed clip keeps its picture and sound in step', async ({ page }) => {
   const app = boot(page);
   await app.gotoAgent();
   // Quiet on purpose, and 6 dB apart: about −30 and −24 LUFS, the level a microphone a little
@@ -287,24 +287,25 @@ test('the sound is boosted by default, the switch gives the recording back, and 
   await app.seed(takes);
   await app.review();
 
-  // The switch is on for a clip that never touched it: nothing had to be pressed.
-  await page.locator('#props-btn').click();
-  const boost = page.locator('#clip-prop-menu .prop-row[data-id="soundBoost"] input[type="checkbox"]');
-  await expect(boost).toBeChecked();
+  // The boost is on for a clip that never touched it: nothing had to be pressed. The clip's panel
+  // no longer draws that switch, so the property is set through the agent's own surface — it is
+  // the clip's property still, and the lift it applies is what is compared here.
+  const setBoost = (on: boolean): Promise<unknown> =>
+    page.evaluate(value => {
+      const surface = (globalThis as { democlip?: { edit: { setClipProperty(p: string, v: string): unknown } } }).democlip;
+      return surface?.edit.setClipProperty('soundBoost', value ? 'true' : '');
+    }, on);
 
-  // Off first, so the waveform's own baseline is read deterministically — with the switch off
-  // the gain is 1 at once, where with it on the measurement lands a moment later.
-  await boost.uncheck();
-  await page.locator('#props-btn').click();
+  // Off first, so the waveform's own baseline is read deterministically — with the boost off the
+  // gain is 1 at once, where with it on the measurement lands a moment later.
+  await setBoost(false);
   await expect(page.locator('#waveform')).toBeVisible();
   const recordedBars = await waveformPixels(page);
   expect(recordedBars).toBeGreaterThan(0);
 
-  // On: the bars are the level the review plays and the file will carry, so they are taller
-  // than the recording's own — a quiet take, which is the case the boost exists for.
-  await page.locator('#props-btn').click();
-  await boost.check();
-  await page.locator('#props-btn').click();
+  // On: the bars are the level the review plays and the file will carry, so they are taller than
+  // the recording's own — a quiet take, which is the case the boost exists for.
+  await setBoost(true);
   await expect.poll(() => waveformPixels(page), { timeout: 10_000 }).toBeGreaterThan(recordedBars * 1.5);
 
   const boosted = await exportFile(page, '#exp-webm');
@@ -316,11 +317,9 @@ test('the sound is boosted by default, the switch gives the recording back, and 
   // can overshoot a hair, so the file is asked only to be under it.
   expect(loud.peakDb).toBeLessThan(0);
 
-  // Off: the file carries the recorded sound — far below the boosted one — and the bars go
-  // back to its own level, because the waveform shows what is heard and nothing else changed.
-  await page.locator('#props-btn').click();
-  await boost.uncheck();
-  await page.locator('#props-btn').click();
+  // Off: the file carries the recorded sound — far below the boosted one — and the bars go back
+  // to its own level, because the waveform shows what is heard and nothing else changed.
+  await setBoost(false);
   await expect.poll(() => waveformPixels(page)).toBeLessThan(recordedBars * 1.25);
 
   const plain = await exportFile(page, '#exp-webm');

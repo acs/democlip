@@ -165,7 +165,11 @@ class ClipPropertiesPanel {
 
   private render(): void {
     this.fields = [];
-    el.clipPropMenu.replaceChildren(...clipProperties().map(property => this.row(property)));
+    // A **hidden** property — the sound boost, which the app keeps on — is not drawn here, though
+    // a profile's sheet and the agent still offer it: the panel is the one dialog it steps out of.
+    el.clipPropMenu.replaceChildren(
+      ...clipProperties().filter(property => property.hidden !== true).map(property => this.row(property)),
+    );
   }
 
   private row(property: ClipProperty): HTMLElement {

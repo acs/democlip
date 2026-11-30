@@ -175,9 +175,10 @@ test('an item a profile fixes is applied and locked — on or off — and refuse
   expect((refusedSize as { reason: string }).reason).toMatch(/DemoClipTV fixes export resolution/);
 
   // A fresh session: the same profile fixing a switch **off** is a fixed off, not the
-  // person's to move — the value it holds, and the lock that says so. Both switches are
-  // fixed here, and the boost being fixed off reaches the file: the sound is the recording's
-  // own, far below the target the app would otherwise have brought it to.
+  // person's to move — the value it holds, and the lock that says so. The card is fixed off
+  // here, and the boost too: the boost's row is no longer drawn in the panel, but the profile
+  // still fixes it, and that reaches the file — the sound is the recording's own, far below
+  // the target the app would otherwise have brought it to.
   await page.locator('#btn-new').click();
   await expect(page.locator('#btn-new')).toBeHidden();
   await writeBook(page, book({ addToExport: '', soundBoost: '' }));
@@ -187,10 +188,11 @@ test('an item a profile fixes is applied and locked — on or off — and refuse
   await app.add(second);
   await app.review();
   await page.locator('#props-btn').click();
-  await expect(page.locator('#clip-prop-menu .prop-lock')).toHaveCount(2);   // both switches; the size wears no lock
-  await expect(page.locator('#clip-prop-menu input.prop-check')).toHaveCount(0);   // both switches are fixed, so no control at all
-  await expect(page.locator('#clip-prop-menu .prop-value').first()).toHaveText('Off');
-  await expect(page.locator('#clip-prop-menu .prop-row[data-id="soundBoost"] .prop-value')).toHaveText('Off');
+  // The card is fixed, and it is the only fixed item the panel still draws: the boost is fixed
+  // off too, and reaches the file below, but the panel no longer draws its row.
+  await expect(page.locator('#clip-prop-menu .prop-lock')).toHaveCount(1);
+  await expect(page.locator('#clip-prop-menu input.prop-check')).toHaveCount(0);
+  await expect(page.locator('#clip-prop-menu .prop-row[data-id="addToExport"] .prop-value')).toHaveText('Off');
   await page.locator('#props-btn').click();
   const recorded = await loudnessOf(page, await exportFile(page, '#exp-webm'));
   expect(recorded.lufs).toBeLessThan(-20);
