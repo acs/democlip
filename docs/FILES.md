@@ -219,7 +219,7 @@ democlip/
 │   └── FILES.md          # This file: where the code lives
 ├── specs/                # A feature's spec, plan, tasks and contracts — one directory per feature
 ├── THIRD-PARTY-NOTICES.template.txt  # Licences of what we bundle; the build fills in the versions
-├── .agents/skills/       # How work is done here: verifying a change, the domain model, the domain ontology, the workflow, branding
+├── .agents/skills/       # How work is done here: verifying a change, the domain model, the domain ontology, the workflow, branding, the visual style
 └── .husky/pre-commit     # Runs lint-staged on commit
 ```
 

@@ -17,6 +17,10 @@ words, and the words we do not use.
 - **The logo and the name:** the **Branding** skill — the mark is an image and the
   name is live text, so the app sets its font; the colours come from `logo.svg`,
   and the files that carry the text banner are only for places with no CSS.
+- **The interface's style:** the **Visual style** skill — one CSS-variable token set
+  in `web/styles.css` (a control is the scene colour, never white; a circle for an
+  icon, a rounded rectangle for a label; a tone as ink and border, not a fill), with
+  the map in `docs/STYLE.md`.
 - **Understanding the domain:** the **Domain ontology** skill — the problem domain
   (the reality: actors, goals, processes, channels, constraints) and the solution
   domain (how the app models it), the rules that hold, and the traceability to the

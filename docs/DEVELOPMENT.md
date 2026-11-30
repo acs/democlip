@@ -54,5 +54,7 @@ rediscovered: [`GLOSSARY.md`](GLOSSARY.md) holds the words — a *take* is not a
 [verification](../.agents/skills/verification/SKILL.md) (what counts as proving a
 change), the [domain model](../.agents/skills/domain-model/SKILL.md) (where a rule
 belongs), the [workflow](../.agents/skills/project-workflow/SKILL.md) (branches,
-commits, pull requests) and [branding](../.agents/skills/branding/SKILL.md) (the mark,
-the name and the colours).
+commits, pull requests), [branding](../.agents/skills/branding/SKILL.md) (the mark,
+the name and the colours) and the
+[visual style](../.agents/skills/visual-style/SKILL.md) (the interface's tokens, shape
+by role and the two themes).
