@@ -281,3 +281,24 @@ test('the agent organises projects, and the person’s window follows', async ({
   expect(keys).not.toContain('delete');
   expect(keys).not.toContain('remove');
 });
+
+// The sample the app preloads: on a page that asks (`?sample=1`, since a dev build does not
+// preload on its own), a fresh DemoClip opens with the Graditone recording already in the
+// Default project, and opening it restores the clip the demo is reproduced from. The real
+// file is fetched from the app's own `web/public/samples/` and run through the app's own
+// import — nothing stands in for it.
+test('a page that asks is preloaded with the sample clip in Default', async ({ page }) => {
+  const app = boot(page);
+  await page.goto('/?sample=1');
+  await expect(page.locator('#s-text')).toHaveText(/^(Ready|Listo)$/);
+
+  await openOverview(page, DEFAULT_NAME);
+  await expect(page.locator('.proj-row-title')).toHaveText(['Play a score — raw']);
+  await expect(page.locator('#project-ov-progress')).toHaveText('1 of 1 finished');
+
+  // Opening it restores the clip: the sample is the recording the demo is reproduced from.
+  const row = page.locator('.proj-row').filter({ hasText: 'Play a score' });
+  await row.locator('.proj-btn', { hasText: 'Open' }).click();
+  await expect(page.locator('#project-ov-bd')).not.toHaveClass(/on/);
+  await expect.poll(() => app.clipLength()).toBeGreaterThan(20);
+});

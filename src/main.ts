@@ -50,6 +50,7 @@ import { keep } from './ui/keeping/keep.js';
 import { resumeClip } from './ui/keeping/resume-flow.js';
 import { loadProfiles, applyProfile, initProfiles, controlling, createAgentProfiles } from './ui/profile/profile-flow.js';
 import { loadProjects, initProjects, adoptLegacyRecording, createAgentProjects } from './ui/project/project-flow.js';
+import { seedSampleIfWanted } from './ui/project/sample-seed.js';
 import { capture } from './infra/capture.js';
 
 function init(): void {
@@ -151,6 +152,9 @@ function init(): void {
     await loadProjects();
     initProjects();
     await adoptLegacyRecording();
+    // The sample clip a fresh DemoClip opens with — into the Default project, before the
+    // session is resumed, so its own draft is finished and the app starts the one after.
+    await seedSampleIfWanted();
     const restored = await resumeClip();
     if (!restored) applyProfile();
     if (hasMedia) setStatus(t('status.ready'));

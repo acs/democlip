@@ -303,6 +303,9 @@ export const en_UK = {
   'project.flow.confirmDelete': 'Delete “{label}” for good? Its recording is destroyed, and cannot come back.',
   'project.flow.thisRecording': 'this recording',
 
+  // The sample clip the app preloads into the Default project
+  'sample.title': 'Play a score — raw',
+
   // Profiles: the pill, the list, the dialog and the flows
   'profile.def.name': 'Name',
   'profile.def.nameAria': 'Profile name',

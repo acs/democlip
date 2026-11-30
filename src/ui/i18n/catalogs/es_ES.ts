@@ -300,6 +300,9 @@ export const es_ES: Record<TranslationKey, string> = {
   'project.flow.confirmDelete': '¿Eliminar «{label}» definitivamente? Su grabación se destruye y no puede volver.',
   'project.flow.thisRecording': 'esta grabación',
 
+  // The sample clip the app preloads into the Default project
+  'sample.title': 'Interpretar una partitura — sin editar',
+
   // Profiles: the pill, the list, the dialog and the flows
   'profile.def.name': 'Nombre',
   'profile.def.nameAria': 'Nombre del perfil',

@@ -58,9 +58,13 @@ export class Recordings {
   /**
    * Begin a new draft in a project, under a profile. The session must already be over,
    * or empty — an ending is the caller's business, because a view may be watching it.
+   *
+   * `id` names the recording when the caller must know it in advance — the sample clip the
+   * app preloads has a fixed id, so opening it again is the same recording rather than a
+   * second copy. Everywhere else the id is the caller's source of fresh ones.
    */
-  async startFresh(projectId: string, profile: ClipProfile): Promise<void> {
-    const recordingId = this.deps.newId();
+  async startFresh(projectId: string, profile: ClipProfile, id?: string): Promise<void> {
+    const recordingId = id ?? this.deps.newId();
     this.deps.session.open(recordingId, projectId);
     // A clip that already holds takes is one the app came back to; it keeps its own
     // snapshot, and its takes are written under the draft's id rather than dropped.

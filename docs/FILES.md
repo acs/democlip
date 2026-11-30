@@ -164,7 +164,9 @@ democlip/
 │       │   ├── project-def.ts    # A project's own dialog: name, description, default profile
 │       │   ├── project-overview.ts # The description, the progress and every recording
 │       │   ├── recording-rows.ts # The label and length a recording is listed under
-│       │   └── recording-rows.test.ts
+│       │   ├── recording-rows.test.ts
+│       │   ├── sample.ts         # Whether the sample clip is preloaded, and its id and file
+│       │   └── sample-seed.ts    # Fetching the sample and importing it into the Default project
 │       ├── keeping/        # Keeping a clip and coming back to it
 │       │   ├── keep.ts       # The KeepClip composition the app uses, under the open recording
 │       │   └── resume-flow.ts # The startup restore: the open recording, or a fresh draft
