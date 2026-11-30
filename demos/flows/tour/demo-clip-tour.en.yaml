@@ -1,0 +1,48 @@
+# A tour of DemoClip — authored for DemoClip's own demos.
+id: demo-clip-tour
+title: Meet DemoClip
+description: The browser studio that records a screen, captions the clip and publishes it.
+steps:
+  - action: hold
+    caption: DemoClip is a studio in the browser — record, caption, publish.
+    hold: 2200
+  - action: click
+    selector: '#theme-btn'
+    caption: One button flips the whole studio between light and dark.
+    hold: 1500
+  - action: click
+    selector: '#help-btn'
+    hold: 300
+  - action: waitFor
+    selector: '#help-bd'
+  - action: hold
+    caption: The quick reference walks through the whole flow.
+    hold: 2600
+  - action: click
+    selector: '#help-close'
+    hold: 400
+  - action: click
+    selector: '#project-btn'
+    hold: 300
+  - action: waitFor
+    selector: '#project-menu.on'
+  - action: hold
+    caption: Projects keep clips together — one per app or person.
+    hold: 2200
+  - action: press
+    key: Escape
+    hold: 400
+  - action: click
+    selector: '#profile-btn'
+    hold: 300
+  - action: waitFor
+    selector: '#profile-menu.on'
+  - action: hold
+    caption: Profiles keep each publishing account apart.
+    hold: 2200
+  - action: press
+    key: Escape
+    hold: 400
+  - action: hold
+    caption: Then record, annotate, and export or publish.
+    hold: 1800

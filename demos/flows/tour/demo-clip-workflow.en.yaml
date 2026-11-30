@@ -1,0 +1,86 @@
+# Finish a recording in DemoClip — import, annotate, brand, trim, publish.
+id: demo-clip-workflow
+title: Finish a clip in DemoClip
+description: Import a recording, annotate it, brand it, trim it and send it to YouTube.
+steps:
+  - action: hold
+    caption: A recording is ready to be finished.
+    hold: 1200
+  - action: setInputFiles
+    selector: '#file-input'
+    file: out/demo-clip-tour.mp4
+    hold: 2000
+    caption: Import it — the clip opens in the review.
+  - action: waitFor
+    selector: '#props-btn'
+  - action: click
+    selector: '.annotate-row[data-kind="arrow"]'
+    hold: 600
+    caption: Point at what matters with an arrow.
+  - action: drag
+    selector: '#preview'
+    from: { x: 0.32, y: 0.38 }
+    to: { x: 0.58, y: 0.56 }
+    hold: 1800
+  - action: click
+    selector: '#props-btn'
+    hold: 800
+  - action: waitFor
+    selector: '#clip-prop-menu.on'
+  - action: fill
+    selector: '#clip-prop-menu [data-id="title"] input'
+    text: Meet DemoClip
+  - action: fill
+    selector: '#clip-prop-menu [data-id="description"] textarea'
+    text: A tour of the browser studio that records, captions and publishes.
+  - action: select
+    selector: '#clip-prop-menu [data-id="logo"] select'
+    value: democlip
+    hold: 1600
+    caption: Give it a title, the DemoClip logo and a description.
+  - action: press
+    key: Escape
+    hold: 600
+  - action: click
+    selector: '#props-btn'
+    hold: 600
+  - action: waitFor
+    selector: '#clip-prop-menu.on'
+  - action: click
+    selector: '#clip-prop-menu [data-id="addToExport"] input[type="checkbox"]'
+    hold: 1600
+    caption: With words and a logo, the title-card switch comes alive.
+  - action: press
+    key: Escape
+    hold: 600
+  - action: clickAt
+    selector: '#timeline'
+    to: { x: 0.42, y: 0.75 }
+    hold: 400
+  - action: clickAt
+    selector: '#timeline'
+    to: { x: 0.58, y: 0.75 }
+    hold: 600
+    caption: Select the stretch you do not need, then cut it.
+  - action: waitFor
+    selector: '[data-act="cut"]'
+  - action: click
+    selector: '[data-act="cut"]'
+    hold: 1800
+  - action: click
+    selector: '#btn-exp'
+    hold: 800
+  - action: waitFor
+    selector: '#exp-menu.on'
+    caption: Export it — or publish it.
+  - action: click
+    selector: '#exp-youtube'
+    hold: 1200
+  - action: waitFor
+    selector: '#yt-bd.on'
+  - action: hold
+    caption: YouTube takes the title and description you gave it.
+    hold: 3000
+  - action: click
+    selector: '#yt-close'
+    hold: 800
