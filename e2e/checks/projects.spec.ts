@@ -109,13 +109,15 @@ test('an update keeps the recording, a project gathers new ones, and a Delete de
     await expect(page.locator(pill)).toHaveClass(/wears-colour/);
     await expect(page.locator(pill)).toHaveCSS('background-color', buttonSurface);
     await expect(page.locator(pill)).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
-    // Shape follows role: a control with a label is the app's ordinary rounded rectangle, as
-    // the sources, Import and New are; an icon-only control — the theme and help buttons — is
-    // a circle. The project and profile controls carry initials, so they are the rectangle.
-    await expect(page.locator(pill)).toHaveCSS('border-radius', '9px');
   }
-  await expect(page.locator('#theme-btn')).toHaveCSS('border-radius', '50%');
-  await expect(page.locator('#help-btn')).toHaveCSS('border-radius', '50%');
+
+  // One shape for every control: the app's rounded rectangle — the header's icon buttons,
+  // the record sources, the transport and the toolbar's actions alike. The record button is
+  // the one exception: its circle is the brand.
+  for (const control of ['#theme-btn', '#help-btn', '#project-btn', '#profile-btn', '#screen-btn', '#play-btn', '#file-btn', '#btn-exp']) {
+    await expect(page.locator(control)).toHaveCSS('border-radius', '9px');
+  }
+  await expect(page.locator('#rec-btn')).toHaveCSS('border-radius', '50%');
 
   // The previous version's clip: a real take, a title, and the old stores.
   await makeTakes(page, { width: 320, height: 180, seconds: 2 });
