@@ -28,20 +28,26 @@ toggles, Import, New and Export, the timeline's transport, the dialog buttons. A
 button with a colour of its own is the exception the rule forbids (Export wore a blue
 until it was removed).
 
-## Shape follows role
+## One shape: the rounded rectangle
 
-There are two shapes, and the role picks one:
+Every control wears the same shape — the app's **rounded rectangle** — however it is
+used. Two tokens carry it, both theme-neutral in `:root`:
 
-- An **icon-only** control is a **circle** — `border-radius:50%`. The theme and help
-  controls, the Play button, a row's remove control.
-- A control with a **label** is the app's ordinary **rounded rectangle** — `9px` for
-  the sources, the clip-properties control, the annotate kinds and the project/profile
-  controls; `8px` for the toolbar's Import / New / Export and the dialog buttons;
-  small step controls are `7px`.
+- `--radius` (`9px`) — the ordinary control: the header's icon buttons, the sources,
+  Import / New / Export, the clip-properties and annotate controls, the transport, the
+  dialog buttons and the menus.
+- `--radius-sm` (`5px`) — a key under about 22px (the timeline's cut/undo, the keys on
+  a picked annotation), where the ordinary radius would round it back into a circle.
 
-So the header reads: circles for the icons, rounded rectangles for the two that carry
-initials. A capsule (`border-radius:100px`) is not in the set — the project/profile
-controls were one, and were brought back to the rectangle.
+So the header reads as one row of the same control: the theme and help buttons, and the
+project and profile buttons, are the same rectangle. A capsule (`border-radius:100px`)
+is not in the set.
+
+**Two shapes the rule excepts, both deliberate:**
+
+- the **record button** keeps its **circle** — the red disc with its pulsing rings is
+  the brand, and the one control whose shape says what it is;
+- a **colour swatch** stays a **dot**, because it shows a colour.
 
 ## Colour
 

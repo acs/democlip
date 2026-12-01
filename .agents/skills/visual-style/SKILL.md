@@ -1,6 +1,6 @@
 ---
 name: Visual style
-description: How DemoClip's interface is styled — the CSS-variable token set in web/styles.css (a control is the scene colour, never white), shape by role (a circle for an icon, a rounded rectangle for a label), a tone as ink and border rather than a fill, the brand red, and the dark/light themes. Use when changing a button, a panel, a colour, a radius, or anything in web/styles.css, and when reviewing a style change.
+description: How DemoClip's interface is styled — the CSS-variable token set in web/styles.css (a control is the scene colour, never white), one rounded-rectangle shape for every control (the record button's circle and a colour swatch's dot the two exceptions), a tone as ink and border rather than a fill, the brand red, and the dark/light themes. Use when changing a button, a panel, a colour, a radius, or anything in web/styles.css, and when reviewing a style change.
 ---
 
 # Visual style
@@ -20,10 +20,11 @@ The **mark and the name** are the sibling **Branding** skill's subject, not this
   (`--control-text`) set it apart, and `--control-shadow` lifts the ones over the
   picture. Every button wears these. A button with a colour of its own is the exception
   the rule forbids.
-- **Shape follows role.** An **icon-only** control is a **circle** (`50%`); a control
-  with a **label** is the ordinary **rounded rectangle** (`9px` for the sources, the
-  clip control, the project/profile controls; `8px` for the toolbar's Import / New /
-  Export and the dialog buttons). A capsule is not in the set.
+- **One shape: the rounded rectangle.** Every control wears it, however used — two
+  tokens carry it, `--radius` (`9px`) the ordinary one and `--radius-sm` (`5px`) for a
+  key under about 22px, where 9px would round it back into a circle. A capsule is not in
+  the set. Two deliberate exceptions: the **record button** keeps its **circle** (the
+  brand), and a **colour swatch** stays a **dot** (it shows a colour).
 - **A tone is identity, not decoration.** The five `--tone-*` name profiles and
   projects: a row's **badge is a fill** of the tone, a toolbar **pill wears it as ink
   and border** on the control surface — never a fill. The light theme restates them
