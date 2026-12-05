@@ -232,6 +232,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .tl-annot.on{background:rgba(245,158,11,.6);border-color:var(--amber);box-shadow:0 0 8px rgba(245,158,11,.55);}
 .tl-annot-band{position:absolute;top:0;bottom:0;border-radius:3px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.55);pointer-events:none;}
 .tl-annot-band.on{background:rgba(245,158,11,.28);border-color:var(--amber);box-shadow:0 0 8px rgba(245,158,11,.45);}
+/* The picked annotation's own kind, on its band, at the start — where a mark sits. Without
+   it the band is anonymous: its kind lived only in the band's tooltip, which a touch screen
+   never shows, so a text and an arrow looked the same. */
+.tl-annot-band-ico{position:absolute;left:2px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:3px;background:rgba(245,158,11,.6);border:1px solid var(--amber);color:#FFE7C2;pointer-events:none;}
+.tl-annot-band-ico svg{display:block;}
 .timeline.recording .tl-annots,.timeline.encoding .tl-annots{display:none;}
 
 /* The card at the head of the timeline: the clip's branding — a logo and its words — not the
