@@ -341,7 +341,7 @@ test('a text keeps the words’ shape when it is dragged small, and a press insi
 
   // A press just inside its left edge — within a grip's reach of both left corners, and the
   // very press that would otherwise resize it — **moves** it, keeping its size. The edge is
-  // read again here, and 3 px in: the picked shape's own controls sit a fixed 22 px to either
+  // read again here, and 3 px in: the picked shape's own controls sit a fixed 30 px to either
   // side of that edge, so the press is kept well clear of them.
   const fresh = (await page.locator('#preview').boundingBox())!;
   const inside = { x: fresh.x + fresh.width * small.x + 3, y: fresh.y + fresh.height * (small.y + small.height / 2) };
@@ -759,3 +759,72 @@ test('a magnifier is round on a 2:1 picture, with its grips on the rim, and a so
   await expect(page.locator('#annotate-bar .annotate-row[data-kind="sound"]')).toHaveCount(1);
   await expect(page.locator('#annotate-bar .annotate-row[data-kind="magnifier"]')).toHaveCount(0);
 });
+
+// ── on a touch screen, where a finger is wider than a cursor ─────────────────
+
+// A picked annotation's controls — the ×, the copy and the settings — are canvas-drawn and
+// hit-tested with a slop a finger needs (24 px on touch). They must therefore be drawn far
+// enough apart that their hit areas do not overlap: sitting 22 px apart, a finger on the
+// arrow's own middle took the ×, and a finger on the settings opened a copy beside it — on a
+// phone, most of a picked annotation's controls were unreachable. This walks the two a person
+// reaches for. The cursor path is covered by the checks above, which is why the overlap was
+// invisible to them.
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('a picked annotation’s controls are reachable by a finger', async ({ page }) => {
+    const app = boot(page);
+    await app.goto();
+    const takes = await makeTakes(page, { width: 1280, height: 720, seconds: 4 });
+    await app.seed(takes);
+    await app.review();
+
+    const time = () => page.evaluate(async url => (await import(/* @vite-ignore */ url)).player.time(), HOOKS);
+    const shown = () => page.evaluate(async url =>
+      (await import(/* @vite-ignore */ url)).session.clip.annotationsAt(
+        (await import(/* @vite-ignore */ url)).player.time()).length, HOOKS);
+    const count = () => page.evaluate(async url =>
+      (await import(/* @vite-ignore */ url)).session.clip.annotations.count, HOOKS);
+
+    // At the head of the clip, so the arrow is made over its first two seconds and is shown
+    // where the presses below land.
+    await page.evaluate(async url => (await import(/* @vite-ignore */ url)).playback.hold(0), HOOKS);
+    await expect.poll(time).toBeLessThan(0.05);
+
+    await page.locator('#annotate-bar .annotate-row[data-kind="arrow"]').click();
+    const preview = (await page.locator('#preview').boundingBox())!;
+    const at = (fx: number, fy: number) => ({ x: preview.x + preview.width * fx, y: preview.y + preview.height * fy });
+    await drag(page, at(0.25, 0.3), at(0.75, 0.6));
+    await expect(page.locator('#tl-annots > *')).toHaveCount(1);
+    expect(await shown()).toBe(1);
+
+    // Where the layer draws a control, so the press lands where a finger would.
+    const tapControl = async (wanted: 'settings' | 'copy' | 'remove') => {
+      const spot = await page.evaluate(async ([url, which]: [string, string]) => {
+        const { session, canvas, settingsControl, copyControl, removeControl } = await import(/* @vite-ignore */ url);
+        const cv = document.getElementById('preview') as HTMLCanvasElement;
+        const annotation = canvas.selectedId ? session.clip.annotations.byId(canvas.selectedId) : null;
+        if (!annotation) return null;
+        const scale = cv.clientWidth > 0 ? cv.width / cv.clientWidth : 1;
+        const controls = { settings: settingsControl, copy: copyControl, remove: removeControl };
+        const s = controls[which as 'settings'](annotation, cv.width, cv.height, scale);
+        return s ? { x: s.x, y: s.y } : null;
+      }, [HOOKS, wanted] as [string, string]);
+      expect(spot).not.toBeNull();
+      await page.touchscreen.tap(preview.x + preview.width * spot!.x, preview.y + preview.height * spot!.y);
+      await page.waitForTimeout(120);
+    };
+
+    // A finger on the arrow's own body picks it up: it is not taken as a press on the × or
+    // the copy, which sit just off its middle. It is still the one annotation afterwards.
+    const body = at(0.5, 0.45);
+    await page.touchscreen.tap(body.x, body.y);
+    await page.waitForTimeout(120);
+    expect(await count()).toBe(1);
+
+    // A finger on the settings control opens its panel — not the copy drawn beside it.
+    await tapControl('settings');
+    await expect(page.locator('#prop-menu')).toHaveClass(/on/);
+  });
+});
+

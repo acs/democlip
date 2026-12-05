@@ -184,7 +184,13 @@ function screenScale(ctx: CanvasRenderingContext2D): number {
   return css > 0 ? ctx.canvas.width / css : 1;
 }
 
-const CONTROL_GAP = 22;  // screen px from the annotation's middle to a control, so it clears it
+// Screen px from the annotation's middle to a control, and so from one control to the next.
+// It must be **more than the canvas's touch slop** (`TOUCH_SLOP_PX`, 24): a control is
+// hit-tested with that slop, and a smaller gap lets one control's hit area reach the next —
+// or reach the annotation's own body — so a finger press is taken by the wrong one. At 22 px
+// it did exactly that on a phone: a press on the middle took the ×, a press on the settings
+// opened a copy. 30 leaves every control its own.
+const CONTROL_GAP = 30;
 const CONTROL_R   = 12;  // screen px: bigger than a grip — a button, and a finger's, not a cursor's
 
 type Control = 'remove' | 'copy' | 'settings';
