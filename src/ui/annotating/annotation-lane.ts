@@ -103,6 +103,7 @@ export function renderLane(): void {
     // lane without editing this module.
     const plugin = pluginOf(annotation.kind);
     const label = plugin ? kindLabel(plugin.id, plugin.action.label) : t('annotation.kind.generic');
+    const icon = plugin?.action.icon ?? DEFAULT_ICON;
     if (on) {
       const place = stretchLayout(annotation.span);
       // A picked annotation with nothing on the picture — a sound — carries its own
@@ -116,14 +117,17 @@ export function renderLane(): void {
           + `<button type="button" class="tl-annot-ctl" data-act="settings" data-id="${annotation.id}" title="Settings">✎</button>`
           + `</div>`
         : '';
+      // The band carries the kind's own mark at its start, as a mark does: the picked
+      // annotation is otherwise anonymous — its kind lived only in the band's tooltip,
+      // which a touch screen never shows.
       band = `<div class="tl-annot-band on" style="left:${place.left};width:${place.width}"`
-           + ` title="${label} from ${s.toFixed(2)}s — the stretch you are editing">${controls}</div>`;
+           + ` title="${label} from ${s.toFixed(2)}s — the stretch you are editing">`
+           + `<span class="tl-annot-band-ico" aria-hidden="true">${icon}</span>${controls}</div>`;
       continue;
     }
     const x = (s / kept) * width;
     nudge = x - lastX < STEP_PX ? nudge + STEP_PX : 0;
     lastX = x;
-    const icon = plugin?.action.icon ?? DEFAULT_ICON;
     html += `<div class="tl-annot" data-id="${annotation.id}"`
           + ` style="left:${((x / width) * 100).toFixed(3)}%;margin-left:${nudge}px"`
           + ` title="${label} at ${s.toFixed(2)}s — click to go to it">${icon}`

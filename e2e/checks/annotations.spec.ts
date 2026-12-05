@@ -174,6 +174,9 @@ await expect(page.locator('#annotate-bar .annotate-row')).toHaveCount(5);
   // section selected beside it is shown at the same time — the two do not replace each other.
   await expect(page.locator('#text-entry')).toBeHidden();   // its backdrop would take the press
   await expect(page.locator('#tl-annots .tl-annot-band.on')).toHaveCount(1);
+  // The band carries the kind's own mark, as an un-picked mark does — otherwise the picked
+  // annotation is anonymous on the lane, its kind living only in a tooltip a phone never shows.
+  await expect(page.locator('#tl-annots .tl-annot-band.on .tl-annot-band-ico svg')).toHaveCount(1);
   await ready(page);
   const track = (await page.locator('#thumbs').boundingBox())!;
   const y = track.y + track.height / 2;
