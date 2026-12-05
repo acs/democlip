@@ -118,3 +118,64 @@ test.describe('on a landscape phone', () => {
     expect(Math.max(...boxes) - Math.min(...boxes)).toBeLessThanOrEqual(1);
   });
 });
+
+// ── On a touch screen, where a finger is wider than a cursor ──────────────────
+
+// A finger needs about 44px to land a press, and a control under that is a control a
+// person cannot use on a phone. The cursor keeps the tighter layout; this is the coarse
+// pointer's. The record row also stays **one line** — a phone's row holds seven controls
+// once a clip exists — which is why the icon buttons give up some of that width: the row
+// has to fit across, and the height is what a thumb needs most.
+test.describe('on a touch screen', () => {
+  test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
+
+  test('every control is a finger’s target, and the record row is one line', async ({ page }) => {
+    // A phone has no getDisplayMedia, so the Screen source is hidden; and it has front and
+    // back cameras, so the camera caret shows. The row is the seven controls a person sees,
+    // and it is on that row this is measured.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator.mediaDevices, 'getDisplayMedia', { value: undefined, configurable: true });
+    });
+
+    const app = boot(page);
+    await app.goto();
+    const takes = await makeTakes(page, { width: 1280, height: 720, seconds: 4 });
+    await app.seed(takes);
+    await app.review();
+    await page.evaluate(() => { (document.getElementById('cam-pick-btn') as HTMLElement).hidden = false; });
+
+    const controls = [
+      '#theme-btn', '#help-btn', '#project-btn', '#profile-btn',
+      '#webcam-btn', '#mic-btn', '#file-btn', '#btn-new', '#btn-exp', '#rec-btn',
+      '#rew-btn', '#play-btn', '#props-btn', '#annotate-bar .annotate-row',
+    ];
+    for (const selector of controls) {
+      const box = await page.locator(selector).first().boundingBox();
+      expect(box, selector).not.toBeNull();
+      expect(box!.width, `${selector} width`).toBeGreaterThanOrEqual(34);
+      expect(box!.height, `${selector} height`).toBeGreaterThanOrEqual(44);
+    }
+    // The camera picker is a small caret beside the Webcam button — secondary to it, so
+    // only its height is held to the floor.
+    const caret = (await page.locator('#cam-pick-btn').boundingBox())!;
+    expect(caret.height).toBeGreaterThanOrEqual(44);
+
+    // The record row stays one line:
+    // camera · caret · mic · record · import · new · export.
+    const ctrl = (await page.locator('.ctrl').boundingBox())!;
+    expect(ctrl.height).toBeLessThan(90);
+
+    // And nothing runs off the window.
+    const spill = await page.evaluate(() => {
+      const vw = window.innerWidth;
+      return [...document.querySelectorAll('.hdr *, .ctrl *')]
+        .filter((el) => {
+          const cs = getComputedStyle(el);
+          return cs.display !== 'none' && cs.visibility !== 'hidden';
+        })
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && (r.right > vw + 1 || r.left < -1)).length;
+    });
+    expect(spill).toBe(0);
+  });
+});

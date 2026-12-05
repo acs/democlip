@@ -232,6 +232,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .tl-annot.on{background:rgba(245,158,11,.6);border-color:var(--amber);box-shadow:0 0 8px rgba(245,158,11,.55);}
 .tl-annot-band{position:absolute;top:0;bottom:0;border-radius:3px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.55);pointer-events:none;}
 .tl-annot-band.on{background:rgba(245,158,11,.28);border-color:var(--amber);box-shadow:0 0 8px rgba(245,158,11,.45);}
+/* The picked annotation's own kind, on its band, at the start — where a mark sits. Without
+   it the band is anonymous: its kind lived only in the band's tooltip, which a touch screen
+   never shows, so a text and an arrow looked the same. */
+.tl-annot-band-ico{position:absolute;left:2px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:3px;background:rgba(245,158,11,.6);border:1px solid var(--amber);color:#FFE7C2;pointer-events:none;}
+.tl-annot-band-ico svg{display:block;}
 .timeline.recording .tl-annots,.timeline.encoding .tl-annots{display:none;}
 
 /* The card at the head of the timeline: the clip's branding — a logo and its words — not the
@@ -747,3 +752,54 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
 /* The pill's mark: a folder for the project, sliders for the profile, beside the
    initials. The tone itself is the ink and border set above. */
 .pill-ico{width:13px;height:13px;flex-shrink:0;}
+
+/* ── A FINGER'S TARGET ──────────────────────────────────────────────────────
+   A finger needs about 44px to land a press; a pointer does not. On a coarse pointer —
+   a phone or a tablet — every control grows to a finger's size, and the rows that hold
+   them are given the room. It is scoped off a window short enough to be a phone on its
+   side (`max-height:560px`): there the picture and 44px rows cannot both fit, and the
+   picture wins, so the compact row stands. It sits at the foot of the file so it carries
+   over every control's own rule, whatever area it lives in. */
+@media (pointer:coarse) and (min-height:561px){
+  .hdr{flex-wrap:wrap;row-gap:6px;column-gap:8px;}
+  .hdr-actions{gap:5px;}
+  .logo-title{font-size:12px;}
+  .icon-btn{width:44px;height:44px;}
+  .profile-pill{min-height:44px;padding:0 10px;}
+  .src-btn{min-width:40px;min-height:44px;padding:12px 12px;}
+  .cam-pick-btn{width:32px;height:44px;}
+  .act-btn,.act-btn.import,.act-btn.export{min-width:40px;min-height:44px;padding:12px 12px;}
+  .clip-props,.annotate-row{min-height:44px;padding:12px;}
+  .tl-play{width:44px;height:44px;}
+  #play-btn{width:50px;height:50px;}
+  .tl-play svg{width:16px;height:16px;}
+  .tl-act{width:30px;height:30px;}
+  .tl-annot-ctl{width:30px;height:30px;}
+  .help-close,.pub-close,.yt-close{width:44px;height:44px;}
+  .te-cancel,.te-add,.cfm-cancel,.cfm-ok,.pdef-done,.pub-btn,.prop-edit{min-height:44px;}
+  .profile-new-btn,.profile-new-add,.profile-new-cancel{min-height:44px;}
+  .prop-swatch{width:32px;height:32px;}
+  .prop-step{width:44px;height:44px;}
+  .prop-sound-play{width:44px;height:44px;}
+  .cam-item,.export-item{padding:13px 12px;}
+  .profile-ico{width:44px;height:44px;}
+  .pdef-opt{padding:11px 18px;}
+  .proj-btn,.proj-row-move{min-height:40px;}
+  .help-more{display:inline-block;padding:15px 0;}
+  /* A field is a target too: a text box a finger cannot land in is no better than a button. */
+  .pub-input,.prop-input,.te-input,.pdef-input,.profile-rename-input,.profile-new-input,.colour-select-face{min-height:44px;}
+}
+
+/* On a narrow phone the row of targets is crowded. A phone's row holds a lot: the camera,
+   its picker caret, the microphone, the record button, and Import / New / Export — seven
+   controls once a clip exists — and they are given exact widths so all seven still sit on one
+   line down to about 360px, the height staying 44. What cannot fit wraps rather than crowding,
+   centred. A wider coarse screen has the room and keeps the spread. */
+@media (pointer:coarse) and (min-height:561px) and (max-width:520px){
+  .ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 6px;}
+  .src-btn{width:40px;min-width:0;padding:12px 0;gap:3px;justify-content:center;}
+  .cam-pick-btn{width:26px;}
+  .src-pin{width:5px;height:5px;}
+  .act-btn,.act-btn.import,.act-btn.export{min-width:0;padding:12px 8px;}
+  .act-btn.import,.act-btn.export{width:34px;justify-content:center;}
+}
