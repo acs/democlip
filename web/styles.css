@@ -589,6 +589,37 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
   .act-btn{padding:6px 8px;font-size:10px;}
 }
 
+/* A short viewport — a phone held on its side, or a small window. The header, the
+   controls and the timeline are all fixed, so the preview is what gives, and at this
+   height it was squeezed to a sliver while the corner actions, hung inside it, spilled
+   over the rows below. Here the rows are compacted and the preview is given a floor, so
+   the picture stays a picture; whatever is still over the height scrolls rather than
+   being cut off, and the clip's own controls are kept inside the picture's foot. */
+@media (max-height:560px){
+  .scene{overflow-y:auto;overflow-x:hidden;padding-bottom:12px;}
+  .hdr{margin-bottom:6px;}
+  .preview-wrap{flex:1 1 auto;min-height:124px;margin-bottom:6px;}
+  .ctrl{padding:5px 10px;margin-bottom:6px;}
+  .rec-btn-lbl{display:none;}
+  #rec-btn{width:44px;height:44px;}
+  .rec-btn-core{width:16px;height:16px;}
+  .ring-1{inset:-5px;}
+  .ring-2{inset:-10px;}
+  .ring-3{display:none;}
+  .timeline{padding:8px 12px;margin-bottom:6px;}
+  .thumb-strip{height:22px;margin-bottom:5px;}
+  .wave-strip{height:24px;margin-bottom:5px;}
+  .timeline.sound-only .wave-strip{height:50px;}
+  .range-wrap{height:16px;}
+  /* The clip's settings and the annotate kinds stay inside the picture's own band: at this
+     height a column of rows cannot fit, so they lie in one row across the top of the preview
+     — their words dropped for their marks — and can never run over the controls below. */
+  .corner-actions{left:12px;right:12px;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;}
+  .annotate-bar,.annotate-bar.on{flex-direction:row;gap:6px;align-items:center;}
+  .clip-props,.annotate-row{padding:6px 8px;gap:0;}
+  .clip-props-lbl,.annotate-lbl{display:none;}
+}
+
 /* The Export menu — a small popover under the Export button. It lives at the
    body (the header clips what overflows it) and src/ui/export-menu.ts places it;
    hidden by visibility rather than display, so it can be measured before it shows. */
