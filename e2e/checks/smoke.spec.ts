@@ -2,6 +2,7 @@
 
 import { expect, test } from '@playwright/test';
 import { boot } from '../helpers/app.js';
+import { makeTakes } from '../fixtures/takes.js';
 
 test('the app boots, reads Ready, carries no duplicate ids, and wears the brand red in both themes', async ({ page }) => {
   await boot(page).goto();
@@ -80,5 +81,40 @@ test.describe('on a phone', () => {
     expect(pill).not.toBeNull();
     expect(pill!.x).toBeGreaterThanOrEqual(0);
     expect(pill!.x + pill!.width).toBeLessThanOrEqual(390);
+  });
+});
+
+// ── On a phone held on its side, where the height is the scarce thing ─────────
+
+test.describe('on a landscape phone', () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+
+  test('the preview keeps a floor and the clip controls stay inside it', async ({ page }) => {
+    const app = boot(page);
+    await app.goto();
+    const takes = await makeTakes(page, { width: 1280, height: 720, seconds: 1 });
+    await app.seed(takes);
+    await app.review();
+
+    // The rows above and below are compacted rather than the picture being squeezed to a
+    // sliver: at this height the preview is a picture, not a line. It used to come out
+    // about 39px tall here.
+    const preview = (await page.locator('.preview-wrap').boundingBox())!;
+    expect(preview.height).toBeGreaterThanOrEqual(110);
+
+    // The picture itself is not a sliver either.
+    const canvas = (await page.locator('#preview').boundingBox())!;
+    expect(canvas.height).toBeGreaterThanOrEqual(100);
+
+    // The clip's settings and the annotate kinds are inside the picture's own band — hung
+    // in the picture, they used to run down over the controls and the timeline.
+    const corner = (await page.locator('.corner-actions').boundingBox())!;
+    expect(corner.y + corner.height).toBeLessThanOrEqual(preview.y + preview.height + 1);
+
+    // And every kind is still reachable, laid in one row rather than a clipped column.
+    const rows = page.locator('.annotate-row');
+    await expect(rows).toHaveCount(5);
+    const boxes = await rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+    expect(Math.max(...boxes) - Math.min(...boxes)).toBeLessThanOrEqual(1);
   });
 });
