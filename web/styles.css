@@ -601,21 +601,21 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
    the picture stays a picture; whatever is still over the height scrolls rather than
    being cut off, and the clip's own controls are kept inside the picture's foot. */
 @media (max-height:560px){
-  .scene{overflow-y:auto;overflow-x:hidden;padding-bottom:12px;}
-  .hdr{margin-bottom:6px;}
-  .preview-wrap{flex:1 1 auto;min-height:124px;margin-bottom:6px;}
-  .ctrl{padding:5px 10px;margin-bottom:6px;}
+  .scene{overflow-y:auto;overflow-x:hidden;padding-bottom:10px;}
+  .hdr{margin-bottom:5px;}
+  .preview-wrap{flex:1 1 auto;min-height:110px;margin-bottom:5px;}
+  .ctrl{padding:5px 10px;margin-bottom:5px;}
   .rec-btn-lbl{display:none;}
   #rec-btn{width:44px;height:44px;}
   .rec-btn-core{width:16px;height:16px;}
   .ring-1{inset:-5px;}
   .ring-2{inset:-10px;}
   .ring-3{display:none;}
-  .timeline{padding:8px 12px;margin-bottom:6px;}
-  .thumb-strip{height:22px;margin-bottom:5px;}
-  .wave-strip{height:24px;margin-bottom:5px;}
-  .timeline.sound-only .wave-strip{height:50px;}
-  .range-wrap{height:16px;}
+  .timeline{padding:5px 12px;margin-bottom:5px;}
+  .thumb-strip{height:20px;margin-bottom:3px;}
+  .wave-strip{height:20px;margin-bottom:3px;}
+  .timeline.sound-only .wave-strip{height:44px;}
+  .range-wrap{height:13px;}
   /* The clip's settings and the annotate kinds stay inside the picture's own band: at this
      height a column of rows cannot fit, so they lie in one row across the top of the preview
      — their words dropped for their marks — and can never run over the controls below. */
@@ -756,11 +756,9 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
 /* ── A FINGER'S TARGET ──────────────────────────────────────────────────────
    A finger needs about 44px to land a press; a pointer does not. On a coarse pointer —
    a phone or a tablet — every control grows to a finger's size, and the rows that hold
-   them are given the room. It is scoped off a window short enough to be a phone on its
-   side (`max-height:560px`): there the picture and 44px rows cannot both fit, and the
-   picture wins, so the compact row stands. It sits at the foot of the file so it carries
-   over every control's own rule, whatever area it lives in. */
-@media (pointer:coarse) and (min-height:561px){
+   them are given the room. It sits at the foot of the file so it carries over every
+   control's own rule, whatever area it lives in. */
+@media (pointer:coarse){
   .hdr{flex-wrap:wrap;row-gap:6px;column-gap:8px;}
   .hdr-actions{gap:5px;}
   .logo-title{font-size:12px;}
@@ -795,7 +793,7 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
    controls once a clip exists — and they are given exact widths so all seven still sit on one
    line down to about 360px, the height staying 44. What cannot fit wraps rather than crowding,
    centred. A wider coarse screen has the room and keeps the spread. */
-@media (pointer:coarse) and (min-height:561px) and (max-width:520px){
+@media (pointer:coarse) and (max-width:520px){
   .ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 6px;}
   .src-btn{width:40px;min-width:0;padding:12px 0;gap:3px;justify-content:center;}
   .cam-pick-btn{width:26px;}

@@ -178,4 +178,32 @@ test.describe('on a touch screen', () => {
     });
     expect(spill).toBe(0);
   });
+
+  // A phone on its side is short, which is no reason for a control to shrink: the rows are
+  // compacted so 44px targets and the picture share the window, and the whole clip — its
+  // timeline foot included — stays in it rather than scrolling away.
+  test('a phone on its side keeps its targets, and the picture, in one window', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    const app = boot(page);
+    await app.goto();
+    const takes = await makeTakes(page, { width: 1280, height: 720, seconds: 4 });
+    await app.seed(takes);
+    await app.review();
+
+    for (const selector of ['#theme-btn', '#webcam-btn', '#mic-btn', '#file-btn', '#btn-new', '#btn-exp', '#rec-btn', '#rew-btn', '#play-btn']) {
+      const box = await page.locator(selector).first().boundingBox();
+      expect(box, selector).not.toBeNull();
+      expect(box!.height, `${selector} height`).toBeGreaterThanOrEqual(44);
+    }
+
+    // The picture is still a picture, and the timeline is wholly inside the window — the
+    // scene scrolls only if it must, and here it must not.
+    const preview = (await page.locator('.preview-wrap').boundingBox())!;
+    expect(preview.height).toBeGreaterThanOrEqual(90);
+    const scene = await page.evaluate(() => ({
+      scroll: (document.querySelector('.scene') as HTMLElement).scrollHeight,
+      vh: window.innerHeight,
+    }));
+    expect(scene.scroll).toBeLessThanOrEqual(scene.vh + 2);
+  });
 });
