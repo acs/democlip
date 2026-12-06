@@ -128,9 +128,11 @@ export function renderMarks(): void {
 
   // the actions: approve the selection, or take the last change back
   if (section) {
-    el.tCut.textContent = `CUT ${stamp(section.s * d)}–${stamp(section.e * d)}`;
+    // The section carries its own label and its scissors on the timeline, so the header says
+    // nothing about it: no cut-time text below the transport.
+    el.tCut.textContent = '';
     el.cutUndo.style.display = 'none';
-    el.cutWrap.classList.add('on');
+    el.cutWrap.classList.remove('on');
   } else if (session.clip.canUndo()) {
     el.tCut.textContent = undoLabel();
     el.cutUndo.style.display = '';
