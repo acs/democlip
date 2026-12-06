@@ -46,6 +46,13 @@ test('the panel gives the clip a title and a description, kept across a reload, 
     rows.map(row => (row as HTMLElement).dataset.id));
   expect(ids).toEqual(['title', 'description', 'logo', 'url', 'addToExport', 'annotationColour', 'size', 'exportResolution']);
 
+  // The export size rides with the resolution: each option carries the size of the file it would
+  // write, so the size is read where the resolution that decides it is chosen — and the closed
+  // value reads the same way, in a profile's sheet as here.
+  const resolutions = page.locator('#clip-prop-menu .prop-row[data-id="exportResolution"] select option');
+  await expect(resolutions).toHaveCount(6);
+  await expect(resolutions.first()).toHaveText(/^Clip size · \d+\.\dMB$/);
+
   // The four that say what the video is — Title, Description, Logo, Add to video — sit apart from
   // the rest by a rule and nothing else: no heading names either group, they are all the clip's.
   await expect(page.locator('#clip-prop-menu .prop-row[data-id="annotationColour"]')).toHaveClass(/divided/);

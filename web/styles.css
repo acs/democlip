@@ -586,7 +586,6 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
    means, so the line carries no label of its own; it is a grid item of `.ctrl-actions` (its wrapper
    is `display:contents`), placed in the Export column's second row. */
 .exp-stack{display:contents;}
-.exp-size{grid-column:3;grid-row:2;font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;color:var(--text-mid);white-space:nowrap;}
 
 @media (max-width:1024px){
   .act-btn.import, .act-btn.export{gap:0;padding:6px 8px;}

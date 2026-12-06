@@ -11,7 +11,7 @@ import { waveform } from './waveform.js';
 import { strip } from './timeline-ui.js';
 import { renderMarks } from '../cutting/marks.js';
 import { renderLane } from '../annotating/annotation-lane.js';
-import { updateSizeUI, updateTimeUI } from './timeline-ui.js';
+import { updateTimeUI } from './timeline-ui.js';
 import { stopMirror } from '../recording/preview.js';
 import { refreshBoost } from './boost.js';
 
@@ -25,7 +25,6 @@ export async function openReview(loadIndex: number, park: number): Promise<void>
   await player.load(loadIndex);
   resizeReview();       // the canvas is the clip size, not the take's own
   updateTimeUI();
-  updateSizeUI();
   renderMarks();
   renderLane();
   el.idleOv.classList.add('gone');
