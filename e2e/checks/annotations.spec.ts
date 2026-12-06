@@ -500,6 +500,11 @@ const LENS_BAND = { x: 0.42, y: 0.358, width: 0.16, height: 0.284 };
 const CORNER_BAND = { x: 0.02, y: 0.02, width: 0.10, height: 0.18 };
 
 test('a magnifier enlarges the detail in its lens and dims the rest, in the review and in the file', async ({ page }) => {
+  // The heaviest check here: it writes the clip to a file twice — once with the lens and once
+  // without — and each export encodes the whole clip. On a contended CI runner (two workers on
+  // a standard one) that comes to about 31 s, so the 30 s default is not what decides whether
+  // it lands. Marked slow, which gives it room, rather than trimming what it proves.
+  test.slow();
   const app = boot(page);
   await app.goto();
   const takes = await makeTakes(page, { width: 1280, height: 720, seconds: 4 });
