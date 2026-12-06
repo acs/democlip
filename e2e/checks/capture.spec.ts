@@ -575,7 +575,10 @@ test('the microphone alone records a sound-only take', async ({ page }) => {
   if (!wave) throw new Error('the sound-only timeline has no waveform to click');
   await page.mouse.click(wave.x + wave.width * 0.25, wave.y + wave.height / 2);
   await page.mouse.click(wave.x + wave.width * 0.6, wave.y + wave.height / 2);
-  await expect(page.locator('#t-cut')).toContainText('CUT');
+  // The section's own label carries the cut, not the header: no cut-time text below the
+  // transport.
+  await expect(page.locator('#t-cut')).toHaveText('');
+  await expect(page.locator('#tl-marks .tl-sel em')).toContainText('CUT');
   // There is no picture to annotate, so the section offers the cut and no annotation tool.
   await expect(page.locator('#tl-marks .tl-act.ann')).toHaveCount(0);
   await page.locator('#tl-marks .tl-act.ok').click();

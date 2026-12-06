@@ -105,7 +105,11 @@ test('a section becomes a cut, one undo puts it back, and the clip is kept with 
   await expect(page.locator('.tl-mark')).toHaveAttribute('title', /click again to close the section/);
 
   await clickAt(0.5);
-  await expect(page.locator('#t-cut')).toContainText('CUT');
+  // The section carries its own label and scissors on the timeline, so the header keeps to
+  // nothing: no cut-time text below the transport.
+  await expect(page.locator('#t-cut')).toHaveText('');
+  await expect(page.locator('#t-cut-wrap')).not.toHaveClass(/on/);
+  await expect(page.locator('#tl-marks .tl-sel em')).toContainText('CUT');
   // The section offers the cut alone: the keep/undo button is gone, and a click outside
   // the section is what drops the selection.
   await expect(page.locator('#tl-marks .tl-act')).toHaveCount(1);
