@@ -584,9 +584,11 @@ test('a magnifier’s preferences correct its zoom, colour and duration, and its
   // can be stepped longer without the clip's end refusing it.
   await parkAtFraction(page, 0.25);
 
-  // Place the lens over the detail.
+  // Place the lens over the detail. The picture's box is read again before a later drag: the
+  // bar's height moves as the clip's own room opens, so a box read once aims at where the
+  // picture used to be.
   await page.locator('#annotate-bar .annotate-row[data-kind="magnifier"]').click();
-  const preview = (await page.locator('#preview').boundingBox())!;
+  let preview = (await page.locator('#preview').boundingBox())!;
   const at = (fx: number, fy: number) => ({ x: preview.x + preview.width * fx, y: preview.y + preview.height * fy });
   await drag(page, at(0.5, 0.5), at(0.7, 0.5));
   await expect(page.locator('#tl-annots > *')).toHaveCount(1);
@@ -638,6 +640,7 @@ test('a magnifier’s preferences correct its zoom, colour and duration, and its
 
   // Resizing from the rim's right grip widens the lens around the same centre.
   const radiusBefore = moved!.radius;
+  preview = (await page.locator('#preview').boundingBox())!;
   await drag(page, at(0.55 + 0.2, 0.55), at(0.55 + 0.3, 0.55));
   const resized = await magnifier(page);
   expect(resized!.radius).toBeGreaterThan(radiusBefore);

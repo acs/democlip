@@ -197,7 +197,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .timeline.on .tl-clip{padding-bottom:11px;max-height:280px;opacity:1;}
 .tl-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:8px;flex-wrap:wrap;}
 .tl-left{display:flex;align-items:center;gap:12px;}
-.tl-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.2em;color:var(--text-dim);text-transform:uppercase;}
 .tl-times{display:flex;gap:10px;font-family:var(--font-mono);font-size:11px;flex:0 0 auto;}
 .tl-dur{color:var(--text-dim);}
 #t-cut{color:var(--crimson);}
@@ -303,7 +302,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 /* ── CONTROLS ── */
 /* The bar's one row: the sources, the transport (rewind · record · play), the playback
    readout, and the clip's actions. The panel around it is the timeline's. */
-.ctrl{display:flex;align-items:center;gap:12px;padding:10px 16px;position:relative;}
+/* The row is a grid, so the transport sits in the middle of the bar whatever stands either
+   side of it: sources in the first column, the transport in the second, the readout in the
+   third, the actions last. With no clip the readout is away, leaving the record button alone
+   in the middle. */
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);align-items:center;gap:12px;padding:10px 16px;position:relative;}
+.ctrl > .srcs{grid-column:1;}
+.ctrl > .transport{grid-column:2;}
+.ctrl > .tl-times{grid-column:3;}
+.ctrl > .ctrl-actions{grid-column:4;justify-self:end;}
 /* Rewind and play flank the record button, so recording and playing are one family. */
 .transport{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;}
 
@@ -534,18 +541,18 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
 .rec-cell{display:flex;flex-direction:column;align-items:center;gap:6px;justify-self:center;}
 .rec-btn-wrap{position:relative;}
 .ring{position:absolute;border-radius:50%;border:1px solid rgba(229,62,62,.15);pointer-events:none;}
-.ring-1{inset:-8px;animation:ring-pulse 2.5s ease-in-out infinite;}
-.ring-2{inset:-15px;animation:ring-pulse 2.5s ease-in-out .6s infinite;}
-.ring-3{inset:-22px;animation:ring-pulse 2.5s ease-in-out 1.2s infinite;opacity:0;}
+.ring-1{inset:-6px;animation:ring-pulse 2.5s ease-in-out infinite;}
+.ring-2{inset:-12px;animation:ring-pulse 2.5s ease-in-out .6s infinite;}
+.ring-3{inset:-18px;animation:ring-pulse 2.5s ease-in-out 1.2s infinite;opacity:0;}
 @keyframes ring-pulse{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:.4;transform:scale(1.02)}}
-#rec-btn{position:relative;z-index:1;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#FF5252 0%,#B91C1C 70%);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 var(--crimson-glow),0 4px 22px rgba(229,62,62,.4),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.3);transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;-webkit-tap-highlight-color:transparent;}
+#rec-btn{position:relative;z-index:1;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#FF5252 0%,#B91C1C 70%);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 var(--crimson-glow),0 4px 22px rgba(229,62,62,.4),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.3);transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;-webkit-tap-highlight-color:transparent;}
 #rec-btn:hover:not(:disabled){transform:scale(1.06);box-shadow:0 0 0 8px rgba(229,62,62,.07),0 4px 30px rgba(229,62,62,.55),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.3);}
 #rec-btn:active:not(:disabled){transform:scale(.94);}
 #rec-btn:disabled{opacity:.55;cursor:not-allowed;}
 #rec-btn.recording{animation:btn-throb 1.6s ease-in-out infinite;}
 @keyframes btn-throb{0%,100%{box-shadow:0 0 0 0 rgba(229,62,62,.5),0 4px 22px rgba(229,62,62,.4),inset 0 1px 0 rgba(255,255,255,.18)}50%{box-shadow:0 0 0 16px rgba(229,62,62,0),0 4px 36px rgba(229,62,62,.7),inset 0 1px 0 rgba(255,255,255,.18)}}
-.rec-btn-core{width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.22);transition:border-radius .22s cubic-bezier(.34,1.56,.64,1),width .22s,height .22s;}
-#rec-btn.recording .rec-btn-core{border-radius:5px;width:15px;height:15px;}
+.rec-btn-core{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.22);transition:border-radius .22s cubic-bezier(.34,1.56,.64,1),width .22s,height .22s;}
+#rec-btn.recording .rec-btn-core{border-radius:4px;width:13px;height:13px;}
 .rec-btn-lbl{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;color:var(--text-dim);text-transform:uppercase;}
 
 /* Reset, Import and Export at the end of the row — a two-row grid, so the three buttons sit on one
@@ -590,7 +597,7 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
      comes from a desktop session, so showing it here would cost the status chip its
      word for a signal that cannot occur. */
   .agent-chip.on{display:none;}
-  .ctrl{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:6px 10px;}
+  .ctrl{gap:8px;padding:6px 10px;}
   .srcs{justify-content:flex-start;flex-wrap:nowrap;gap:4px;}
   .src-btn{padding:6px 7px;gap:0;}
   .src-lbl{display:none;}
@@ -775,6 +782,7 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
   .hdr-actions{gap:5px;}
   .logo-title{font-size:12px;}
   .icon-btn{width:44px;height:44px;}
+  #rec-btn{width:44px;height:44px;}
   .profile-pill{min-height:44px;padding:0 10px;}
   .src-btn{min-width:40px;min-height:44px;padding:12px 12px;}
   .cam-pick-btn{width:32px;height:44px;}
@@ -806,7 +814,8 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
    line down to about 360px, the height staying 44. What cannot fit wraps rather than crowding,
    centred. A wider coarse screen has the room and keeps the spread. */
 @media (pointer:coarse) and (max-width:520px){
-  .ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 6px;}
+  /* Only once there is a clip: with none, the grid stands and the record button is centred. */
+  .timeline.on .ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 6px;}
   .src-btn{width:40px;min-width:0;padding:12px 0;gap:3px;justify-content:center;}
   .cam-pick-btn{width:26px;}
   .src-pin{width:5px;height:5px;}

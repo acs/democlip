@@ -77,7 +77,6 @@ export const el = {
   tLabels:   byId<HTMLElement>('t-labels'),
   tLive:     byId<HTMLElement>('t-live'),
   tLiveTime: byId<HTMLElement>('t-live-time'),
-  tlLabel:   byId<HTMLElement>('tl-label'),
   cutWrap:     byId<HTMLElement>('t-cut-wrap'),
   cutUndo:  byId<HTMLButtonElement>('cut-undo'),
   helpBd:    byId<HTMLElement>('help-bd'),
