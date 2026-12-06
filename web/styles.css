@@ -506,6 +506,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 /* The clip's own properties: a little wider than an annotation's panel, and its values
    are typed rather than picked. */
 .prop-menu.clip{min-width:240px;max-width:320px;overflow-y:auto;overscroll-behavior:contain;}
+/* The panel closes like every other dialog: the same × as `.pub-close` and `.help-close`, in
+   the panel's top-right. It is the panel's first child rather than absolutely placed — the
+   panel is a tight popover with no heading, so the × takes its own line and the fields begin
+   under it, clear of it whatever size a finger needs. */
+.prop-close{align-self:flex-end;flex:0 0 auto;width:28px;height:28px;padding:0;border-radius:var(--radius);border:1px solid var(--control-line);background:var(--control);color:var(--control-text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;transition:all .2s;}
+.prop-close:hover{background:var(--control-hover);color:var(--text);}
 .prop-input{width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--glass-b);background:var(--glass);color:var(--text);font-family:var(--font-ui);font-size:13px;outline:none;transition:border-color .15s;}
 .prop-input:focus{border-color:var(--glass-b2);}
 .prop-textarea{resize:vertical;min-height:56px;line-height:1.4;}
@@ -838,7 +844,7 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
   .tl-play svg{width:16px;height:16px;}
   .tl-act{width:30px;height:30px;}
   .tl-annot-ctl{width:30px;height:30px;}
-  .help-close,.pub-close,.yt-close{width:44px;height:44px;}
+  .help-close,.pub-close,.yt-close,.prop-close{width:44px;height:44px;}
   .te-cancel,.te-add,.cfm-cancel,.cfm-ok,.pdef-done,.pub-btn,.prop-edit{min-height:44px;}
   .profile-new-btn,.profile-new-add,.profile-new-cancel{min-height:44px;}
   .prop-swatch{width:32px;height:32px;}
