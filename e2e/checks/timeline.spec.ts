@@ -265,10 +265,13 @@ test('the title card is a real head of the timeline, and the file is exactly tha
       const { playback } = await import(/* @vite-ignore */ url);
       if (card) playback.holdCard(); else playback.hold(0);
     }, { url: HOOKS, card });
-  // What is waited on is the picture changing, not a fixed moment: the card is drawn once its
-  // mark has loaded, which is a fetch.
+  // What is waited on is the picture changing, not a fixed moment: the frame is drawn once the
+  // seek lands, and the card once its mark has loaded, which is a fetch. The hold is re-asked
+  // while waiting — the element refuses one that lands mid-seek, and each state is drawn after
+  // a seek of its own.
+  const opening = await shot();
   await hold(false);
-  await page.waitForTimeout(150);
+  await expect.poll(shot, { timeout: 5_000 }).not.toBe(opening);
   const frameShot = await shot();
   await hold(true);
   await expect.poll(shot, { timeout: 5_000 }).not.toBe(frameShot);
@@ -339,10 +342,12 @@ test('the final card closes the timeline, and the file ends with it', async ({ p
       const { playback } = await import(/* @vite-ignore */ url);
       if (which === 'outro') playback.holdOutro(); else playback.hold(0);
     }, { url: HOOKS, which });
-  // The card is drawn once its mark has loaded — a fetch — so what is waited on is the picture
-  // changing, not a fixed moment a busy machine can miss.
+  // What is waited on is the picture changing, not a fixed moment a busy machine can miss: the
+  // frame once the seek lands, the card once its mark has loaded. The hold is re-asked while
+  // waiting — the element refuses one that lands mid-seek.
+  const opening = await shot();
   await hold('frame');
-  await page.waitForTimeout(150);
+  await expect.poll(shot, { timeout: 5_000 }).not.toBe(opening);
   const frameShot = await shot();
   await hold('outro');
   await expect.poll(shot, { timeout: 5_000 }).not.toBe(frameShot);
