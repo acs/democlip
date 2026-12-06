@@ -803,11 +803,13 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
    controls once a clip exists — and they are given exact widths so all seven still sit on one
    line down to about 360px, the height staying 44. What cannot fit wraps rather than crowding,
    centred. A wider coarse screen has the room and keeps the spread. */
+/* The row must hold the **widest** label a language gives it — New is *Nuevo* in Spanish and
+   about 14px wider — so its widths are sized against that, not against English. */
 @media (pointer:coarse) and (max-width:520px){
-  .ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 6px;}
-  .src-btn{width:40px;min-width:0;padding:12px 0;gap:3px;justify-content:center;}
-  .cam-pick-btn{width:26px;}
+  .ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 5px;padding:5px 4px;}
+  .src-btn{width:auto;min-width:0;padding:12px 4px;gap:3px;justify-content:center;}
+  .cam-pick-btn{width:22px;}
   .src-pin{width:5px;height:5px;}
-  .act-btn,.act-btn.import,.act-btn.export{min-width:0;padding:12px 8px;}
-  .act-btn.import,.act-btn.export{width:34px;justify-content:center;}
+  .act-btn,.act-btn.import,.act-btn.export{min-width:0;padding:12px 6px;}
+  .act-btn.import,.act-btn.export{justify-content:center;}
 }
