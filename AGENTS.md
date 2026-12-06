@@ -22,6 +22,10 @@ words, and the words we do not use.
   rectangle for every control, the record button's circle and a colour swatch's dot
   the two exceptions; a tone as ink and border, not a fill), with the map in
   `docs/STYLE.md`.
+- **The interface's layout:** the **UI strategy** skill — how the interface behaves as
+  the room changes (a phone, a tablet, a desktop), written down in
+  `docs/UI-STRATEGY.md` as the single source: the three axes, the named rooms, the
+  floors that never give, and the order space is given up in.
 - **Understanding the domain:** the **Domain ontology** skill — the problem domain
   (the reality: actors, goals, processes, channels, constraints) and the solution
   domain (how the app models it), the rules that hold, and the traceability to the
