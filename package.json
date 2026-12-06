@@ -6,9 +6,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "vite --mode https --host 127.0.0.1",
+    "dev": "vite --mode https --host 0.0.0.0",
     "dev:http": "vite --host 127.0.0.1",
-    "dev:https": "vite --mode https",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "preview:https": "vite preview --mode https",
