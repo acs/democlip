@@ -126,8 +126,11 @@ test.describe('on a landscape phone', () => {
 // pointer's. The bar holds the sources, the transport, the readout and the actions once a
 // clip exists — more than one phone row can hold — so it wraps to a second line rather than
 // running off the window, and the height is what a thumb needs most.
+//
+// It runs in **Spanish**, because the bar is as wide as its widest label: New is *Nuevo*,
+// about 14px wider, and a row sized against English alone wrapped here (a phone at 360px).
 test.describe('on a touch screen', () => {
-  test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
+  test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true, locale: 'es-ES' });
 
   test('every control is a finger’s target, and the bar wraps rather than overflow', async ({ page }) => {
     // A phone has no getDisplayMedia, so the Screen source is hidden; and it has front and
@@ -152,7 +155,9 @@ test.describe('on a touch screen', () => {
     for (const selector of controls) {
       const box = await page.locator(selector).first().boundingBox();
       expect(box, selector).not.toBeNull();
-      expect(box!.width, `${selector} width`).toBeGreaterThanOrEqual(34);
+      // The **height** is the floor a finger needs; the width is what the row can spare, down
+      // to the icon's own — the row has to hold seven controls across a phone.
+      expect(box!.width, `${selector} width`).toBeGreaterThanOrEqual(22);
       expect(box!.height, `${selector} height`).toBeGreaterThanOrEqual(44);
     }
     // The camera picker is a small caret beside the Webcam button — secondary to it, so
@@ -206,4 +211,39 @@ test.describe('on a touch screen', () => {
     }));
     expect(scene.scroll).toBeLessThanOrEqual(scene.vh + 2);
   });
+});
+
+// ── Before a clip exists ──────────────────────────────────────────────────────
+
+// The first screen is the only impression a new person gets, and it used to carry a void: the
+// clip's room was hidden but still held its height, so the controls floated above about 145px of
+// nothing, and the empty picture was a box stretched to the whole column rather than the shape
+// the recording will be.
+test('before a clip the clip’s room takes no room, and the empty picture is the picture’s shape', async ({ page }) => {
+  await boot(page).goto();                       // idle: nothing has been captured
+
+  // The bar is always here — it holds the record button — and only the clip's own room is
+  // collapsed to nothing of its own, so the controls sit at the foot of the window rather than
+  // above a reserved void.
+  const clipRoom = (await page.locator('.tl-clip').boundingBox())!;
+  expect(clipRoom.height).toBeLessThanOrEqual(1);
+  const ctrl = (await page.locator('.ctrl').boundingBox())!;
+  const vh = page.viewportSize()!.height;
+  expect(ctrl.y + ctrl.height).toBeGreaterThan(vh - 30);
+
+  // The empty picture is the box the canvas takes — the recording's own 16:9 — so it reads as
+  // where the picture will be, not a stretched void.
+  const overlay = (await page.locator('.idle-overlay').boundingBox())!;
+  const canvas = (await page.locator('#preview').boundingBox())!;
+  expect(Math.abs(overlay.width - canvas.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(overlay.height - canvas.height)).toBeLessThanOrEqual(2);
+  expect(overlay.width / overlay.height).toBeCloseTo(16 / 9, 1);
+
+  // And once there is a clip the clip's room comes back: the collapse belongs to the empty
+  // state, not to the bar.
+  const app = boot(page);
+  await app.seed(await makeTakes(page, { width: 1280, height: 720, seconds: 4 }));
+  await app.review();
+  const shown = (await page.locator('.tl-clip').boundingBox())!;
+  expect(shown.height).toBeGreaterThan(50);
 });

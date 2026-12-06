@@ -147,9 +147,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
    here. `touch-action:none` hands the whole touch to the app — without it the browser
    claims the gesture for panning and fires `pointercancel` after the first move, so a
    finger's drag stops where it began and the arrow comes out a stub. */
-.preview-wrap{position:relative;width:100%;max-width:1160px;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+.preview-wrap{position:relative;container-type:size;width:100%;max-width:1160px;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
 #preview{touch-action:none;max-width:100%;max-height:100%;width:auto;height:auto;display:block;border-radius:10px;border:1px solid var(--glass-b);background:#000;box-shadow:0 0 80px rgba(0,0,0,.45);}
-.idle-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:10px;background:var(--idle-bg);border:1px dashed var(--idle-bd);transition:opacity .35s;pointer-events:none;}
+/* The empty picture is the **shape of the picture that will be there** — 16:9, the same box the
+   canvas takes — and not a box stretched to the whole column. `100cqh` is the preview's own
+   height (it is a size container), so the box is the largest 16:9 rectangle that fits it, which
+   is exactly what `#preview` computes with its own proportions. */
+.idle-overlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc(100cqh * 16 / 9));aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:10px;background:var(--idle-bg);border:1px dashed var(--idle-bd);transition:opacity .35s;pointer-events:none;}
 .idle-overlay.gone{opacity:0;}
 .idle-icon{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--glass-b2);display:flex;align-items:center;justify-content:center;}
 .idle-hint{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--text-dim);text-transform:uppercase;}
@@ -192,7 +196,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
    strip below answer to the same one. */
 .timeline{width:100%;max-width:1160px;flex-shrink:0;background:var(--surface-2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-b);border-radius:12px;margin-bottom:9px;position:relative;transition:border-color .3s;}
 .timeline.recording{border-color:rgba(229,62,62,.25);}
-/* The clip's own room: collapsed to nothing — its inset with it — until there is a clip. */
+/* The clip's own room: collapsed to nothing — its inset with it — until there is a clip, so
+   the bar holds only the controls then and the rows above sit at the foot of the window rather
+   than floating above a reserved void, the room it gives back going to the picture. It keeps
+   its width while collapsed (only the height goes), so the lane can still lay its marks out
+   against it. `max-height` is a value above the tallest the room ever gets (a sound-only
+   clip's). */
 .tl-clip{padding:0 16px;max-height:0;overflow:hidden;opacity:0;transition:opacity .35s;}
 .timeline.on .tl-clip{padding-bottom:11px;max-height:280px;opacity:1;}
 .tl-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:8px;flex-wrap:wrap;}
@@ -627,7 +636,7 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
   .ring-1{inset:-5px;}
   .ring-2{inset:-10px;}
   .ring-3{display:none;}
-  .timeline{padding:5px 12px;margin-bottom:5px;}
+  .timeline.on{padding:5px 12px;margin-bottom:5px;}
   .thumb-strip{height:20px;margin-bottom:3px;}
   .wave-strip{height:20px;margin-bottom:3px;}
   .timeline.sound-only .wave-strip{height:44px;}
@@ -810,12 +819,14 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
    controls once a clip exists — and they are given exact widths so all seven still sit on one
    line down to about 360px, the height staying 44. What cannot fit wraps rather than crowding,
    centred. A wider coarse screen has the room and keeps the spread. */
+/* The row must hold the **widest** label a language gives it — New is *Nuevo* in Spanish and
+   about 14px wider — so its widths are sized against that, not against English. */
 @media (pointer:coarse) and (max-width:520px){
   /* Only once there is a clip: with none, the grid stands and the record button is centred. */
-  .timeline.on .ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 6px;}
-  .src-btn{width:40px;min-width:0;padding:12px 0;gap:3px;justify-content:center;}
-  .cam-pick-btn{width:26px;}
+  .timeline.on .ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 5px;padding:5px 4px;}
+  .src-btn{width:auto;min-width:0;padding:12px 4px;gap:3px;justify-content:center;}
+  .cam-pick-btn{width:22px;}
   .src-pin{width:5px;height:5px;}
-  .act-btn,.act-btn.import,.act-btn.export{min-width:0;padding:12px 8px;}
-  .act-btn.import,.act-btn.export{width:34px;justify-content:center;}
+  .act-btn,.act-btn.import,.act-btn.export{min-width:0;padding:12px 6px;}
+  .act-btn.import,.act-btn.export{justify-content:center;}
 }
