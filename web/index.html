@@ -135,33 +135,46 @@
        so the transport and the strip answer to the same one. -->
   <div class="timeline" id="timeline">
     <div class="ctrl" id="ctrl">
-      <div class="srcs" role="group" data-i18n-aria-label="sources.group.aria" aria-label="Record sources">
-        <button class="src-btn" id="screen-btn" type="button" aria-pressed="false" data-i18n-title="sources.screen.title" title="Screen">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
-          </svg>
-          <span class="src-lbl" data-i18n="sources.screen.label">Screen</span>
-          <span class="src-pin"></span>
-        </button>
-        <button class="src-btn" id="webcam-btn" type="button" aria-pressed="false" data-i18n-title="sources.webcam.title" title="Webcam" disabled>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-          </svg>
-          <span class="src-lbl" data-i18n="sources.webcam.label">Webcam</span>
-          <span class="src-pin"></span>
-        </button>
-        <button class="cam-pick-btn" id="cam-pick-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="sources.camera.aria" aria-label="Camera" data-i18n-title="sources.camera.title" title="Camera" hidden>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <button class="src-btn" id="mic-btn" type="button" aria-pressed="false" data-i18n-title="sources.mic.title" title="Microphone" disabled>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
-          </svg>
-          <span class="src-lbl" data-i18n="sources.mic.label">Mic</span>
-          <span class="src-pin"></span>
-        </button>
-        <div class="vu" id="vu" aria-hidden="true"><div class="vu-fill" id="vu-fill"></div></div>
+      <!-- CAPTURE PANEL — the record sources, shown by the first press of Record and kept
+           out of the bar until then. The bar carries the record button alone: the first
+           press reveals this panel, the second starts the take. It floats above the bar,
+           centred, and is put away the moment a take starts
+           (src/ui/recording/capture-panel.ts). The sources are the same three buttons as
+           ever — they only live here now. -->
+      <div class="capture-panel" id="capture-panel" role="group" data-i18n-aria-label="sources.group.aria" aria-label="Record sources">
+        <div class="cap-head">
+          <span class="cap-title" data-i18n="sources.panel.title">What to record</span>
+          <button class="cap-close" id="capture-close" type="button" data-i18n-aria-label="common.close" aria-label="Close" data-i18n-title="common.close" title="Close">×</button>
+        </div>
+        <div class="srcs">
+          <button class="src-btn" id="screen-btn" type="button" aria-pressed="false" data-i18n-title="sources.screen.title" title="Screen">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+            </svg>
+            <span class="src-lbl" data-i18n="sources.screen.label">Screen</span>
+            <span class="src-pin"></span>
+          </button>
+          <button class="src-btn" id="webcam-btn" type="button" aria-pressed="false" data-i18n-title="sources.webcam.title" title="Webcam" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+            <span class="src-lbl" data-i18n="sources.webcam.label">Webcam</span>
+            <span class="src-pin"></span>
+          </button>
+          <button class="cam-pick-btn" id="cam-pick-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="sources.camera.aria" aria-label="Camera" data-i18n-title="sources.camera.title" title="Camera" hidden>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <button class="src-btn" id="mic-btn" type="button" aria-pressed="false" data-i18n-title="sources.mic.title" title="Microphone" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+            <span class="src-lbl" data-i18n="sources.mic.label">Mic</span>
+            <span class="src-pin"></span>
+          </button>
+          <div class="vu" id="vu" aria-hidden="true"><div class="vu-fill" id="vu-fill"></div></div>
+        </div>
+        <p class="cap-hint" data-i18n="sources.panel.hint">Then press the red button again to start</p>
       </div>
 
       <!-- The transport: rewind and play flank the record button, so recording and playing are
@@ -175,7 +188,7 @@
             <div class="ring ring-1"></div>
             <div class="ring ring-2"></div>
             <div class="ring ring-3" id="ring-3"></div>
-            <button id="rec-btn" data-i18n-aria-label="record.button.aria" aria-label="Start or stop recording">
+            <button id="rec-btn" aria-haspopup="true" aria-expanded="false" aria-controls="capture-panel" data-i18n-aria-label="record.button.aria" aria-label="Record — choose a source, then start">
               <div class="rec-btn-core"></div>
             </button>
           </div>

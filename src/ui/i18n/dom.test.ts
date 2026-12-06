@@ -34,13 +34,13 @@ describe('applyTranslations', () => {
   it('fills the text and every attribute from the catalogue', () => {
     const label = fakeElement({ 'data-i18n': 'record.button.start' });
     const button = fakeElement({
-      'data-i18n-aria-label': 'record.button.aria',
-      'data-i18n-title': 'record.button.aria',
+      'data-i18n-aria-label': 'header.theme.aria',
+      'data-i18n-title': 'header.theme.aria',
     });
     applyTranslations(fakeRoot([label, button]));
     expect(label.textContent).toBe('Record');
-    expect(button.attributes.get('aria-label')).toBe('Start or stop recording');
-    expect(button.attributes.get('title')).toBe('Start or stop recording');
+    expect(button.attributes.get('aria-label')).toBe('Toggle theme');
+    expect(button.attributes.get('title')).toBe('Toggle theme');
   });
 
   it('fills a placeholder too', () => {

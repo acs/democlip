@@ -123,9 +123,10 @@ test.describe('on a landscape phone', () => {
 
 // A finger needs about 44px to land a press, and a control under that is a control a
 // person cannot use on a phone. The cursor keeps the tighter layout; this is the coarse
-// pointer's. The bar holds the sources, the transport, the readout and the actions once a
-// clip exists — more than one phone row can hold — so it wraps to a second line rather than
-// running off the window, and the height is what a thumb needs most.
+// pointer's. The bar holds the transport, the readout and the actions once a clip exists,
+// and the record sources are in the capture panel the record button opens — more than one
+// phone row can hold — so it wraps to a second line rather than running off the window, and
+// the height is what a thumb needs most.
 //
 // It runs in **Spanish**, because the bar is as wide as its widest label: New is *Nuevo*,
 // about 14px wider, and a row sized against English alone wrapped here (a phone at 360px).
@@ -149,7 +150,7 @@ test.describe('on a touch screen', () => {
 
     const controls = [
       '#theme-btn', '#help-btn', '#project-btn', '#profile-btn',
-      '#webcam-btn', '#mic-btn', '#file-btn', '#btn-new', '#btn-exp', '#rec-btn',
+      '#file-btn', '#btn-new', '#btn-exp', '#rec-btn',
       '#rew-btn', '#play-btn', '#props-btn', '#annotate-bar .annotate-row',
     ];
     for (const selector of controls) {
@@ -160,10 +161,22 @@ test.describe('on a touch screen', () => {
       expect(box!.width, `${selector} width`).toBeGreaterThanOrEqual(22);
       expect(box!.height, `${selector} height`).toBeGreaterThanOrEqual(44);
     }
-    // The camera picker is a small caret beside the Webcam button — secondary to it, so
-    // only its height is held to the floor.
+
+    // The record sources live in the capture panel the record button opens. A phone has no
+    // getDisplayMedia, so the Screen source is out of the panel; Webcam, Mic and the camera
+    // caret are finger targets there too — the caret secondary to the button, so only its
+    // height. The panel is closed again so the checks below read the bar itself.
+    await app.sources();
+    for (const selector of ['#webcam-btn', '#mic-btn']) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box, selector).not.toBeNull();
+      expect(box!.width, `${selector} width`).toBeGreaterThanOrEqual(22);
+      expect(box!.height, `${selector} height`).toBeGreaterThanOrEqual(44);
+    }
     const caret = (await page.locator('#cam-pick-btn').boundingBox())!;
+    expect(caret).not.toBeNull();
     expect(caret.height).toBeGreaterThanOrEqual(44);
+    await page.locator('#capture-close').click();
 
     // The bar wraps to a second line rather than crowding: two rows is as far as it goes
     // (sources · caret · mic · transport · readout, then the actions).
@@ -195,11 +208,21 @@ test.describe('on a touch screen', () => {
     await app.seed(takes);
     await app.review();
 
-    for (const selector of ['#theme-btn', '#webcam-btn', '#mic-btn', '#file-btn', '#btn-new', '#btn-exp', '#rec-btn', '#rew-btn', '#play-btn']) {
+    for (const selector of ['#theme-btn', '#file-btn', '#btn-new', '#btn-exp', '#rec-btn', '#rew-btn', '#play-btn']) {
       const box = await page.locator(selector).first().boundingBox();
       expect(box, selector).not.toBeNull();
       expect(box!.height, `${selector} height`).toBeGreaterThanOrEqual(44);
     }
+
+    // The record sources are inside the capture panel now; the panel's own press would start
+    // a take on a second press, so it is opened to check their targets and closed again.
+    await app.sources();
+    for (const selector of ['#webcam-btn', '#mic-btn']) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box, selector).not.toBeNull();
+      expect(box!.height, `${selector} height`).toBeGreaterThanOrEqual(44);
+    }
+    await page.locator('#capture-close').click();
 
     // The picture is still a picture, and the timeline is wholly inside the window — the
     // scene scrolls only if it must, and here it must not.

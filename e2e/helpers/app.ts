@@ -36,6 +36,11 @@ export interface Booted {
   review(): Promise<void>;
   /** Put the app in review for a clip with no picture: the waveform stands in for the strip. */
   reviewSoundOnly(): Promise<void>;
+  /**
+   * Reveal the capture panel — the record sources — without starting a take. The record
+   * button's first press opens it; the sources live inside it now. Safe when already open.
+   */
+  sources(): Promise<void>;
 }
 
 export function boot(page: Page): Booted {
@@ -125,6 +130,16 @@ export function boot(page: Page): Booted {
       }, HOOKS);
       // A sound-only clip has no strip: the review's own annotate options are the signal.
       await expect(page.locator('#annotate-bar')).toHaveClass(/on/);
+    },
+
+    async sources() {
+      // The record button's own first press opens the panel; a second press would start a
+      // take, so this only presses when it is shut. The panel is the only place the sources
+      // live now, so a check that turns a source on opens it first.
+      if ((await page.locator('#rec-btn').getAttribute('aria-expanded')) !== 'true') {
+        await page.locator('#rec-btn').click();
+      }
+      await expect(page.locator('#capture-panel')).toHaveClass(/on/);
     },
   };
 }

@@ -16,6 +16,7 @@ import { RecordTake } from '../../application/record-take.js';
 import { el, setStatus, toast } from '../dom.js';
 import { t } from '../i18n/index.js';
 import { refreshSourceButtons } from './source-buttons.js';
+import { capturePanel } from './capture-panel.js';
 import { drawGrid, drawSoundOnly, startMirror, stopMirror } from './preview.js';
 import { drawWebcamOverlay } from './webcam.js';
 import { liveTimeline } from './live-timeline.js';
@@ -195,6 +196,9 @@ export async function toggleRecord(): Promise<void> {
   const phase = currentPhase();
   if (phase === 'starting' || phase === 'encoding') return;
   if (phase === 'recording') { await stopRecording(); return; }
+  // Two steps: the first press reveals the sources, the second starts the take. With the
+  // sources already shown, a press with nothing to record says so rather than starting.
+  if (!capturePanel.isOpen) { capturePanel.show(); return; }
   if (canRecord()) { await startRecording(); return; }
   toast(t('toast.turnOnSource'));
 }
@@ -211,6 +215,9 @@ export function startTake(): void {
 async function startRecording(): Promise<void> {
   const outcome = record.start();
   if (outcome.kind === 'refused') { toast(outcome.reason); return; }
+  // The take owns the phase from here; the panel has done its job and is put away, so it
+  // never covers the picture while the take records.
+  capturePanel.close();
   // A take has really begun: from here the sitting session has captured, so its profile is
   // fixed until the session ends — even if this take is stopped and nothing comes of it.
   session.beginCapture();

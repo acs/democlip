@@ -156,6 +156,7 @@ test('the surface is published only on a page that asked, and refuses what a han
   await expect(page.locator('#agent-chip')).toBeHidden();
   // Nothing was published to be found, and using the app does not publish it.
   expect(await page.evaluate(() => Object.keys(globalThis).filter(k => k === 'democlip'))).toEqual([]);
+  await app.sources();
   await page.locator('#screen-btn').click();
   expect(await published(page)).toBe('undefined');
 
@@ -331,6 +332,7 @@ test('a source press carries the activation the picker needs, and an export thro
   await installStandInShare(page);
   const app = boot(page);
   await app.gotoAgent();
+  await app.sources();
   await page.locator('#screen-btn').click();
   await expect.poll(async () => (await askedFor(page)) !== null).toBe(true);
   expect(await activationAtShare(page)).toBe(true);
