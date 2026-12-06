@@ -11,7 +11,7 @@ import { waveform } from './waveform.js';
 import { strip } from './timeline-ui.js';
 import { renderMarks } from '../cutting/marks.js';
 import { renderLane } from '../annotating/annotation-lane.js';
-import { updateTimeUI } from './timeline-ui.js';
+import { renderRuler, updateTimeUI } from './timeline-ui.js';
 import { stopMirror } from '../recording/preview.js';
 import { refreshBoost } from './boost.js';
 
@@ -46,6 +46,7 @@ export async function openReview(loadIndex: number, park: number): Promise<void>
     openAt();
   }
   el.timeline.classList.add('on');
+  renderRuler();               // the ruler needs the room it has only now the clip room is open
   el.expStack.style.display = '';
   el.propsBtn.style.display = '';
   // The sound the review will play is the sound the file will carry: take the boost's gain

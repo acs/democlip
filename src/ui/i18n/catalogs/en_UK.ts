@@ -62,7 +62,6 @@ export const en_UK = {
   'timeline.rewind.aria': 'Rewind',
   'timeline.rewind.title': 'Play the clip backwards',
   'timeline.label': 'Timeline',
-  'timeline.now': 'NOW',
   'timeline.card': 'Logo & title',
   'timeline.card.title': 'The logo and title card at the head of the clip — it plays, but it cannot be cut or annotated',
   'timeline.outroCard': 'Logo & date',

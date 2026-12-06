@@ -393,3 +393,53 @@ test('the final card closes the timeline, and the file ends with it', async ({ p
   await expect(page.locator('#t-clip')).toHaveText('3.00s');
   await expect(page.locator('#tl-outro')).toBeHidden();
 });
+
+test('the bottom line carries a ruler of seconds, its length at the end, and the position on the playhead', async ({ page }) => {
+  // The "NOW · total" readout after the transport is gone: the range line's own room carries a
+  // ruler instead — a tick for each second, a label where the seconds fit, the clip's length at
+  // the far end — and the exact moment rides the playhead, so the figures are read off the
+  // timeline rather than beside the play button.
+  const app = boot(page);
+  await app.goto();
+  const takes = await makeTakes(
+    page,
+    { width: 1280, height: 720, seconds: 1.2 },
+    { width: 1280, height: 720, seconds: 1.2 },
+  );
+  await app.seed(takes);
+  await app.review();
+
+  // The old readout is not there at all: no NOW, no readout block beside the transport.
+  await expect(page.locator('.tl-times')).toHaveCount(0);
+  await expect(page.locator('#timeline')).not.toContainText('NOW');
+
+  // The ruler is drawn over the range line: a tick for every whole second of the 2.4 s clip
+  // (0, 1, 2), and a label for each while they stand far enough apart, in whole seconds.
+  const ruler = page.locator('#tl-ruler');
+  await expect(ruler).toBeVisible();
+  await expect(ruler.locator('.tl-tick')).toHaveCount(3);
+  await expect(ruler.locator('.tl-lbl')).toHaveText(['0s', '1s', '2s']);
+  // The clip's own length is still stated — at the ruler's far end, where it used to sit after ▶.
+  await expect(ruler.locator('#t-clip')).toHaveText('2.40s');
+
+  // A tick sits at its own second: the middle one is at 1 s of 2.40 s across the ruler.
+  const oneSecond = await ruler.locator('.tl-lbl', { hasText: '1s' }).boundingBox();
+  const box = await ruler.boundingBox();
+  if (!oneSecond || !box) throw new Error('no ruler geometry');
+  expect((oneSecond.x + oneSecond.width / 2 - box.x) / box.width).toBeCloseTo(1 / 2.4, 1);
+
+  // The exact position is the playhead's badge: it reads a seconds figure, and moves with the
+  // playhead when the clip is brought to another moment.
+  const badge = page.locator('#t-now');
+  await expect(badge).toHaveText(/^\d+\.\d\ds$/);
+  await page.evaluate(async url => {
+    const { playback } = await import(/* @vite-ignore */ url);
+    playback.hold(1.8);
+  }, HOOKS);
+  await expect(badge).toHaveText('1.80s');
+  const atOneEight = await badge.boundingBox();
+  const head = await page.locator('#playhead').boundingBox();
+  if (!atOneEight || !head || !box) throw new Error('no badge geometry');
+  expect((atOneEight.x + atOneEight.width / 2 - box.x) / box.width).toBeCloseTo(0.75, 1);
+  expect(Math.abs(head.x + head.width / 2 - (atOneEight.x + atOneEight.width / 2))).toBeLessThan(2);
+});

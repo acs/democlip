@@ -206,8 +206,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .timeline.on .tl-clip{padding-bottom:11px;max-height:280px;opacity:1;}
 .tl-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:8px;flex-wrap:wrap;}
 .tl-left{display:flex;align-items:center;gap:12px;}
-.tl-times{display:flex;gap:10px;font-family:var(--font-mono);font-size:11px;flex:0 0 auto;}
-.tl-dur{color:var(--text-dim);}
 #t-cut{color:var(--crimson);}
 
 /* The cut action: put the last cut back, beside the range it acts on, in the header. */
@@ -228,8 +226,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 /* Marks and the selected section over the track. `touch-action:none` for the same
    reason as the picture: a mark, or the section, is dragged along the track, and
    without it the browser takes the touch for a pan and cancels the drag. */
-.tl-track{position:relative;padding-top:14px;touch-action:none;}
-.tl-marks{position:absolute;left:0;right:0;top:14px;bottom:0;pointer-events:none;z-index:1;border-radius:4px;user-select:none;}
+.tl-track{position:relative;padding-top:14px;touch-action:none;--tl-ruler:16px;}
+.tl-marks{position:absolute;left:0;right:0;top:14px;bottom:var(--tl-ruler);pointer-events:none;z-index:1;border-radius:4px;user-select:none;}
 .tl-mark{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);box-shadow:0 0 6px rgba(245,158,11,.55);transform:translateX(-1px);pointer-events:auto;cursor:ew-resize;}
 .tl-mark::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:var(--amber);}
 .tl-mark::after{content:'';position:absolute;top:0;bottom:0;left:-6px;right:-6px;}   /* a wider grab area */
@@ -242,7 +240,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
    start of its stretch, over the strip, in the same kept time the marks use — so a
    cut closes up over it too, and several arrows over one section do not lie on top of
    each other (renderLane steps colliding marks aside). */
-.tl-annots{position:absolute;left:0;right:0;bottom:0;height:14px;pointer-events:none;z-index:2;}
+.tl-annots{position:absolute;left:0;right:0;bottom:var(--tl-ruler);height:14px;pointer-events:none;z-index:2;}
 .tl-annot{position:absolute;top:1px;width:12px;height:12px;border-radius:3px;background:rgba(245,158,11,.32);border:1px solid rgba(245,158,11,.8);pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#FFE7C2;overflow:visible;}
 .tl-annot:hover{background:rgba(245,158,11,.5);}
 .tl-annot.on{background:rgba(245,158,11,.6);border-color:var(--amber);box-shadow:0 0 8px rgba(245,158,11,.55);}
@@ -258,7 +256,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 /* The card at the head of the timeline: the clip's branding — a logo and its words — not the
    recording. It is greyed out and named, because there is nothing in it to cut or annotate;
    the playhead runs over it like the rest. */
-.tl-card{position:absolute;left:0;top:14px;bottom:0;z-index:2;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:4px 0 0 4px;pointer-events:none;background:rgba(0,0,0,.15);box-shadow:inset -1px 0 0 var(--glass-b2);}
+.tl-card{position:absolute;left:0;top:14px;bottom:var(--tl-ruler);z-index:2;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:4px 0 0 4px;pointer-events:none;background:rgba(0,0,0,.15);box-shadow:inset -1px 0 0 var(--glass-b2);}
 .tl-card[hidden]{display:none;}
 .tl-outro{left:auto;right:0;border-radius:0 4px 4px 0;box-shadow:inset 1px 0 0 var(--glass-b2);}
 .tl-card-lbl{pointer-events:auto;font-family:var(--font-mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--text);background:rgba(6,7,16,.62);padding:1px 6px;border-radius:3px;white-space:nowrap;}
@@ -284,8 +282,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 /* Play is the transport's primary control, so it is a size up from Rewind and reads first. */
 #play-btn{width:32px;height:32px;}
 #play-btn svg{width:15px;height:15px;}
-.tl-now-wrap{color:var(--text);}
 .range-playhead{position:absolute;top:1px;bottom:1px;left:0%;width:2px;border-radius:2px;background:var(--text);box-shadow:0 0 6px rgba(255,255,255,.45);pointer-events:none;z-index:3;transform:translateX(-1px);}
+/* The ruler below the line: a tick for each second, a label where they fit, and the clip's
+   length at the far end. It sits in the track's own foot, so the marks and the lane stop at
+   the line above it (`--tl-ruler`). No pointer events: a click falls through to the timeline. */
+.tl-ruler{position:relative;height:var(--tl-ruler);font-family:var(--font-mono);font-size:9px;color:var(--text-mid);pointer-events:none;user-select:none;}
+.tl-tick{position:absolute;top:0;width:1px;height:5px;background:var(--text-dim);}
+.tl-lbl{position:absolute;top:5px;transform:translateX(-50%);white-space:nowrap;line-height:1;color:var(--text-mid);}
+.tl-total{position:absolute;top:5px;right:0;color:var(--text-mid);line-height:1;font-variant-numeric:tabular-nums;}
+/* The current position, at the playhead: the one figure that reads the exact moment, since the
+   ruler gives whole seconds. It rides above the line so it never covers the labels' own row. */
+.tl-head-time{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:9px;line-height:1;color:var(--text);background:var(--control);border:1px solid var(--control-line);border-radius:var(--radius-sm);padding:2px 5px;white-space:nowrap;pointer-events:none;z-index:4;box-shadow:var(--control-shadow);}
 
 /* While a take is being recorded the timeline fills in as it goes: no marks, the
    live strip and the growing waveform instead. */
@@ -295,9 +302,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 /* Rewind and play flank the record button from the start — the transport is one family — but
    they mean something only in the review. With no clip, while a take records, or while one
    is exported, they stay in place and go out of action rather than away (record-flow.ts).
-   The readout is put away until there is a clip to read. */
-.timeline:not(.on) .tl-times,
-.timeline.recording .tl-times{display:none;}
+   The ruler and the position badge are put away while a take records: then the head is the
+   take's own, not the clip's, so there are no clip seconds for them to read. */
+.timeline.recording .tl-ruler,
+.timeline.recording .tl-head-time{display:none;}
 .timeline.recording .tl-marks{display:none;}
 .timeline.recording .range-playhead{top:0;bottom:0;height:auto;}
 
@@ -307,16 +315,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .timeline.recording .thumb-frame{background:var(--glass);}
 
 /* ── CONTROLS ── */
-/* The bar's one row: the transport (rewind · record · play), the playback readout, and the
-   clip's actions. The record sources are not here — they live in the capture panel above
-   the bar, where a session begins. The panel around the row is the timeline's. */
-/* The row is a grid. The transport takes the room the sources left, at the left, with the
-   readout beside it; the actions sit at the right; the wide middle is empty, so the two ends
-   keep their place whatever a clip adds. With no clip the readout is away. */
-.ctrl{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 16px;position:relative;}
+/* The bar's one row: the transport (rewind · record · play) and the clip's actions. The
+   record sources are not here — they live in the capture panel above the bar, where a session
+   begins. The panel around the row is the timeline's. */
+/* The row is a grid. The transport sits at the left and the actions at the right, with the
+   wide middle empty, so the two ends keep their place whatever a clip adds. */
+.ctrl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 16px;position:relative;}
 .ctrl > .transport{grid-column:1;justify-self:start;}
-.ctrl > .tl-times{grid-column:2;justify-self:start;}
-.ctrl > .ctrl-actions{grid-column:4;justify-self:end;}
+.ctrl > .ctrl-actions{grid-column:3;justify-self:end;}
 /* Rewind and play flank the record button, so recording and playing are one family. */
 .transport{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;}
 
