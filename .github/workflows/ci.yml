@@ -6,6 +6,41 @@ on:
   pull_request:
 
 jobs:
+  # Whether the change can reach the app at all. The end-to-end suite drives the real app in
+  # a browser, so a change that cannot — documentation (a Markdown file or `docs/`), or the CI
+  # that runs the suite (`.github/`) — does not need it. Everything else does: code, tests, the
+  # pages, the scripts and the build config included.
+  changes:
+    name: Changed files
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history, so both ends of a pull request's range are present.
+          fetch-depth: 0
+
+      - id: diff
+        name: Any file that can reach the app?
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            range="${{ github.event.pull_request.base.sha }}...HEAD"
+          else
+            range="HEAD^...HEAD"
+          fi
+          code=false
+          files=$(git diff --name-only "$range")
+          while IFS= read -r file; do
+            if [ -n "$file" ]; then
+              case "$file" in
+                docs/*|*.md|.github/*) ;;
+                *) code=true ;;
+              esac
+            fi
+          done <<< "$files"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   quality:
     name: Lint, type-check and test
     runs-on: ubuntu-latest
@@ -27,6 +62,10 @@ jobs:
 
   e2e:
     name: End-to-end (Chromium) (${{ matrix.shard }}/2)
+    # Nothing that can reach the app changed, so the suite is skipped: documentation and the CI
+    # that runs it are not the app. Code, tests, pages, scripts and build config run it.
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     env:
       HUSKY: 0
