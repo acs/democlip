@@ -20,7 +20,6 @@ export const el = {
   ctrl:      byId<HTMLElement>('ctrl'),
   ring3:     byId<HTMLElement>('ring-3'),
   sText:     byId<HTMLElement>('s-text'),
-  recLbl:    byId<HTMLElement>('rec-lbl'),
   btnNew:    byId<HTMLButtonElement>('btn-new'),
   btnExp:    byId<HTMLButtonElement>('btn-exp'),
   expStack:  byId<HTMLElement>('exp-stack'),

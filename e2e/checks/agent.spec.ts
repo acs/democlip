@@ -337,7 +337,7 @@ test('a source press carries the activation the picker needs, and an export thro
 
   const started = await call<{ ok: boolean }>(page, 'takes.start');
   expect(started.ok).toBe(true);
-  await expect(page.locator('#rec-lbl')).toHaveText('Stop');
+  await expect(page.locator('#rec-badge')).toHaveClass(/on/);   // the REC badge: a take is running
   // A moment of real recording, so the take has a length.
   await page.waitForTimeout(600);
   const stopped = await call<{ ok: boolean; take?: { index: number; seconds: number } }>(page, 'takes.stop');

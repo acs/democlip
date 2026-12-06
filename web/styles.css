@@ -553,7 +553,6 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
 @keyframes btn-throb{0%,100%{box-shadow:0 0 0 0 rgba(229,62,62,.5),0 4px 22px rgba(229,62,62,.4),inset 0 1px 0 rgba(255,255,255,.18)}50%{box-shadow:0 0 0 16px rgba(229,62,62,0),0 4px 36px rgba(229,62,62,.7),inset 0 1px 0 rgba(255,255,255,.18)}}
 .rec-btn-core{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.22);transition:border-radius .22s cubic-bezier(.34,1.56,.64,1),width .22s,height .22s;}
 #rec-btn.recording .rec-btn-core{border-radius:4px;width:13px;height:13px;}
-.rec-btn-lbl{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;color:var(--text-dim);text-transform:uppercase;}
 
 /* Reset, Import and Export at the end of the row — a two-row grid, so the three buttons sit on one
    line whatever the export size line beneath Export does, and that line hangs under Export's own
@@ -603,7 +602,6 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
   .src-lbl{display:none;}
   .src-btn.unavailable{display:none;}
   .rec-cell{gap:0;}
-  .rec-btn-lbl{display:none;}
   #rec-btn{width:44px;height:44px;}
   .rec-btn-core{width:16px;height:16px;}
   .ring-1{inset:-5px;}
@@ -624,7 +622,6 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
   .hdr{margin-bottom:5px;}
   .preview-wrap{flex:1 1 auto;min-height:110px;margin-bottom:5px;}
   .ctrl{padding:5px 10px;margin-bottom:5px;}
-  .rec-btn-lbl{display:none;}
   #rec-btn{width:44px;height:44px;}
   .rec-btn-core{width:16px;height:16px;}
   .ring-1{inset:-5px;}
