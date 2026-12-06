@@ -135,10 +135,10 @@
        so the transport and the strip answer to the same one. -->
   <div class="timeline" id="timeline">
     <div class="ctrl" id="ctrl">
-      <!-- CAPTURE PANEL — the record sources, shown by the first press of Record and kept
-           out of the bar until then. The bar carries the record button alone: the first
-           press reveals this panel, the second starts the take. It floats above the bar,
-           centred, and is put away the moment a take starts
+      <!-- CAPTURE PANEL — the record sources. Shown when a session begins, so there is
+           something to choose from at the start, and by Record when it has been closed: the
+           first press reveals it, the second starts the take. It floats above the bar, under
+           the record button, and is put away the moment a take starts
            (src/ui/recording/capture-panel.ts). The sources are the same three buttons as
            ever — they only live here now. -->
       <div class="capture-panel" id="capture-panel" role="group" data-i18n-aria-label="sources.group.aria" aria-label="Record sources">
@@ -174,7 +174,7 @@
           </button>
           <div class="vu" id="vu" aria-hidden="true"><div class="vu-fill" id="vu-fill"></div></div>
         </div>
-        <p class="cap-hint" data-i18n="sources.panel.hint">Then press the red button again to start</p>
+        <p class="cap-hint" data-i18n="sources.panel.hint">Choose a source, then press the red button to start</p>
       </div>
 
       <!-- The transport: rewind and play flank the record button, so recording and playing are

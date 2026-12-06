@@ -156,7 +156,12 @@ function init(): void {
     // session is resumed, so its own draft is finished and the app starts the one after.
     await seedSampleIfWanted();
     const restored = await resumeClip();
-    if (!restored) applyProfile();
+    if (!restored) {
+      applyProfile();
+      // A session that begins empty shows the sources: the capture panel is open to choose
+      // from, rather than hidden behind the record button.
+      capturePanel.show();
+    }
     if (hasMedia) setStatus(t('status.ready'));
   })();
 

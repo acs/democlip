@@ -716,27 +716,22 @@ test('the microphone is lifted over the shared tab’s audio, and the tab is tri
   expect(voice).toBeGreaterThan(tab * 0.25);
 });
 
-// The capture panel: the record sources live behind the record button now, so pressing it is
-// a two-step — the first press shows the panel, the second starts the take.
-test('the sources are hidden until Record, whose first press shows the panel and whose second starts', async ({ page }) => {
+// The capture panel: the record sources live in a panel above the bar. It is shown when a
+// session begins, put away while a take records, and the record button brings it back.
+test('the capture panel opens with a session, Record starts the take, and the next press arms again', async ({ page }) => {
   const app = boot(page);
   await app.goto();
   await expect(page.locator('#webcam-btn')).toBeEnabled();
 
-  // Nothing of the capture panel is on screen: the sources are not in the bar, and the record
-  // button says it has something to open rather than that a take is running.
-  await expect(page.locator('#capture-panel')).toBeHidden();
-  await expect(page.locator('#screen-btn')).toBeHidden();
-  await expect(page.locator('#rec-btn')).toHaveAttribute('aria-expanded', 'false');
-
-  // The first press opens the panel, and no take has begun.
-  await page.locator('#rec-btn').click();
+  // A session begins with the sources shown, and the record button saying so — nothing is
+  // recording yet.
   await expect(page.locator('#capture-panel')).toBeVisible();
+  await expect(page.locator('#screen-btn')).toBeVisible();
   await expect(page.locator('#rec-btn')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#s-text')).not.toContainText('Recording');
 
-  // A source chosen, then the second press: the take starts, and the panel is put away while
-  // it records so it never covers the picture.
+  // A source chosen, then Record: the take starts, and the panel is put away while it records
+  // so it never covers the picture.
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#s-text')).toContainText('Live');
   await page.locator('#rec-btn').click();
@@ -754,4 +749,9 @@ test('the sources are hidden until Record, whose first press shows the panel and
   // Escape puts it away again without starting anything.
   await page.keyboard.press('Escape');
   await expect(page.locator('#capture-panel')).toBeHidden();
+
+  // New begins a session, and the sources are shown for it again.
+  await page.locator('#btn-new').click();
+  await expect(page.locator('#capture-panel')).toBeVisible();
+  await expect(page.locator('#rec-btn')).toHaveAttribute('aria-expanded', 'true');
 });
