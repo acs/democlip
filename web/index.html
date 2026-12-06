@@ -197,12 +197,6 @@
         <button class="tl-play" id="play-btn" disabled data-i18n-aria-label="timeline.play.aria" aria-label="Play" data-i18n-title="timeline.play.title" title="Play / pause"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
       </div>
 
-      <div class="tl-times" id="t-labels">
-        <span class="tl-now-wrap"><span data-i18n="timeline.now">NOW</span> <span id="t-now">0.00s</span></span>
-        <span class="tl-dur">·</span>
-        <span class="tl-dur"><span id="t-clip">0.00s</span></span>
-      </div>
-
       <div class="ctrl-actions">
         <!-- Import and Export are the same mark: the tray is the app, at the foot in
              both, and only the arrow's head turns round — down into the tray for a file
@@ -242,7 +236,11 @@
         <canvas class="wave-strip" id="waveform" style="display:none"></canvas>
         <div class="range-wrap">
           <div class="range-bg"></div>
-          <div class="range-playhead" id="playhead"></div>
+          <div class="range-playhead" id="playhead"><span class="tl-head-time" id="t-now">0.00s</span></div>
+          <!-- THE RULER: a tick and a label for each second, over the line inside the line's own
+               room, so it adds no height; the clip's length sits at its far end and the exact
+               position rides the playhead above it (src/ui/clip/timeline-ui.ts). -->
+          <div class="tl-ruler" id="tl-ruler"><span class="tl-total" id="t-clip">0.00s</span></div>
         </div>
         <div class="tl-marks" id="tl-marks"></div>
         <div class="tl-annots" id="tl-annots"></div>

@@ -8,7 +8,7 @@ import { clock, el } from '../dom.js';
 import { t } from '../i18n/index.js';
 import { currentPhase } from '../../state.js';
 import { session } from '../../session.js';
-import { cardFrameSource, cardNow, cardSecondsNow, keptLengthNow, keptOf, outroNow, outroSecondsNow, player, resizeReview, sourceOf } from './clip.js';
+import { cardFrameSource, cardNow, cardSecondsNow, keptLengthNow, keptOf, outroNow, outroSecondsNow, player, resizeReview, sourceOf, timelineTrack } from './clip.js';
 import { drawCard, drawCardBackground } from '../exporting/card-render.js';
 import { loadCardMark } from '../exporting/logo-image.js';
 import { playback } from './playback.js';
@@ -37,13 +37,62 @@ export function initTimeline(): void {
     updateTimeUI();
     waveform.draw();
   });
+  // The labels are as dense as the strip is wide, so a wider window earns more of them.
+  window.addEventListener('resize', renderRuler);
 }
 
-// The clip's own length in the header. The timeline changes length when a cut is
-// approved or taken back, so the readout is drawn again.
+// The clip's own length at the ruler's far end. The timeline changes length when a cut is
+// approved or taken back, so the ruler and its length are drawn again.
 export function updateTimeUI(): void {
   el.tClip.textContent = keptLengthNow().toFixed(2) + 's';
   renderCardRooms();
+  renderRuler();
+}
+
+// The air a per-second label wants between itself and the next, in pixels. Every second still
+// gets its tick; only the labels thin out when the strip is too narrow to hold them all.
+const LABEL_GAP = 12;
+
+/**
+ * The ruler over the range line: a tick for every whole second of the clip, a label where the
+ * seconds stand far enough apart to read, and the clip's length at its far end (`#t-clip`). The
+ * exact position is the badge riding the playhead, so it is not drawn here.
+ *
+ * Labels are placed as a fraction of the clip's kept length, so a cut closes up over them as it
+ * does the strip; the length at the end is the one figure the review no longer states in words.
+ * Drawn only in the review: while a take records the head is the take's own, not the clip's.
+ */
+export function renderRuler(): void {
+  const host = el.tlRuler;
+  host.querySelectorAll('.tl-tick, .tl-lbl').forEach(node => node.remove());
+  const total = keptLengthNow();
+  if (currentPhase() !== 'review' || !(total > 0)) return;
+  // The strip and the ruler share the track's width; a collapsed room has none, so the panel's
+  // own width stands in until the review opens.
+  const width = timelineTrack().width || Math.max(0, el.timeline.clientWidth - 34);
+  if (width <= 0) return;
+  // The ruler is monospace, so the length label's own box gives the advance of one character —
+  // measured rather than guessed, since the font is whatever the machine resolved.
+  const totalText = el.tClip.textContent ?? '';
+  const totalWidth = el.tClip.getBoundingClientRect().width;
+  const advance = totalText.length > 0 && totalWidth > 0 ? totalWidth / totalText.length : 5.4;
+  const textWidth = (text: string): number => text.length * advance;
+  const perSec = width / total;
+  const last = Math.floor(total);
+  // A label is as wide as the widest the ruler will draw; they are spaced to leave the gap after.
+  const step = Math.max(1, Math.ceil((textWidth(`${last}s`) + LABEL_GAP) / perSec));
+  let html = '';
+  for (let s = 0; s <= last; s++) {
+    const left = ((s / total) * 100).toFixed(3) + '%';
+    const centre = (s / total) * width;
+    html += `<span class="tl-tick" aria-hidden="true" style="left:${left}"></span>`;
+    if (s % step !== 0) continue;                          // too close to the last label
+    // The length label is right-aligned at the far end; one that would run under it is left to
+    // its tick, so the last labels never overlap.
+    if (width - centre < totalWidth + textWidth(`${s}s`) / 2 + 6) continue;
+    html += `<span class="tl-lbl" aria-hidden="true" style="left:${left}">${s}s</span>`;
+  }
+  host.insertAdjacentHTML('afterbegin', html);
 }
 
 /**

@@ -59,7 +59,6 @@ export const es_ES: Record<TranslationKey, string> = {
   'timeline.rewind.aria': 'Rebobinar',
   'timeline.rewind.title': 'Reproducir el clip hacia atrás',
   'timeline.label': 'Línea de tiempo',
-  'timeline.now': 'AHORA',
   'timeline.card': 'Logo y título',
   'timeline.card.title': 'La tarjeta de logo y título al principio del clip: se reproduce, pero no se puede cortar ni anotar',
   'timeline.outroCard': 'Logo y fecha',
