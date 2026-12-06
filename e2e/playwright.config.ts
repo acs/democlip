@@ -54,9 +54,11 @@ export default defineConfig({
   // worktree, a second checkout — and reusing it silently tests the wrong app:
   // the page stays "Initialising" and the suite's own modules 404. The suite
   // starts its own server on 5174 every run, so a run never depends on what is
-  // already listening (FR-013).
+  // already listening (FR-013). It runs the plain-HTTP dev server (`dev:http`), not
+  // `npm run dev`, which is HTTPS now: the harness talks plain HTTP on a loopback
+  // host, which is a secure context already, and needs no certificate to be trusted.
   webServer: {
-    command: 'npm run dev -- --port 5174 --strictPort',
+    command: 'npm run dev:http -- --port 5174 --strictPort',
     cwd: root,
     url: 'http://127.0.0.1:5174',
     reuseExistingServer: false,
