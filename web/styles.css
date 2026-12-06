@@ -650,6 +650,13 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
   .clip-props-lbl,.annotate-lbl{display:none;}
 }
 
+/* A phone on its side is wider than the breakpoint that drops the source words, so its bar
+   would show them and wrap past a row. A coarse pointer keeps the icons there, as the
+   portrait phone already does — the height a finger needs, and no more. */
+@media (pointer:coarse) and (max-height:560px){
+  .src-lbl{display:none;}
+}
+
 /* The Export menu — a small popover under the Export button. It lives at the
    body (the header clips what overflows it) and src/ui/export-menu.ts places it;
    hidden by visibility rather than display, so it can be measured before it shows. */
