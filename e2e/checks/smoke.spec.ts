@@ -207,3 +207,37 @@ test.describe('on a touch screen', () => {
     expect(scene.scroll).toBeLessThanOrEqual(scene.vh + 2);
   });
 });
+
+// ── Before a clip exists ──────────────────────────────────────────────────────
+
+// The first screen is the only impression a new person gets, and it used to carry a void: the
+// timeline was hidden but still held its height, so the controls floated above about 145px of
+// nothing, and the empty picture was a box stretched to the whole column rather than the shape
+// the recording will be.
+test('before a clip the timeline takes no room, and the empty picture is the picture’s shape', async ({ page }) => {
+  await boot(page).goto();                       // idle: nothing has been captured
+
+  // The timeline is collapsed to nothing of its own, so the controls sit at the foot of the
+  // window rather than above a reserved void.
+  const timeline = (await page.locator('.timeline').boundingBox())!;
+  expect(timeline.height).toBeLessThanOrEqual(1);
+  const ctrl = (await page.locator('.ctrl').boundingBox())!;
+  const vh = page.viewportSize()!.height;
+  expect(ctrl.y + ctrl.height).toBeGreaterThan(vh - 30);
+
+  // The empty picture is the box the canvas takes — the recording's own 16:9 — so it reads as
+  // where the picture will be, not a stretched void.
+  const overlay = (await page.locator('.idle-overlay').boundingBox())!;
+  const canvas = (await page.locator('#preview').boundingBox())!;
+  expect(Math.abs(overlay.width - canvas.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(overlay.height - canvas.height)).toBeLessThanOrEqual(2);
+  expect(overlay.width / overlay.height).toBeCloseTo(16 / 9, 1);
+
+  // And once there is a clip the timeline comes back: the collapse belongs to the empty state,
+  // not to the timeline.
+  const app = boot(page);
+  await app.seed(await makeTakes(page, { width: 1280, height: 720, seconds: 4 }));
+  await app.review();
+  const shown = (await page.locator('.timeline').boundingBox())!;
+  expect(shown.height).toBeGreaterThan(100);
+});

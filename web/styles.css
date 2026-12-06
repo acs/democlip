@@ -147,9 +147,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
    here. `touch-action:none` hands the whole touch to the app — without it the browser
    claims the gesture for panning and fires `pointercancel` after the first move, so a
    finger's drag stops where it began and the arrow comes out a stub. */
-.preview-wrap{position:relative;width:100%;max-width:1160px;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+.preview-wrap{position:relative;container-type:size;width:100%;max-width:1160px;flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
 #preview{touch-action:none;max-width:100%;max-height:100%;width:auto;height:auto;display:block;border-radius:10px;border:1px solid var(--glass-b);background:#000;box-shadow:0 0 80px rgba(0,0,0,.45);}
-.idle-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:10px;background:var(--idle-bg);border:1px dashed var(--idle-bd);transition:opacity .35s;pointer-events:none;}
+/* The empty picture is the **shape of the picture that will be there** — 16:9, the same box the
+   canvas takes — and not a box stretched to the whole column. `100cqh` is the preview's own
+   height (it is a size container), so the box is the largest 16:9 rectangle that fits it, which
+   is exactly what `#preview` computes with its own proportions. */
+.idle-overlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc(100cqh * 16 / 9));aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:10px;background:var(--idle-bg);border:1px dashed var(--idle-bd);transition:opacity .35s;pointer-events:none;}
 .idle-overlay.gone{opacity:0;}
 .idle-icon{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--glass-b2);display:flex;align-items:center;justify-content:center;}
 .idle-hint{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--text-dim);text-transform:uppercase;}
@@ -185,8 +189,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .annotate-lbl,.clip-props-lbl{pointer-events:none;white-space:nowrap;}
 
 /* ── TIMELINE ── */
-.timeline{width:100%;max-width:1160px;flex-shrink:0;background:var(--surface-2);backdrop-filter:blur(20px);border:1px solid var(--glass-b);border-radius:12px;padding:11px 16px;margin-bottom:9px;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none;}
-.timeline.on{opacity:1;transform:translateY(0);pointer-events:all;}
+/* The timeline takes no room until there is a clip to show in it: hidden, it is collapsed to
+   nothing — its padding, margin and border with it — so the rows above it sit at the foot of the
+   window rather than floating above a reserved void, and the room it gives back goes to the
+   picture. It keeps its width while collapsed (only the height goes), so the lane can still lay
+   its marks out against it. `max-height` is a value above the tallest the timeline ever gets
+   (a sound-only clip's). */
+.timeline{width:100%;max-width:1160px;flex-shrink:0;background:var(--surface-2);backdrop-filter:blur(20px);border:0 solid var(--glass-b);border-radius:12px;padding:0 16px;margin-bottom:0;max-height:0;overflow:hidden;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none;}
+.timeline.on{border-width:1px;padding:11px 16px;margin-bottom:9px;max-height:280px;opacity:1;transform:translateY(0);pointer-events:all;}
 .tl-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:8px;flex-wrap:wrap;}
 .tl-left{display:flex;align-items:center;gap:12px;}
 .tl-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.2em;color:var(--text-dim);text-transform:uppercase;}
@@ -611,7 +621,7 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
   .ring-1{inset:-5px;}
   .ring-2{inset:-10px;}
   .ring-3{display:none;}
-  .timeline{padding:5px 12px;margin-bottom:5px;}
+  .timeline.on{padding:5px 12px;margin-bottom:5px;}
   .thumb-strip{height:20px;margin-bottom:3px;}
   .wave-strip{height:20px;margin-bottom:3px;}
   .timeline.sound-only .wave-strip{height:44px;}
