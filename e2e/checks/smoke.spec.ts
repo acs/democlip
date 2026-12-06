@@ -148,6 +148,13 @@ test.describe('on a touch screen', () => {
     await app.review();
     await page.evaluate(() => { (document.getElementById('cam-pick-btn') as HTMLElement).hidden = false; });
 
+    // The header is one line on a narrow phone: the wordmark gives way to the mark alone, so
+    // the four 44px controls sit beside it rather than wrapping the name onto a line of its
+    // own. One 44px row is the whole of the header.
+    await expect(page.locator('.logo-name')).toBeHidden();
+    const header = (await page.locator('.hdr').boundingBox())!;
+    expect(header.height).toBeLessThanOrEqual(50);
+
     const controls = [
       '#theme-btn', '#help-btn', '#project-btn', '#profile-btn',
       '#file-btn', '#btn-new', '#btn-exp', '#rec-btn',

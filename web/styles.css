@@ -831,6 +831,14 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
   .pub-input,.prop-input,.te-input,.pdef-input,.profile-rename-input,.profile-new-input,.colour-select-face{min-height:44px;}
 }
 
+/* A narrow phone has no room for the wordmark beside the four 44px controls: at this width the
+   header keeps the **mark alone**, so it stays one line rather than wrapping the name onto a
+   line of its own. The name is the cheapest thing to give up, and the mark still carries the
+   brand. */
+@media (pointer:coarse) and (max-width:380px){
+  .logo-name{display:none;}
+}
+
 /* On a narrow phone the row of targets is crowded. A phone's row holds a lot: the camera,
    its picker caret, the microphone, the record button, and Import / New / Export — seven
    controls once a clip exists — and they are given exact widths so all seven still sit on one
