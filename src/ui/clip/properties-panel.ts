@@ -54,6 +54,7 @@ interface Field {
 class ClipPropertiesPanel {
   private fields: Field[] = [];
   private controlling: Controlling = () => null;
+  private readonly closeBtn = this.makeClose();
 
   get isOpen(): boolean {
     return el.clipPropMenu.classList.contains('on');
@@ -156,10 +157,23 @@ class ClipPropertiesPanel {
     const width = el.clipPropMenu.offsetWidth;
     const height = el.clipPropMenu.offsetHeight;
     const x = Math.max(edgeLeft, Math.min(rect.left, edgeRight - width));
+    // It opens below the control, and above it when the whole panel does not fit below. It
+    // must never cover the control — a panel over its own button cannot be closed by pressing
+    // it — so when neither side holds it whole, it takes the larger side and scrolls there.
     const below = rect.bottom + GAP;
-    const y = below + height > edgeBottom
-      ? Math.max(edgeTop, Math.min(rect.top - height - GAP, edgeBottom - height))
-      : below;
+    const above = rect.top - height - GAP;
+    let y: number;
+    if (below + height <= edgeBottom) {
+      y = below;
+    } else if (above >= edgeTop) {
+      y = above;
+    } else if (edgeBottom - below >= rect.top - GAP - edgeTop) {
+      el.clipPropMenu.style.maxHeight = `${Math.max(0, edgeBottom - below)}px`;
+      y = below;
+    } else {
+      el.clipPropMenu.style.maxHeight = `${Math.max(0, rect.top - GAP - edgeTop)}px`;
+      y = rect.top - GAP - el.clipPropMenu.offsetHeight;
+    }
     el.clipPropMenu.style.left = `${Math.round(x)}px`;
     el.clipPropMenu.style.top = `${Math.round(y)}px`;
   }
@@ -169,8 +183,27 @@ class ClipPropertiesPanel {
     // A **hidden** property — the sound boost, which the app keeps on — is not drawn here, though
     // a profile's sheet and the agent still offer it: the panel is the one dialog it steps out of.
     el.clipPropMenu.replaceChildren(
+      this.closeBtn,
       ...clipProperties().filter(property => property.hidden !== true).map(property => this.row(property)),
     );
+  }
+
+  /**
+   * The dialog's close: the same small ×, in the same top-right place, as every other
+   * dialog's — a finger's target on a coarse pointer, so the panel is closed by a press
+   * rather than by aiming outside it. It is the panel's first child, so it rides the
+   * panel wherever `place()` puts it.
+   */
+  private makeClose(): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'prop-close';
+    const said = t('common.close');
+    button.setAttribute('aria-label', said);
+    button.title = said;
+    button.textContent = '×';
+    button.addEventListener('click', () => this.close());
+    return button;
   }
 
   private row(property: ClipProperty): HTMLElement {

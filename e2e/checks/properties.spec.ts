@@ -39,6 +39,21 @@ test('the panel gives the clip a title and a description, kept across a reload, 
   await page.locator('#props-btn').click();
   await expect(page.locator('#clip-prop-menu')).toHaveClass(/on/);
 
+  // The panel closes by a press, not only by aiming outside it: the same small × every
+  // other dialog wears, in the same place — its top-right — so where the panel sits does not
+  // matter. Pressing it closes the panel and leaves the clip untouched.
+  const close = page.locator('#clip-prop-menu .prop-close');
+  await expect(close).toBeVisible();
+  await expect(close).toHaveAttribute('aria-label', 'Close');
+  const panelBox = (await page.locator('#clip-prop-menu').boundingBox())!;
+  const closeBox = (await close.boundingBox())!;
+  expect(closeBox.x).toBeGreaterThan(panelBox.x + panelBox.width / 2);
+  expect(closeBox.y).toBeLessThan(panelBox.y + 40);
+  await close.click();
+  await expect(page.locator('#clip-prop-menu')).not.toHaveClass(/on/);
+  await page.locator('#props-btn').click();
+  await expect(page.locator('#clip-prop-menu')).toHaveClass(/on/);
+
   // The switch is the three things the card draws, and then their switch: it sits below
   // them all, so a person reads what it will add before asking for it. The sound boost is a
   // clip property the panel no longer draws, so it is not among these rows.
@@ -127,6 +142,12 @@ test.describe('on a phone', () => {
     const menu = page.locator('#clip-prop-menu');
     const title = menu.locator('.prop-row[data-id="title"] input');
     await expect(menu).toHaveClass(/on/);
+
+    // The close is a finger's target too — the same 44px floor as every other control — so the
+    // panel is put away by a press, not by aiming outside it.
+    const close = menu.locator('.prop-close');
+    await expect(close).toBeVisible();
+    expect((await close.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
     // The keyboard shrinks the visible viewport — the change that used to close the
     // panel and leave the person with a keyboard and nothing to type into.
