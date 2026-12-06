@@ -265,12 +265,13 @@ test('the title card is a real head of the timeline, and the file is exactly tha
       const { playback } = await import(/* @vite-ignore */ url);
       if (card) playback.holdCard(); else playback.hold(0);
     }, { url: HOOKS, card });
-  await hold(true);
-  await page.waitForTimeout(150);
-  const cardShot = await shot();
+  // What is waited on is the picture changing, not a fixed moment: the card is drawn once its
+  // mark has loaded, which is a fetch.
   await hold(false);
   await page.waitForTimeout(150);
-  expect(cardShot).not.toBe(await shot());
+  const frameShot = await shot();
+  await hold(true);
+  await expect.poll(shot, { timeout: 5_000 }).not.toBe(frameShot);
 
   // A break a person typed in the description is a break on the card: the words either side of
   // it are lines of their own, and a description with no break is one line the card wraps.
@@ -338,12 +339,14 @@ test('the final card closes the timeline, and the file ends with it', async ({ p
       const { playback } = await import(/* @vite-ignore */ url);
       if (which === 'outro') playback.holdOutro(); else playback.hold(0);
     }, { url: HOOKS, which });
-  await hold('outro');
-  await page.waitForTimeout(150);
-  const cardShot = await shot();
+  // The card is drawn once its mark has loaded — a fetch — so what is waited on is the picture
+  // changing, not a fixed moment a busy machine can miss.
   await hold('frame');
   await page.waitForTimeout(150);
-  expect(cardShot).not.toBe(await shot());
+  const frameShot = await shot();
+  await hold('outro');
+  await expect.poll(shot, { timeout: 5_000 }).not.toBe(frameShot);
+  const cardShot = await shot();
 
   // The URL is the final card's headline: a clip that sets one wears it under the mark — in the
   // review, and in the file, where a clip with none shows the mark and the day line alone.
