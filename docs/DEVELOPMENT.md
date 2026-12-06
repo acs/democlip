@@ -38,7 +38,10 @@ over http is upgraded.
 Linting runs on every commit through a Husky pre-commit hook, and the CI
 workflow runs lint, type-check, tests and the build on every push and pull
 request. A separate `e2e` job runs the end-to-end suite in a headless Chromium,
-and a third installs, builds and tests the MCP server package.
+and a third installs, builds and tests the MCP server package. The `e2e` job is
+skipped when a change cannot reach the app — only documentation (a Markdown file
+or `docs/`) or the CI that runs the suite (`.github/`) changed; everything else,
+scripts and build config included, runs it.
 
 Unit tests live beside the rules they prove (`src/domain/`, `src/application/`);
 anything drawn, played or encoded is proven by a committed check in the
