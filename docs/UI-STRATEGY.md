@@ -4,7 +4,9 @@ How the interface behaves as the **room** changes — a phone, a tablet, a deskt
 rules a new control follows so it is usable in all of them. The **colours, the shape and the
 two themes** are the [Visual style](../.agents/skills/visual-style/SKILL.md) skill's subject
 and [`docs/STYLE.md`](STYLE.md)'s; this is the **layout and the interaction** beside it. The
-values are `web/styles.css`; this page is the map of how it is arranged.
+values are `web/styles.css`; this page is the map of how it is arranged. It is the **single
+source of truth** for the strategy — the **UI strategy** skill points here rather than
+restating these rules.
 
 The interface is built one way and read at many sizes. The smallest room is the **floor** —
 a phone — and a bigger room **adds**: a label, a spread, a bigger picture. Nothing is
@@ -102,6 +104,16 @@ problem**, and it is taken to the person rather than solved by shrinking a targe
 - It is **proved where it is drawn**: a layout rule is pinned by a browser check that reads
   the control's own box (the [Verification](../.agents/skills/verification/SKILL.md) skill),
   never by eye.
+
+## Proving a layout change
+
+Drawn, so a build says nothing. Prove it the
+[Verification](../.agents/skills/verification/SKILL.md) skill's way: on the running app, at a
+phone, a tablet and a desktop width — and a phone **on its side** when the change touches the
+shell — by **asking the browser what it computed**: a control's own box (44 tall on a coarse
+pointer), the picture's floor, whether the scene overflows. `e2e/checks/smoke.spec.ts` holds
+these: a portrait phone, a landscape phone and a touch screen. A layout that only looks right
+is not proved.
 
 ## Where the numbers live
 

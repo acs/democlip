@@ -54,6 +54,7 @@ The headline capabilities; the **[full list is in docs/FEATURES.md](docs/FEATURE
 - [Drive it from an agent](docs/AI.md) — the local MCP server that lets a chat edit the clip
 - [Features](docs/FEATURES.md) — every feature in full
 - [Visual style](docs/STYLE.md) — the interface's tokens, shape and themes
+- [UI strategy](docs/UI-STRATEGY.md) — the interface's rooms, floors and what gives
 - [Glossary](docs/GLOSSARY.md) — the words this project uses
 - [Versioning](docs/VERSIONING.md) — how the version is bumped, tagged and shown
 
