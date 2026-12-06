@@ -607,7 +607,12 @@ test('a magnifier’s preferences correct its zoom, colour and duration, and its
   await zoom.locator('.prop-step[aria-label="Higher"]').click();
   await expect(zoom.locator('.prop-duration-text')).toHaveText('2.5×');
   expect((await magnifier(page))?.zoom).toBe(2.5);
-  await expect.poll(async () => (await previewBand(page, LENS_BAND)).light).toBeGreaterThan(before);
+  // The render follows the zoom: the lens shows a smaller part of the detail, drawn larger,
+  // so the band under it is redrawn. Which way its count moves is the frame the clip is
+  // parked on — the fixture's number changes as the clip plays, and `parkAtFraction` lands
+  // within a frame or two — so what is held is that the picture followed the number, not
+  // that it brightened. (The enlargement itself is the other magnifier check's, at 1.5×.)
+  await expect.poll(async () => (await previewBand(page, LENS_BAND)).light).not.toBe(before);
 
   // The colour is the rim's: the green swatch paints the rim green.
   await page.locator('#prop-menu .prop-row[data-id="colour"] .prop-swatch[data-value="#38a169"]').click();
