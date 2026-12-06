@@ -119,6 +119,7 @@ democlip/
 │       ├── clip/           # The clip and its review
 │       │   ├── clip.ts       # The joined clip, played as one timeline (Player)
 │       │   ├── properties-panel.ts # What the clip says about itself, shown and edited
+│       │   ├── corner-actions.ts   # Where the clip's settings and the annotate kinds sit on the picture
 │       │   ├── clip-properties.ts  # The register: which clip properties the app offers
 │       │   ├── playback.ts   # Playback on the preview, skipping the cuts (Playback)
 │       │   ├── timeline-ui.ts # Time labels, size estimate, the thumbnail strip (Strip)

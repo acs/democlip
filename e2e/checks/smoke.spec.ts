@@ -277,3 +277,41 @@ test('before a clip the clip’s room takes no room, and the empty picture is th
   const shown = (await page.locator('.tl-clip').boundingBox())!;
   expect(shown.height).toBeGreaterThan(50);
 });
+
+// ── Where the annotate controls sit ───────────────────────────────────────────
+
+// The annotate kinds and the clip's settings used to hang at the picture's top-right, over
+// the picture: on a phone filming a portrait screen, and on a full-screen capture in a window
+// the capture's own shape, they covered the picture's whole right band. They are placed in the
+// room beside the picture now — a side, or the letterbox above or below it — and over the
+// picture's own corner only when no side has room. A phone drops the words for the marks, so
+// the column fits in the narrow margin a portrait picture leaves beside it.
+test('the annotate controls sit in the room beside the picture, not over it', async ({ page }) => {
+  const app = boot(page);
+  await app.goto();
+
+  // The area the controls and the picture share: the feature is that it is nothing.
+  const overPicture = async (): Promise<number> => {
+    const cv = (await page.locator('#preview').boundingBox())!;
+    const corner = (await page.locator('.corner-actions').boundingBox())!;
+    const overlapX = Math.max(0, Math.min(corner.x + corner.width, cv.x + cv.width) - Math.max(corner.x, cv.x));
+    const overlapY = Math.max(0, Math.min(corner.y + corner.height, cv.y + cv.height) - Math.max(corner.y, cv.y));
+    return Math.round(overlapX * overlapY);
+  };
+
+  // A full-screen capture (16:9) in a window the capture's own shape: with the column hung
+  // at its corner it covered the picture's right band. It sits in the scene beside it now.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await app.seed(await makeTakes(page, { width: 1280, height: 720, seconds: 3 }));
+  await app.review();
+  await expect(page.locator('#annotate-bar')).toHaveClass(/on/);
+  await expect.poll(overPicture).toBe(0);
+
+  // A phone filming a portrait screen: the picture reaches the side, so the controls go into
+  // the narrow margin beside it, and the words give way to the marks to fit there.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await app.seed(await makeTakes(page, { width: 390, height: 844, seconds: 3 }));
+  await app.review();
+  await expect(page.locator('#annotate-bar .annotate-lbl').first()).toBeHidden();
+  await expect.poll(overPicture).toBe(0);
+});

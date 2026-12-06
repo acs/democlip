@@ -2,8 +2,9 @@
 //
 // The kinds used to sit in a row on the selected stretch of the timeline, one more button
 // per kind, until a section was too narrow to hold them. They are a vertical column of rows
-// on the picture instead — just below the clip's settings control — so a kind is one more
-// row that cannot crowd the others, and the timeline section is left to cutting.
+// beside the picture instead — just below the clip's settings control, placed where the room
+// is by `ui/clip/corner-actions.ts` — so a kind is one more row that cannot crowd the others,
+// and the timeline section is left to cutting.
 //
 // It names no kind: the rows are the plugin register, exactly as the section's action row
 // used to be. A press chooses the stretch and hands it to the shared canvas, which asks the
