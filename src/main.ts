@@ -16,7 +16,7 @@ import { loadPrefs } from './prefs.js';
 import { applyTheme, toggleTheme } from './ui/shell/theme.js';
 import { toggleHelp, helpBdClick, initHelp } from './ui/shell/help.js';
 import { drawGrid } from './ui/recording/preview.js';
-import { initTimeline, updateTimeUI, updateSizeUI } from './ui/clip/timeline-ui.js';
+import { initTimeline, updateTimeUI } from './ui/clip/timeline-ui.js';
 import { initTimelineMarks } from './ui/cutting/marks.js';
 import { initAnnotationCanvas } from './ui/annotating/annotation-canvas.js';
 import './ui/annotating/plugins.js';        // registers every kind in the view
@@ -73,7 +73,6 @@ function init(): void {
   initVersion();
   initHelp();
   updateTimeUI();
-  updateSizeUI();
 
   // Controls — these used to be inline onclick/onchange handlers in the markup.
   el.themeBtn.addEventListener('click', toggleTheme);

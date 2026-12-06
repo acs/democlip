@@ -71,7 +71,6 @@ export const el = {
   tClip:     byId<HTMLElement>('t-clip'),
   toastEl:   byId<HTMLElement>('toast'),
   agentChip: byId<HTMLElement>('agent-chip'),
-  tSize:     byId<HTMLElement>('t-size'),
   tCut:      byId<HTMLElement>('t-cut'),
   tLabels:   byId<HTMLElement>('t-labels'),
   tLive:     byId<HTMLElement>('t-live'),

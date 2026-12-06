@@ -11,7 +11,8 @@
 
 import { el } from '../dom.js';
 import { t } from '../i18n/index.js';
-import { clipChoiceLabel, clipPropertyLabel } from '../i18n/labels.js';
+import { clipPropertyLabel } from '../i18n/labels.js';
+import { clipChoiceText } from '../clip/choice-text.js';
 import { Profile } from '../../domain/profile/Profile.js';
 import { Profiles } from '../../domain/profile/Profiles.js';
 import { colourSelect } from '../clip/colour-select.js';
@@ -160,7 +161,7 @@ class ProfileDef {
         label: clipPropertyLabel(row.id, row.label),
         choices: row.choices.map(choice => ({
           value: choice.value,
-          label: clipChoiceLabel(row.id, choice.value, choice.label),
+          label: clipChoiceText(row.id, choice.value, choice.label),
         })),
         value: row.value,
         free: row.free,
@@ -182,7 +183,7 @@ class ProfileDef {
       // The first is not one of the items: it says the profile fixes nothing here. Its own
       // value is a word no mark is called, and what the change handler reads is the *index* —
       // because the empty value is a choice of its own ("None").
-      const options = [t('profile.notFixed'), ...choices.map(choice => clipChoiceLabel(row.id, choice.value, choice.label))].map((label, at) => {
+      const options = [t('profile.notFixed'), ...choices.map(choice => clipChoiceText(row.id, choice.value, choice.label))].map((label, at) => {
         const option = document.createElement('option');
         option.value = at === 0 ? NOT_FIXED : choices[at - 1].value;
         option.textContent = label;

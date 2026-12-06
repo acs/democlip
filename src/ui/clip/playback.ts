@@ -75,6 +75,7 @@ export class Playback {
   private showingOutro = false;            // the preview is holding the final card
   private keptAt = 0;                      // where the playhead last stood, in kept time
   private atSource = 0;                    // ...and the same moment in the recording's own time
+  private cardDraw = 0;                    // the card draw a seek still owes; a stop voids it
 
   isPlaying(): boolean {
     return this.playing;
@@ -182,12 +183,21 @@ export class Playback {
 
   /** Bring the card's backdrop in — a seek to the middle of the recording — and draw it. */
   private showCard(): void {
-    void player.seek(cardFrameSource()).then(() => this.drawCardFrame());
+    const draw = ++this.cardDraw;
+    void player.seek(cardFrameSource()).then(() => {
+      // The seek is a moment of its own: a hold, a play or the other card may have taken the
+      // preview since. Only the card still asked for is drawn, so a stale one — the review's
+      // own opening card, say — cannot land over the frame a later hold put there.
+      if (draw === this.cardDraw) this.drawCardFrame();
+    });
   }
 
   /** The same backdrop for the final card at the end. */
   private showOutro(): void {
-    void player.seek(cardFrameSource()).then(() => this.drawOutroFrame());
+    const draw = ++this.cardDraw;
+    void player.seek(cardFrameSource()).then(() => {
+      if (draw === this.cardDraw) this.drawOutroFrame();
+    });
   }
 
   // Move the playhead marker to a moment, without moving the picture. Drawing the
@@ -362,11 +372,13 @@ export class Playback {
 
   private stopCard(): void {
     this.cardLeft = 0;
+    this.cardDraw++;                         // a card draw a seek still owes is now stale
     if (this.cardRaf !== null) { cancelAnimationFrame(this.cardRaf); this.cardRaf = null; }
   }
 
   private stopOutro(): void {
     this.outroLeft = 0;
+    this.cardDraw++;
     if (this.outroRaf !== null) { cancelAnimationFrame(this.outroRaf); this.outroRaf = null; }
   }
 

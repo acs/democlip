@@ -137,7 +137,8 @@ test('an item a profile fixes is applied and locked — on or off — and refuse
   // The value item: the level it fixes, its own lock, and no list to change it — the free rows
   // still carry their controls, so the check is scoped to the row the profile fixes.
   const sizeRow = page.locator('#clip-prop-menu .prop-row[data-id="exportResolution"]');
-  await expect(sizeRow.locator('.prop-value')).toHaveText('1080p');
+  // The export size rides with the resolution, here in a profile's sheet as in the clip's panel.
+  await expect(sizeRow.locator('.prop-value')).toHaveText(/^1080p · \d+\.\dMB$/);
   await expect(sizeRow.locator('.prop-lock')).toHaveAttribute('title', 'Set by DemoClipTV');
   await expect(sizeRow.locator('select')).toHaveCount(0);
   await page.locator('#props-btn').click();

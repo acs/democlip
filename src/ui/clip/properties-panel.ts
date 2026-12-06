@@ -27,7 +27,8 @@
 import { session } from '../../session.js';
 import { el, toast } from '../dom.js';
 import { t, type TranslationKey } from '../i18n/index.js';
-import { clipChoiceLabel, clipPropertyLabel } from '../i18n/labels.js';
+import { clipPropertyLabel } from '../i18n/labels.js';
+import { clipChoiceText } from './choice-text.js';
 import { clipProperties, type ClipProperty } from './clip-properties.js';
 import { colourSelect } from './colour-select.js';
 import type { Controlling } from '../profile/control.js';
@@ -247,7 +248,7 @@ class ClipPropertiesPanel {
         label: clipPropertyLabel(property.id, property.label),
         choices: (property.choices ?? []).map(choice => ({
           value: choice.value,
-          label: clipChoiceLabel(property.id, choice.value, choice.label),
+          label: clipChoiceText(property.id, choice.value, choice.label),
         })),
         value: property.value(session.clip.properties, session.clip),
         disabled: blocked !== null,
@@ -266,7 +267,7 @@ class ClipPropertiesPanel {
       for (const choice of property.choices ?? []) {
         const option = document.createElement('option');
         option.value = choice.value;
-        option.textContent = clipChoiceLabel(property.id, choice.value, choice.label);
+        option.textContent = clipChoiceText(property.id, choice.value, choice.label);
         select.append(option);
       }
       select.value = property.value(session.clip.properties, session.clip);
@@ -322,7 +323,7 @@ class ClipPropertiesPanel {
     if (property.control === 'toggle') return value === 'true' ? t('clip.value.on') : t('clip.value.off');
     if (property.control === 'choice' || property.control === 'colour') {
       const choice = property.choices?.find(one => one.value === value);
-      return choice ? clipChoiceLabel(property.id, choice.value, choice.label) : '—';
+      return choice ? clipChoiceText(property.id, choice.value, choice.label) : '—';
     }
     return value || '—';
   }
