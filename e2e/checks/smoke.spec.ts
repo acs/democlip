@@ -126,8 +126,11 @@ test.describe('on a landscape phone', () => {
 // pointer's. The record row also stays **one line** — a phone's row holds seven controls
 // once a clip exists — which is why the icon buttons give up some of that width: the row
 // has to fit across, and the height is what a thumb needs most.
+//
+// It runs in **Spanish**, because the row is as wide as its widest label: New is *Nuevo*,
+// about 14px wider, and a row sized against English alone wrapped here (a phone at 360px).
 test.describe('on a touch screen', () => {
-  test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
+  test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true, locale: 'es-ES' });
 
   test('every control is a finger’s target, and the record row is one line', async ({ page }) => {
     // A phone has no getDisplayMedia, so the Screen source is hidden; and it has front and
@@ -152,7 +155,9 @@ test.describe('on a touch screen', () => {
     for (const selector of controls) {
       const box = await page.locator(selector).first().boundingBox();
       expect(box, selector).not.toBeNull();
-      expect(box!.width, `${selector} width`).toBeGreaterThanOrEqual(34);
+      // The **height** is the floor a finger needs; the width is what the row can spare, down
+      // to the icon's own — the row has to hold seven controls across a phone.
+      expect(box!.width, `${selector} width`).toBeGreaterThanOrEqual(22);
       expect(box!.height, `${selector} height`).toBeGreaterThanOrEqual(44);
     }
     // The camera picker is a small caret beside the Webcam button — secondary to it, so
