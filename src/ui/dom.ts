@@ -17,6 +17,8 @@ export const el = {
   badge:     byId<HTMLElement>('rec-badge'),
   timeline:  byId<HTMLElement>('timeline'),
   recBtn:    byId<HTMLButtonElement>('rec-btn'),
+  capturePanel: byId<HTMLElement>('capture-panel'),
+  captureClose: byId<HTMLButtonElement>('capture-close'),
   ctrl:      byId<HTMLElement>('ctrl'),
   ring3:     byId<HTMLElement>('ring-3'),
   sText:     byId<HTMLElement>('s-text'),

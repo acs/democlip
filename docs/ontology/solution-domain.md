@@ -134,6 +134,7 @@ disagree. A `Clip` **is** the aggregate: the only thing that knows what the clip
 | [[import-take]] | import | a take file read and appended as a take; nothing re-recorded | `application/import-take.ts` |
 | [[take-repository]] | take repository | the port the clip takes its takes from; the only owner of their object URLs | `domain/clip/TakeRepository.ts` |
 | [[source-set]] | source set | which of screen, webcam and microphone are on; all off at start | `domain/capture/SourceSet.ts` |
+| [[capture-panel]] | capture panel | the record sources and the meter, shown by the first press of Record; view state, not the model's | `ui/recording/capture-panel.ts` |
 | [[crop-region]] | crop region | the rectangle of the screen being recorded, as fractions | `domain/capture/CropRegion.ts` |
 | [[webcam-bubble]] | webcam bubble | where and how big the camera sits over the picture; per sitting, never kept | `domain/capture/WebcamBubble.ts` |
 | [[clip-size]] | clip size | the picture the clip is worked in, derived from the takes, never set | `domain/clip/ClipSize.ts` |

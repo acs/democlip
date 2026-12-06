@@ -40,6 +40,7 @@ import { initWebcam, toggleWebcam, switchWebcam } from './ui/recording/webcam.js
 import { cameraMenu } from './ui/recording/camera-menu.js';
 import { initMic, toggleMic } from './ui/recording/mic.js';
 import { initSourceButtons, setScreenAvailable } from './ui/recording/source-buttons.js';
+import { capturePanel } from './ui/recording/capture-panel.js';
 import { chooseFile, onFileChosen } from './ui/recording/import-flow.js';
 import { exportMenu } from './ui/exporting/export-menu.js';
 import { publishDialog } from './ui/publishing/publish-dialog.js';
@@ -175,12 +176,13 @@ function init(): void {
   // track's settings say until a tab's or window's first frame lands.
   initRecordFlow();
 
-  // The record sources, independent of one another. Turning the screen off lets
-  // the share go; the webcam is the whole picture while the screen is off, so
-  // the preview is synced once it has really started or stopped. All three are
-  // out when their device is missing and while a take is being set up or runs
-  // (source-buttons.ts).
+  // The record sources, independent of one another, live in the capture panel now: the
+  // first press of Record shows them, the second starts the take. Turning the screen off
+  // lets the share go; the webcam is the whole picture while the screen is off, so the
+  // preview is synced once it has really started or stopped. All three are out when their
+  // device is missing and while a take is being set up or runs (source-buttons.ts).
   setScreenAvailable(canShare);
+  capturePanel.init();
   initSourceButtons();
   el.screenBtn.addEventListener('click', () => void toggleScreen());
   el.webcamBtn.addEventListener('click', async () => { await toggleWebcam(); syncSources(); });

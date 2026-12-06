@@ -16,6 +16,7 @@ import { player } from '../clip/clip.js';
 import { drag } from '../cutting/marks.js';
 import { crop } from '../recording/region.js';
 import { bubblePlacer } from '../recording/webcam.js';
+import { capturePanel } from '../recording/capture-panel.js';
 import { canvas } from '../annotating/annotation-canvas.js';
 import { clipboard } from '../annotating/annotation-clipboard.js';
 import { clipPropertiesPanel } from '../clip/properties-panel.js';
@@ -33,6 +34,7 @@ export function initViewLifetime(): void {
     drag.cancel();
     crop.cancel();
     bubblePlacer.reset();      // the bubble's placement is the sitting's: New is the corner again
+    capturePanel.close();      // the sources belong to the take being set up: New puts them away
     canvas.cancel();
     clipboard.clear();
     clipPropertiesPanel.dismiss();   // the clip is gone: hide, and write nothing back

@@ -78,6 +78,7 @@ test('the capture asks for the cursor, the frame rate and the focus, forces no p
   );
   test.skip(!hasController, 'this browser has no CaptureController, so there is nothing to ask');
 
+  await app.sources();
   await page.locator('#screen-btn').click();
   await expect(page.locator('#s-text')).toContainText('Live');
 
@@ -94,6 +95,7 @@ test('the capture asks for the cursor, the frame rate and the focus, forces no p
   // A share with no audio comes back silent, and the app says so.
   await installStandInShare(page, { silent: true });
   await app.goto();
+  await app.sources();
   await page.locator('#screen-btn').click();
   await expect(page.locator('#s-text')).toContainText('no audio shared');
 });
@@ -105,6 +107,7 @@ test('the picture is sized from what is shown, not the track’s settings or the
   // status line reports the picture's own, not the settings'.
   await installStandInShare(page, { width: 1280, height: 720, settingsSize: { width: 1920, height: 1080 } });
   await app.goto();
+  await app.sources();
   await page.locator('#screen-btn').click();
   await expect(page.locator('#s-text')).toContainText('1280×720');
   await expect(page.locator('#s-text')).not.toContainText('1920×1080');
@@ -113,6 +116,7 @@ test('the picture is sized from what is shown, not the track’s settings or the
   // whose track claimed 1920x1080 used to be recorded at 1920x1080.
   await installStandInShare(page, { width: 640, height: 360, settingsSize: { width: 1920, height: 1080 } });
   await app.goto();
+  await app.sources();
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#s-text')).toContainText('Live');
   await page.locator('#screen-btn').click();
@@ -129,6 +133,7 @@ test('the picture is sized from what is shown, not the track’s settings or the
   // once the screen is let go.
   await installStandInShare(page, { width: 1920, height: 1080 });
   await app.goto();
+  await app.sources();
   await page.locator('#screen-btn').click();
   await expect(page.locator('#s-text')).toContainText('1920×1080');
   await page.locator('#webcam-btn').click();
@@ -153,6 +158,7 @@ test('the picture is sized from what is shown, not the track’s settings or the
     const preview = document.getElementById('preview') as HTMLCanvasElement;
     return `${preview.width}x${preview.height}`;
   })).toBe('1280x720');
+  await app.sources();
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#webcam-btn')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#rec-btn').click();
@@ -175,6 +181,7 @@ test('the crop is the take, and its box stays drawn through a paused drag', asyn
   // a hand does, so the check pauses.
   await installStandInShare(page, { width: 1280, height: 720 });
   await app.goto();
+  await app.sources();
   await page.locator('#screen-btn').click();
   await expect(page.locator('#s-text')).toContainText('Live');
 
@@ -200,6 +207,7 @@ test('the crop is the take, and its box stays drawn through a paused drag', asyn
   // The camera alone is the whole picture, and the crop box is over it. Drag three tenths of
   // its width and four of its height, and the take is that cropped picture.
   await app.goto();
+  await app.sources();
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#s-text')).toContainText('Live');
   await expect.poll(async () => page.evaluate(() => {
@@ -237,6 +245,7 @@ test('a stand-in device records a take, and the meter follows the voice though i
   // The webcam records a short take on Chromium's fake device, and the live timer is the
   // visible signal that it is running.
   await expect(page.locator('#webcam-btn')).toBeEnabled();
+  await app.sources();
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#s-text')).toContainText('Live');
   await page.locator('#rec-btn').click();
@@ -252,6 +261,7 @@ test('a stand-in device records a take, and the meter follows the voice though i
   await installSuspendedAudio(page);
   await app.goto();
   await expect(page.locator('#mic-btn')).toBeEnabled();
+  await app.sources();
   await page.locator('#mic-btn').click();
   await expect(page.locator('#mic-btn')).toHaveAttribute('aria-pressed', 'true');
   expect(await loudestBar(page)).toBeGreaterThan(10);
@@ -266,6 +276,7 @@ test('the camera is asked for a size it may decline, and a modest camera records
   const app = boot(page);
   await app.goto();
   await expect(page.locator('#webcam-btn')).toBeEnabled();
+  await app.sources();
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#webcam-btn')).toHaveAttribute('aria-pressed', 'true');
 
@@ -290,6 +301,7 @@ test('the camera is asked for a size it may decline, and a modest camera records
   await app.goto();
   await page.locator('#btn-new').click();
   await expect(page.locator('#webcam-btn')).toBeEnabled();
+  await app.sources();
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#webcam-btn')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#s-text')).toContainText('Live — 640×480');
@@ -310,6 +322,7 @@ test('the webcam bubble is a whole, undistorted circle, inset from the corner �
   await installStandInShare(page, { width: 1280, height: 720 });
   const app = boot(page);
   await app.goto();
+  await app.sources();
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#webcam-btn')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#screen-btn').click();
@@ -359,6 +372,7 @@ test('the webcam bubble is moved and resized in the live preview, and a take rec
   await installStandInShare(page, { width: 1280, height: 720 });
   const app = boot(page);
   await app.goto();
+  await app.sources();
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#webcam-btn')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#screen-btn').click();
@@ -428,6 +442,7 @@ test('the webcam bubble is moved and resized in the live preview, and a take rec
 
   // The placement lasts the sitting and is forgotten at New: the corner again.
   await app.goto();
+  await app.sources();
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#webcam-btn')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#screen-btn').click();
@@ -467,6 +482,7 @@ test('the first frame of a composited take is the picture, not a blank canvas', 
   await installStandInShare(page, { width: 1280, height: 720 });
   await app.goto();
 
+  await app.sources();
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#webcam-btn')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#screen-btn').click();
@@ -525,6 +541,7 @@ test('the microphone alone records a sound-only take', async ({ page }) => {
   const app = boot(page);
   await app.goto();
   await expect(page.locator('#mic-btn')).toBeEnabled();
+  await app.sources();
   await page.locator('#mic-btn').click();
   await expect(page.locator('#mic-btn')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#s-text')).toContainText('sound only');
@@ -617,6 +634,7 @@ test('a silent picture take after a sound take does not lose the sound', async (
   // followed by a webcam take with the mic off is still a clip with sound.
   const app = boot(page);
   await app.goto();
+  await app.sources();
   await page.locator('#mic-btn').click();
   await expect(page.locator('#mic-btn')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#rec-btn').click();
@@ -627,6 +645,7 @@ test('a silent picture take after a sound take does not lose the sound', async (
   const firstLength = await app.clipLength();
 
   // The second take has a picture and no sound at all.
+  await app.sources();
   await page.locator('#mic-btn').click();
   await expect(page.locator('#mic-btn')).toHaveAttribute('aria-pressed', 'false');
   await page.locator('#webcam-btn').click();
@@ -665,6 +684,7 @@ test('the microphone is lifted over the shared tab’s audio, and the tab is tri
   const app = boot(page);
   await app.goto();
 
+  await app.sources();
   await page.locator('#screen-btn').click();
   await expect(page.locator('#s-text')).toContainText('Live');
   await expect(page.locator('#mic-btn')).toBeEnabled();
@@ -694,4 +714,44 @@ test('the microphone is lifted over the shared tab’s audio, and the tab is tri
   expect(voice).toBeLessThan(0.27);
   // Which is the whole point of both: the voice stands over the tab it was played under.
   expect(voice).toBeGreaterThan(tab * 0.25);
+});
+
+// The capture panel: the record sources live behind the record button now, so pressing it is
+// a two-step — the first press shows the panel, the second starts the take.
+test('the sources are hidden until Record, whose first press shows the panel and whose second starts', async ({ page }) => {
+  const app = boot(page);
+  await app.goto();
+  await expect(page.locator('#webcam-btn')).toBeEnabled();
+
+  // Nothing of the capture panel is on screen: the sources are not in the bar, and the record
+  // button says it has something to open rather than that a take is running.
+  await expect(page.locator('#capture-panel')).toBeHidden();
+  await expect(page.locator('#screen-btn')).toBeHidden();
+  await expect(page.locator('#rec-btn')).toHaveAttribute('aria-expanded', 'false');
+
+  // The first press opens the panel, and no take has begun.
+  await page.locator('#rec-btn').click();
+  await expect(page.locator('#capture-panel')).toBeVisible();
+  await expect(page.locator('#rec-btn')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#s-text')).not.toContainText('Recording');
+
+  // A source chosen, then the second press: the take starts, and the panel is put away while
+  // it records so it never covers the picture.
+  await page.locator('#webcam-btn').click();
+  await expect(page.locator('#s-text')).toContainText('Live');
+  await page.locator('#rec-btn').click();
+  await expect(page.locator('#s-text')).toHaveText('Recording');
+  await expect(page.locator('#capture-panel')).toBeHidden();
+
+  // Stop, then press again: the panel opens rather than a take starting at once — every take
+  // is armed on purpose.
+  await page.locator('#rec-btn').click();
+  await expect(page.locator('#s-text')).not.toContainText('Recording');
+  await page.locator('#rec-btn').click();
+  await expect(page.locator('#capture-panel')).toBeVisible();
+  await expect(page.locator('#s-text')).not.toContainText('Recording');
+
+  // Escape puts it away again without starting anything.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#capture-panel')).toBeHidden();
 });

@@ -309,22 +309,36 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .timeline.recording .thumb-frame{background:var(--glass);}
 
 /* ── CONTROLS ── */
-/* The bar's one row: the sources, the transport (rewind · record · play), the playback
-   readout, and the clip's actions. The panel around it is the timeline's. */
+/* The bar's one row: the transport (rewind · record · play), the playback readout, and the
+   clip's actions. The record sources are not here — they live in the capture panel above
+   the record button, shown by its first press. The panel around the row is the timeline's. */
 /* The row is a grid, so the transport sits in the middle of the bar whatever stands either
-   side of it: sources in the first column, the transport in the second, the readout in the
-   third, the actions last. With no clip the readout is away, leaving the record button alone
-   in the middle. */
+   side of it: the transport in the second column, the readout in the third, the actions
+   last, and the two outer columns empty. With no clip the readout is away, leaving the
+   record button alone in the middle. */
 .ctrl{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);align-items:center;gap:12px;padding:10px 16px;position:relative;}
-.ctrl > .srcs{grid-column:1;}
 .ctrl > .transport{grid-column:2;}
 .ctrl > .tl-times{grid-column:3;}
 .ctrl > .ctrl-actions{grid-column:4;justify-self:end;}
 /* Rewind and play flank the record button, so recording and playing are one family. */
 .transport{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;}
 
-/* The record sources: what goes into the take. Screen is on by default. */
-.srcs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1 0 auto;}
+/* The capture panel: the record sources, floating above the bar and centred on it. Shown by
+   the first press of Record — the bar carries the record button alone until then — and put
+   away when the take starts. It carries the source buttons and the microphone's level meter,
+   and a line saying what the second press does. */
+.capture-panel{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);z-index:130;width:min(340px,calc(100vw - 32px));box-sizing:border-box;padding:10px 11px 11px;border-radius:12px;border:1px solid var(--glass-b2);background:var(--surface);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 14px 34px rgba(0,0,0,.5);display:none;flex-direction:column;gap:9px;}
+.capture-panel.on{display:flex;}
+.capture-panel::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:8px solid transparent;border-top-color:var(--surface);}
+.cap-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.cap-title{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-mid);}
+.cap-close{width:20px;height:20px;flex-shrink:0;border-radius:var(--radius-sm);border:1px solid var(--control-line);background:var(--control);color:var(--control-text);cursor:pointer;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:all .15s;}
+.cap-close:hover{background:var(--control-hover);color:var(--text);}
+.cap-hint{font-family:var(--font-ui);font-size:11px;line-height:1.4;color:var(--text-mid);text-align:center;margin:0;}
+
+/* The record sources, inside the capture panel: what goes into the take. The three are
+   independent toggles and all off at start. */
+.srcs{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}
 .src-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:var(--radius);border:1px solid var(--control-line);background:var(--control);color:var(--control-text);cursor:pointer;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;transition:all .2s;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
 .src-btn svg{flex-shrink:0;pointer-events:none;}
 .src-btn:hover:not(:disabled){background:var(--control-hover);color:var(--text);}
@@ -593,11 +607,11 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
 }
 
 /* A narrow window has no room for three columns, and the record button is the one
-   thing that must not move: one row, the source words dropped for their icons, and
-   the pulsing rings capped so the bar is not mostly decoration. Import's and Export's
-   words have already gone, above, for their marks. New keeps its word, because no icon
-   says "start over" without also saying "add", and a plus there would be a lie. A
-   source this browser cannot have at all is out of the row rather than disabled in it. */
+   thing that must not move: one row and the pulsing rings capped so the bar is not
+   mostly decoration. Import's and Export's words have already gone, above, for their
+   marks. New keeps its word, because no icon says "start over" without also saying
+   "add", and a plus there would be a lie. A source this browser cannot have at all is
+   out of the capture panel rather than disabled in it. */
 @media (max-width:700px){
   /* The badge is not carried to a narrow window. The header already overflows one
      without it — see the note beside .agent-chip — and the flag it answers to only
@@ -605,9 +619,6 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
      word for a signal that cannot occur. */
   .agent-chip.on{display:none;}
   .ctrl{gap:8px;padding:6px 10px;}
-  .srcs{justify-content:flex-start;flex-wrap:nowrap;gap:4px;}
-  .src-btn{padding:6px 7px;gap:0;}
-  .src-lbl{display:none;}
   .src-btn.unavailable{display:none;}
   .rec-cell{gap:0;}
   #rec-btn{width:44px;height:44px;}
@@ -649,11 +660,12 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
   .clip-props-lbl,.annotate-lbl{display:none;}
 }
 
-/* A phone on its side is wider than the breakpoint that drops the source words, so its bar
-   would show them and wrap past a row. A coarse pointer keeps the icons there, as the
-   portrait phone already does — the height a finger needs, and no more. */
+/* A phone on its side is short, and the capture panel would sit under the head of the
+   picture: it is anchored below the bar's own row, so at this height it opens downward
+   instead, over the timeline's clip room. Labels are kept — the panel has room for them. */
 @media (pointer:coarse) and (max-height:560px){
-  .src-lbl{display:none;}
+  .capture-panel{top:calc(100% + 12px);bottom:auto;}
+  .capture-panel::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--surface);}
 }
 
 /* The Export menu — a small popover under the Export button. It lives at the

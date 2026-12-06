@@ -112,7 +112,8 @@ democlip/
 │       │   ├── webcam.ts     # The webcam source: a bubble, or the whole picture
 │       │   ├── mic.ts        # Microphone capture + level meter (Meter)
 │       │   ├── source-buttons.ts # The source buttons' enabled state
-│       │   ├── record-flow.ts # The source buttons, Record and the preview — a sequence over RecordTake
+│       │   ├── capture-panel.ts # The record sources, shown by the first press of Record
+│       │   ├── record-flow.ts # The capture panel, Record and the preview — a sequence over RecordTake
 │       │   ├── import-flow.ts # The Import button — a sequence over ImportTake
 │       │   └── live-timeline.ts # The strip and the levels while a take records (LiveTimeline)
 │       ├── clip/           # The clip and its review
