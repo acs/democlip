@@ -88,7 +88,6 @@ export function syncSources(): void {
     drawGrid();
     el.idleOv.classList.remove('gone');
     el.recBtn.disabled = false;
-    el.recLbl.textContent = t('record.button.start');
     setPhase('idle');
     setStatus('');
     return;
@@ -101,7 +100,6 @@ export function syncSources(): void {
     drawSoundOnly();
     el.idleOv.classList.add('gone');
     el.recBtn.disabled = false;
-    el.recLbl.textContent = t('record.button.start');
     setPhase('live');
     setStatus(hasSound() ? t('status.liveSoundOnly') : t('status.liveSoundOnlyNoAudio'));
     return;
@@ -110,7 +108,6 @@ export function syncSources(): void {
   startMirror();
   el.idleOv.classList.add('gone');
   el.recBtn.disabled = false;
-  el.recLbl.textContent = t('record.button.start');
   setPhase('live');
   setStatus(hasSound()
     ? t('status.live', { size: `${capture.width}×${capture.height}` })
@@ -224,7 +221,6 @@ async function startRecording(): Promise<void> {
   sizePreview();
   if (!hasPicture()) drawSoundOnly();
   el.recBtn.classList.add('recording');
-  el.recLbl.textContent = t('record.button.stop');
   el.badge.classList.add('on');
   setStatus(hasPicture() ? t('status.recording') : t('status.recordingSoundOnly'));
   if (outcome.kind === 'started') liveTimeline.start(outcome.stream);
@@ -236,7 +232,6 @@ export async function stopRecording(): Promise<void> {
   const outcome = await record.stop();
   setPhase('review');
   el.recBtn.classList.remove('recording');
-  el.recLbl.textContent = t('record.button.start');
   el.badge.classList.remove('on');
   if (outcome.kind === 'stopped') {
     const index = session.clip.takes.count() - 1;

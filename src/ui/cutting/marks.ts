@@ -196,7 +196,7 @@ function onTimelineClick(evt: MouseEvent): void {
   if (!canEdit()) return;
 
   const target = evt.target as HTMLElement | null;
-  if (target?.closest('.tl-header')) return;                    // labels + actions
+  if (target?.closest('.tl-header, .ctrl')) return;             // the bar's own row, and the labels
   if (target && (target.tagName === 'INPUT' || target.tagName === 'BUTTON')) return;
 
   const width = track().width;

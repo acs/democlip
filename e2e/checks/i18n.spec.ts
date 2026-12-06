@@ -19,8 +19,6 @@ test.describe('a Spanish browser', () => {
     await expect(page.locator('#screen-btn .src-lbl')).toHaveText('Pantalla');
     await expect(page.locator('#file-btn .act-lbl')).toHaveText('Importar');
     await expect(page.locator('#props-btn .clip-props-lbl')).toHaveText('CLIP');
-    await expect(page.locator('#rec-lbl')).toHaveText('Grabar');
-    await expect(page.locator('#tl-label')).toHaveText('Línea de tiempo');
 
     await page.locator('#help-btn').click();
     await expect(page.locator('.help-title')).toHaveText('Cómo se usa');

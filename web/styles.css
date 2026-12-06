@@ -189,18 +189,24 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .annotate-lbl,.clip-props-lbl{pointer-events:none;white-space:nowrap;}
 
 /* ── TIMELINE ── */
-/* The timeline takes no room until there is a clip to show in it: hidden, it is collapsed to
-   nothing — its padding, margin and border with it — so the rows above it sit at the foot of the
-   window rather than floating above a reserved void, and the room it gives back goes to the
-   picture. It keeps its width while collapsed (only the height goes), so the lane can still lay
-   its marks out against it. `max-height` is a value above the tallest the timeline ever gets
-   (a sound-only clip's). */
-.timeline{width:100%;max-width:1160px;flex-shrink:0;background:var(--surface-2);backdrop-filter:blur(20px);border:0 solid var(--glass-b);border-radius:12px;padding:0 16px;margin-bottom:0;max-height:0;overflow:hidden;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none;}
-.timeline.on{border-width:1px;padding:11px 16px;margin-bottom:9px;max-height:280px;opacity:1;transform:translateY(0);pointer-events:all;}
+/* The bar: the recording controls and the playback transport in one panel, with the clip's
+   own room below it. The panel is always here — it holds the record button — and only the
+   clip's room is put away when there is no clip (`.tl-clip`). The clip's state classes live
+   on the panel (`on`, `recording`, `encoding`, `sound-only`), so the transport above and the
+   strip below answer to the same one. */
+.timeline{width:100%;max-width:1160px;flex-shrink:0;background:var(--surface-2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-b);border-radius:12px;margin-bottom:9px;position:relative;transition:border-color .3s;}
+.timeline.recording{border-color:rgba(229,62,62,.25);}
+/* The clip's own room: collapsed to nothing — its inset with it — until there is a clip, so
+   the bar holds only the controls then and the rows above sit at the foot of the window rather
+   than floating above a reserved void, the room it gives back going to the picture. It keeps
+   its width while collapsed (only the height goes), so the lane can still lay its marks out
+   against it. `max-height` is a value above the tallest the room ever gets (a sound-only
+   clip's). */
+.tl-clip{padding:0 16px;max-height:0;overflow:hidden;opacity:0;transition:opacity .35s;}
+.timeline.on .tl-clip{padding-bottom:11px;max-height:280px;opacity:1;}
 .tl-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:8px;flex-wrap:wrap;}
 .tl-left{display:flex;align-items:center;gap:12px;}
-.tl-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.2em;color:var(--text-dim);text-transform:uppercase;}
-.tl-times{display:flex;gap:10px;font-family:var(--font-mono);font-size:11px;}
+.tl-times{display:flex;gap:10px;font-family:var(--font-mono);font-size:11px;flex:0 0 auto;}
 .tl-dur{color:var(--text-dim);}
 #t-cut{color:var(--crimson);}
 
@@ -286,27 +292,39 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .tl-live{display:none;align-items:center;gap:5px;font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--crimson);}
 .tl-live.on{display:inline-flex;}
 .tl-live-dot{width:6px;height:6px;border-radius:50%;background:var(--crimson);box-shadow:0 0 8px var(--crimson-glow);animation:blink 1.4s ease-in-out infinite;}
+/* Rewind and play are put away until there is a clip to play — and while one is being
+   recorded or exported, when there is nothing to play. The record button is not one of
+   them: it is always on the bar. */
+.timeline:not(.on) .transport .tl-play,
+.timeline.recording .tl-play,
+.timeline.encoding .tl-play{display:none;}
+.timeline:not(.on) .tl-times,
 .timeline.recording .tl-times{display:none;}
-.timeline.recording .tl-play{display:none;}
 .timeline.recording .tl-marks{display:none;}
 .timeline.recording .range-playhead{top:0;bottom:0;height:auto;}
 
 /* While the export is being written the timeline shows the playhead travelling
    across the clip, as playback does, with the time left in the header. */
-.timeline.encoding .tl-play{display:none;}
 .timeline.encoding .tl-marks{display:none;}
 .timeline.recording .thumb-frame{background:var(--glass);}
 
 /* ── CONTROLS ── */
-/* One row under the preview: what to record, the record button, then the
-   actions. The recording's duration is not here — it is on the timeline. */
-/* Sources on the left, the record button centred in the row, the actions on the
-   right: three columns, the outer two taking what is left either side. */
-.ctrl{width:100%;max-width:1160px;flex-shrink:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;background:var(--surface-2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-b);border-radius:12px;padding:9px 14px;margin-bottom:9px;position:relative;transition:border-color .3s;}
-.ctrl.recording{border-color:rgba(229,62,62,.25);}
+/* The bar's one row: the sources, the transport (rewind · record · play), the playback
+   readout, and the clip's actions. The panel around it is the timeline's. */
+/* The row is a grid, so the transport sits in the middle of the bar whatever stands either
+   side of it: sources in the first column, the transport in the second, the readout in the
+   third, the actions last. With no clip the readout is away, leaving the record button alone
+   in the middle. */
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);align-items:center;gap:12px;padding:10px 16px;position:relative;}
+.ctrl > .srcs{grid-column:1;}
+.ctrl > .transport{grid-column:2;}
+.ctrl > .tl-times{grid-column:3;}
+.ctrl > .ctrl-actions{grid-column:4;justify-self:end;}
+/* Rewind and play flank the record button, so recording and playing are one family. */
+.transport{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;}
 
 /* The record sources: what goes into the take. Screen is on by default. */
-.srcs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;}
+.srcs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1 0 auto;}
 .src-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:var(--radius);border:1px solid var(--control-line);background:var(--control);color:var(--control-text);cursor:pointer;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;transition:all .2s;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
 .src-btn svg{flex-shrink:0;pointer-events:none;}
 .src-btn:hover:not(:disabled){background:var(--control-hover);color:var(--text);}
@@ -532,24 +550,23 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
 .rec-cell{display:flex;flex-direction:column;align-items:center;gap:6px;justify-self:center;}
 .rec-btn-wrap{position:relative;}
 .ring{position:absolute;border-radius:50%;border:1px solid rgba(229,62,62,.15);pointer-events:none;}
-.ring-1{inset:-8px;animation:ring-pulse 2.5s ease-in-out infinite;}
-.ring-2{inset:-15px;animation:ring-pulse 2.5s ease-in-out .6s infinite;}
-.ring-3{inset:-22px;animation:ring-pulse 2.5s ease-in-out 1.2s infinite;opacity:0;}
+.ring-1{inset:-6px;animation:ring-pulse 2.5s ease-in-out infinite;}
+.ring-2{inset:-12px;animation:ring-pulse 2.5s ease-in-out .6s infinite;}
+.ring-3{inset:-18px;animation:ring-pulse 2.5s ease-in-out 1.2s infinite;opacity:0;}
 @keyframes ring-pulse{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:.4;transform:scale(1.02)}}
-#rec-btn{position:relative;z-index:1;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#FF5252 0%,#B91C1C 70%);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 var(--crimson-glow),0 4px 22px rgba(229,62,62,.4),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.3);transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;-webkit-tap-highlight-color:transparent;}
+#rec-btn{position:relative;z-index:1;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#FF5252 0%,#B91C1C 70%);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 var(--crimson-glow),0 4px 22px rgba(229,62,62,.4),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.3);transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;-webkit-tap-highlight-color:transparent;}
 #rec-btn:hover:not(:disabled){transform:scale(1.06);box-shadow:0 0 0 8px rgba(229,62,62,.07),0 4px 30px rgba(229,62,62,.55),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 4px rgba(0,0,0,.3);}
 #rec-btn:active:not(:disabled){transform:scale(.94);}
 #rec-btn:disabled{opacity:.55;cursor:not-allowed;}
 #rec-btn.recording{animation:btn-throb 1.6s ease-in-out infinite;}
 @keyframes btn-throb{0%,100%{box-shadow:0 0 0 0 rgba(229,62,62,.5),0 4px 22px rgba(229,62,62,.4),inset 0 1px 0 rgba(255,255,255,.18)}50%{box-shadow:0 0 0 16px rgba(229,62,62,0),0 4px 36px rgba(229,62,62,.7),inset 0 1px 0 rgba(255,255,255,.18)}}
-.rec-btn-core{width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.22);transition:border-radius .22s cubic-bezier(.34,1.56,.64,1),width .22s,height .22s;}
-#rec-btn.recording .rec-btn-core{border-radius:5px;width:15px;height:15px;}
-.rec-btn-lbl{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;color:var(--text-dim);text-transform:uppercase;}
+.rec-btn-core{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.22);transition:border-radius .22s cubic-bezier(.34,1.56,.64,1),width .22s,height .22s;}
+#rec-btn.recording .rec-btn-core{border-radius:4px;width:13px;height:13px;}
 
 /* Reset, Import and Export at the end of the row — a two-row grid, so the three buttons sit on one
    line whatever the export size line beneath Export does, and that line hangs under Export's own
    column without moving anything. A hidden New and a hidden Export collapse their cells to nothing. */
-.ctrl-actions{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;align-items:center;justify-items:center;column-gap:7px;row-gap:3px;justify-self:end;}
+.ctrl-actions{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;align-items:center;justify-items:center;column-gap:7px;row-gap:3px;flex:1 0 auto;justify-content:flex-end;}
 .ctrl-actions > #file-btn{grid-column:1;grid-row:1;}
 .ctrl-actions > #btn-new{grid-column:2;grid-row:1;}
 .act-btn{padding:7px 16px;border-radius:var(--radius);border:1px solid var(--control-line);background:var(--control);color:var(--control-text);font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;cursor:pointer;transition:all .2s;white-space:nowrap;}
@@ -588,13 +605,12 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
      comes from a desktop session, so showing it here would cost the status chip its
      word for a signal that cannot occur. */
   .agent-chip.on{display:none;}
-  .ctrl{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:6px 10px;}
+  .ctrl{gap:8px;padding:6px 10px;}
   .srcs{justify-content:flex-start;flex-wrap:nowrap;gap:4px;}
   .src-btn{padding:6px 7px;gap:0;}
   .src-lbl{display:none;}
   .src-btn.unavailable{display:none;}
   .rec-cell{gap:0;}
-  .rec-btn-lbl{display:none;}
   #rec-btn{width:44px;height:44px;}
   .rec-btn-core{width:16px;height:16px;}
   .ring-1{inset:-5px;}
@@ -615,7 +631,6 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
   .hdr{margin-bottom:5px;}
   .preview-wrap{flex:1 1 auto;min-height:110px;margin-bottom:5px;}
   .ctrl{padding:5px 10px;margin-bottom:5px;}
-  .rec-btn-lbl{display:none;}
   #rec-btn{width:44px;height:44px;}
   .rec-btn-core{width:16px;height:16px;}
   .ring-1{inset:-5px;}
@@ -633,6 +648,13 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
   .annotate-bar,.annotate-bar.on{flex-direction:row;gap:6px;align-items:center;}
   .clip-props,.annotate-row{padding:6px 8px;gap:0;}
   .clip-props-lbl,.annotate-lbl{display:none;}
+}
+
+/* A phone on its side is wider than the breakpoint that drops the source words, so its bar
+   would show them and wrap past a row. A coarse pointer keeps the icons there, as the
+   portrait phone already does — the height a finger needs, and no more. */
+@media (pointer:coarse) and (max-height:560px){
+  .src-lbl{display:none;}
 }
 
 /* The Export menu — a small popover under the Export button. It lives at the
@@ -773,6 +795,7 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
   .hdr-actions{gap:5px;}
   .logo-title{font-size:12px;}
   .icon-btn{width:44px;height:44px;}
+  #rec-btn{width:44px;height:44px;}
   .profile-pill{min-height:44px;padding:0 10px;}
   .src-btn{min-width:40px;min-height:44px;padding:12px 12px;}
   .cam-pick-btn{width:32px;height:44px;}
@@ -806,7 +829,8 @@ html.guide-html body{height:auto;min-height:100%;overflow:visible;}
 /* The row must hold the **widest** label a language gives it — New is *Nuevo* in Spanish and
    about 14px wider — so its widths are sized against that, not against English. */
 @media (pointer:coarse) and (max-width:520px){
-  .ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 5px;padding:5px 4px;}
+  /* Only once there is a clip: with none, the grid stands and the record button is centred. */
+  .timeline.on .ctrl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 5px;padding:5px 4px;}
   .src-btn{width:auto;min-width:0;padding:12px 4px;gap:3px;justify-content:center;}
   .cam-pick-btn{width:22px;}
   .src-pin{width:5px;height:5px;}

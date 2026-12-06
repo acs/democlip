@@ -87,9 +87,8 @@ test('a section becomes a cut, one undo puts it back, and the clip is kept with 
   await app.seed(takes);
   await app.review();
 
-  // The header names the panel and nothing more: the export's size moved under the Export
-  // button, where the button's own word says what the number is.
-  await expect(page.locator('#tl-label')).toHaveText('Timeline');
+  // The export's size lives under the Export button, where the button's own word says what
+  // the number is.
 
   // The timeline is drawn over the thumbnail strip, so a click is measured there. Two clicks
   // bound a section and the chip names it; the scissors takes it out and the timeline closes up.

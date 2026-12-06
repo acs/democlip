@@ -584,9 +584,11 @@ test('a magnifier’s preferences correct its zoom, colour and duration, and its
   // can be stepped longer without the clip's end refusing it.
   await parkAtFraction(page, 0.25);
 
-  // Place the lens over the detail.
+  // Place the lens over the detail. The picture's box is read again before a later drag: the
+  // bar's height moves as the clip's own room opens, so a box read once aims at where the
+  // picture used to be.
   await page.locator('#annotate-bar .annotate-row[data-kind="magnifier"]').click();
-  const preview = (await page.locator('#preview').boundingBox())!;
+  let preview = (await page.locator('#preview').boundingBox())!;
   const at = (fx: number, fy: number) => ({ x: preview.x + preview.width * fx, y: preview.y + preview.height * fy });
   await drag(page, at(0.5, 0.5), at(0.7, 0.5));
   await expect(page.locator('#tl-annots > *')).toHaveCount(1);
@@ -605,7 +607,12 @@ test('a magnifier’s preferences correct its zoom, colour and duration, and its
   await zoom.locator('.prop-step[aria-label="Higher"]').click();
   await expect(zoom.locator('.prop-duration-text')).toHaveText('2.5×');
   expect((await magnifier(page))?.zoom).toBe(2.5);
-  await expect.poll(async () => (await previewBand(page, LENS_BAND)).light).toBeGreaterThan(before);
+  // The render follows the zoom: the lens shows a smaller part of the detail, drawn larger,
+  // so the band under it is redrawn. Which way its count moves is the frame the clip is
+  // parked on — the fixture's number changes as the clip plays, and `parkAtFraction` lands
+  // within a frame or two — so what is held is that the picture followed the number, not
+  // that it brightened. (The enlargement itself is the other magnifier check's, at 1.5×.)
+  await expect.poll(async () => (await previewBand(page, LENS_BAND)).light).not.toBe(before);
 
   // The colour is the rim's: the green swatch paints the rim green.
   await page.locator('#prop-menu .prop-row[data-id="colour"] .prop-swatch[data-value="#38a169"]').click();
@@ -638,6 +645,7 @@ test('a magnifier’s preferences correct its zoom, colour and duration, and its
 
   // Resizing from the rim's right grip widens the lens around the same centre.
   const radiusBefore = moved!.radius;
+  preview = (await page.locator('#preview').boundingBox())!;
   await drag(page, at(0.55 + 0.2, 0.55), at(0.55 + 0.3, 0.55));
   const resized = await magnifier(page);
   expect(resized!.radius).toBeGreaterThan(radiusBefore);
@@ -794,10 +802,16 @@ test.describe('on a phone', () => {
     await page.evaluate(async url => (await import(/* @vite-ignore */ url)).playback.hold(0), HOOKS);
     await expect.poll(time).toBeLessThan(0.05);
 
+    // The picture's box is read again at each press: the bar's height moves as the clip's own
+    // room opens and closes, so a box read once aims at where the picture used to be.
+    const previewBox = async () => (await page.locator('#preview').boundingBox())!;
+    const at = async (fx: number, fy: number) => {
+      const p = await previewBox();
+      return { x: p.x + p.width * fx, y: p.y + p.height * fy };
+    };
+
     await page.locator('#annotate-bar .annotate-row[data-kind="arrow"]').click();
-    const preview = (await page.locator('#preview').boundingBox())!;
-    const at = (fx: number, fy: number) => ({ x: preview.x + preview.width * fx, y: preview.y + preview.height * fy });
-    await drag(page, at(0.25, 0.3), at(0.75, 0.6));
+    await drag(page, await at(0.25, 0.3), await at(0.75, 0.6));
     await expect(page.locator('#tl-annots > *')).toHaveCount(1);
     expect(await shown()).toBe(1);
 
@@ -814,14 +828,27 @@ test.describe('on a phone', () => {
         return s ? { x: s.x, y: s.y } : null;
       }, [HOOKS, wanted] as [string, string]);
       expect(spot).not.toBeNull();
-      await page.touchscreen.tap(preview.x + preview.width * spot!.x, preview.y + preview.height * spot!.y);
+      const p = await previewBox();
+      await page.touchscreen.tap(p.x + p.width * spot!.x, p.y + p.height * spot!.y);
       await page.waitForTimeout(120);
     };
 
     // A finger on the arrow's own body picks it up: it is not taken as a press on the × or
     // the copy, which sit just off its middle. It is still the one annotation afterwards.
-    const body = at(0.5, 0.45);
-    await page.touchscreen.tap(body.x, body.y);
+    // The body is the arrow's **own** middle — asked of the model, not assumed from a
+    // fraction of the picture — so the press is on the body wherever the arrow landed.
+    const body = await page.evaluate(async (url) => {
+      const { session, canvas } = await import(/* @vite-ignore */ url);
+      const cv = document.getElementById('preview') as HTMLCanvasElement;
+      const r = cv.getBoundingClientRect();
+      const one = canvas.selectedId ? session.clip.annotations.byId(canvas.selectedId) : null;
+      const g = one ? (one as unknown as { from: { x: number; y: number }; to: { x: number; y: number } }) : null;
+      if (!g) return null;
+      const x = (g.from.x + g.to.x) / 2, y = (g.from.y + g.to.y) / 2;
+      return { x: r.left + r.width * x, y: r.top + r.height * y };
+    }, HOOKS);
+    expect(body).not.toBeNull();
+    await page.touchscreen.tap(body!.x, body!.y);
     await page.waitForTimeout(120);
     expect(await count()).toBe(1);
 
