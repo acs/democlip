@@ -11,6 +11,8 @@ export function byId<T extends Element>(id: string): T {
 
 export const el = {
   cv:        byId<HTMLCanvasElement>('preview'),
+  previewWrap: byId<HTMLElement>('preview-wrap'),
+  cornerActions: byId<HTMLElement>('corner-actions'),
   sv:        byId<HTMLVideoElement>('sv'),
   rv:        byId<HTMLVideoElement>('rv'),
   idleOv:    byId<HTMLElement>('idle-ov'),

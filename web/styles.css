@@ -168,18 +168,32 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .rec-badge.on{opacity:1;}
 .rec-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--crimson);animation:blink 1s infinite;}
 
-/* The clip's own settings and the annotate options, one column in the corner of the picture
-   the clip is seen on: the clip's control above, the kinds below it. The clip's control is
-   the clip's answer to the settings control a picked annotation wears, in the same place
-   beside the same pencil mark, and the kinds are its rows. Every one is a control from the
-   palette — an opaque `--control` surface with a `--control-line` border and a `--control-text`
-   label — so it reads over the picture. Every row is one width, the widest of them, so the
-   column reads as a list rather than ragged buttons — the label alone is not the size. The
-   column's own gap is wider than the kinds' so the clip control reads as a target of its own,
-   and the column takes no click itself: only its controls do, so the picture between them is
-   still the picture. Shown only in the review, where nothing is recording and the REC badge's
-   corner is free. */
-.corner-actions{position:absolute;top:12px;right:12px;z-index:4;display:flex;flex-direction:column;align-items:stretch;gap:16px;pointer-events:none;}
+/* The clip's own settings and the annotate options: the clip's control and the kinds it
+   offers. The clip's control is the clip's answer to the settings control a picked annotation
+   wears, in the same place beside the same pencil mark, and the kinds are its rows. Every one
+   is a control from the palette — an opaque `--control` surface with a `--control-line` border
+   and a `--control-text` label — so it reads over the picture. Every row is one width, the
+   widest of them, so the column reads as a list rather than ragged buttons — the label alone
+   is not the size. The column's own gap is wider than the kinds' so the clip control reads as
+   a target of its own, and the column takes no click itself: only its controls do, so the
+   picture between them is still the picture. Shown only in the review, where nothing is
+   recording and the REC badge's corner is free.
+   Where it sits is `ui/clip/corner-actions.ts`: the module measures the picture and sets
+   `--video-x/-y/-w/-h` on the wrap (the picture's own rectangle, relative to it) and the
+   `data-place` (`right` · `left` · `above` · `below` · `overlay`), `data-shape` (`col` ·
+   `row`) and `data-labels` (`on` · `off`) below turn into a position. A side should hold it
+   outside the picture; over the picture's corner is the last resort, for a window with no
+   room beside it. */
+.corner-actions{position:absolute;top:12px;right:12px;z-index:4;display:flex;flex-direction:column;align-items:stretch;gap:16px;pointer-events:none;--edge:8px;}
+.corner-actions[data-place]{top:auto;right:auto;left:auto;bottom:auto;}
+.corner-actions[data-place="right"]{top:var(--video-y,0px);left:calc(var(--video-x,0px) + var(--video-w,0px) + var(--edge));}
+.corner-actions[data-place="left"]{top:var(--video-y,0px);right:calc(100% - var(--video-x,0px) + var(--edge));}
+.corner-actions[data-place="above"]{bottom:calc(100% - var(--video-y,0px) + var(--edge));right:calc(100% - var(--video-x,0px) - var(--video-w,0px));}
+.corner-actions[data-place="below"]{top:calc(var(--video-y,0px) + var(--video-h,0px) + var(--edge));right:calc(100% - var(--video-x,0px) - var(--video-w,0px));}
+.corner-actions[data-place="overlay"]{top:calc(var(--video-y,0px) + var(--edge));right:calc(100% - var(--video-x,0px) - var(--video-w,0px) + var(--edge));}
+/* One row, for the letterbox above or below the picture: a column of rows cannot stand in it. */
+.corner-actions[data-shape="row"]{flex-direction:row;align-items:center;justify-content:flex-end;gap:6px;}
+.corner-actions[data-shape="row"] .annotate-bar{flex-direction:row;gap:6px;align-items:center;}
 .clip-props,.annotate-row{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:var(--radius);border:1px solid var(--control-line);background:var(--control);color:var(--control-text);box-shadow:var(--control-shadow);cursor:pointer;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;transition:all .2s;white-space:nowrap;-webkit-tap-highlight-color:transparent;pointer-events:auto;}
 .clip-props:hover,.annotate-row:hover{background:var(--control-hover);color:var(--text);}
 .clip-props:active,.annotate-row:active{transform:scale(.97);}
@@ -187,6 +201,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .annotate-bar{display:none;flex-direction:column;gap:6px;align-items:stretch;}
 .annotate-bar.on{display:flex;}
 .annotate-lbl,.clip-props-lbl{pointer-events:none;white-space:nowrap;}
+
+/* No room for the words: on a phone's sliver beside a portrait picture, or in the
+   letterbox a wide one leaves. `ui/clip/corner-actions.ts` drops them only where the
+   column cannot otherwise fit; the row keeps its height (a finger's target), so only the
+   width is given up, and each kind is still named by its icon and its `aria-label`. */
+.corner-actions[data-labels="off"] .clip-props-lbl,
+.corner-actions[data-labels="off"] .annotate-lbl{display:none;}
+.corner-actions[data-labels="off"] .clip-props,
+.corner-actions[data-labels="off"] .annotate-row{padding:7px 10px;gap:0;}
 
 /* ── TIMELINE ── */
 /* The bar: the recording controls and the playback transport in one panel, with the clip's
@@ -656,13 +679,6 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
   .wave-strip{height:20px;margin-bottom:3px;}
   .timeline.sound-only .wave-strip{height:44px;}
   .tl-track{--tl-range:19px;}
-  /* The clip's settings and the annotate kinds stay inside the picture's own band: at this
-     height a column of rows cannot fit, so they lie in one row across the top of the preview
-     — their words dropped for their marks — and can never run over the controls below. */
-  .corner-actions{left:12px;right:12px;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;}
-  .annotate-bar,.annotate-bar.on{flex-direction:row;gap:6px;align-items:center;}
-  .clip-props,.annotate-row{padding:6px 8px;gap:0;}
-  .clip-props-lbl,.annotate-lbl{display:none;}
 }
 
 /* A phone on its side is short, and the capture panel would sit under the head of the

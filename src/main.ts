@@ -27,6 +27,7 @@ import { inspector } from './ui/annotating/properties-inspector.js';
 import { textEntry } from './ui/annotating/text-entry.js';
 import { confirm } from './ui/shell/confirm.js';
 import { clipPropertiesPanel } from './ui/clip/properties-panel.js';
+import { initCornerActions } from './ui/clip/corner-actions.js';
 import { initBoost } from './ui/clip/boost.js';
 import { initSounds } from './ui/clip/sounds.js';
 import { initViewLifetime } from './ui/lifecycle/view-lifetime.js';
@@ -124,6 +125,10 @@ function init(): void {
   // What the clip says about itself — its title and its description — edited from a
   // settings control in the timeline header, and used when the clip is published.
   clipPropertiesPanel.init(controlling);
+
+  // The clip's settings and the annotate kinds are placed where they fit beside the
+  // picture, never over it when a side has room (ui/clip/corner-actions.ts).
+  initCornerActions();
 
   // Every view resets itself when the clip is cleared. The session names no view.
   initViewLifetime();
