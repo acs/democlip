@@ -8,8 +8,9 @@ npm install
 
 | Command | Does |
 |---|---|
-| `npm run dev` | Starts the Vite dev server at **http://127.0.0.1:5173** — plain HTTP on a loopback host — with hot module replacement |
-| `npm run dev:https` | The same over HTTPS with a self-signed certificate, for what needs a secure origin |
+| `npm run dev` | Starts the Vite dev server at **https://127.0.0.1:5173** — HTTPS on a loopback host, with a self-signed certificate — with hot module replacement |
+| `npm run dev:http` | The same over plain HTTP on `127.0.0.1` — a secure context already, and the origin atproto's OAuth lets a dev server sign in from |
+| `npm run dev:https` | The same over HTTPS with no `--host`, on the whole network, for opening it on a phone across the LAN |
 | `npm run build` | Type-checks and builds the production site into `dist/` |
 | `npm run preview` | Serves the built site (`dist/`) over plain HTTP on 127.0.0.1, with the PWA/service worker active |
 | `npm run preview:https` | The same over HTTPS |
@@ -21,13 +22,13 @@ npm install
 The dev server disables the service worker — its cache-first strategy would
 shadow HMR — so use `npm run preview` to exercise the real PWA locally.
 
-HTTPS is one flag away — `npm run dev:https`, and `preview:https` — using a
+HTTPS is the default — `npm run dev`, and `preview:https` for the built site — using a
 self-signed certificate from `@vitejs/plugin-basic-ssl`. Browsers warn until that
 certificate is trusted, and the service worker will not register on an untrusted
 one — so trust it (add it to your keychain) if you need HTTPS for install or
 offline testing.
 
-Plain HTTP is the default for both servers, on `127.0.0.1`. That is a **secure
+Plain HTTP is still there, `npm run dev:http` on `127.0.0.1`. That is a **secure
 context** already, so screen capture works, and it is the only origin atproto's
 OAuth allows a dev server to sign in from — which is how publishing to Bluesky is
 tested without deploying anything, and without a tunnel. The app still redirects any
