@@ -237,11 +237,11 @@
         <div class="range-wrap">
           <div class="range-bg"></div>
           <div class="range-playhead" id="playhead"><span class="tl-head-time" id="t-now">0.00s</span></div>
+          <!-- THE RULER: a tick and a label for each second, over the line inside the line's own
+               room, so it adds no height; the clip's length sits at its far end and the exact
+               position rides the playhead above it (src/ui/clip/timeline-ui.ts). -->
+          <div class="tl-ruler" id="tl-ruler"><span class="tl-total" id="t-clip">0.00s</span></div>
         </div>
-        <!-- THE RULER: a tick and a label for each second of the clip, over the range line's own
-             room, with the clip's length at its far end. The exact position rides the playhead,
-             above the line, so nothing here is drawn for it (src/ui/clip/timeline-ui.ts). -->
-        <div class="tl-ruler" id="tl-ruler"><span class="tl-total" id="t-clip">0.00s</span></div>
         <div class="tl-marks" id="tl-marks"></div>
         <div class="tl-annots" id="tl-annots"></div>
         <div class="tl-card" id="tl-card" hidden><span class="tl-card-lbl" data-i18n="timeline.card" data-i18n-title="timeline.card.title" title="The logo and title card at the head of the clip — it plays, but it cannot be cut or annotated">Logo &amp; title</span></div>

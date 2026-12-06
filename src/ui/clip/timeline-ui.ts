@@ -49,9 +49,9 @@ export function updateTimeUI(): void {
   renderRuler();
 }
 
-// The room a per-second label wants before the next one, in pixels. Every second still gets
-// its tick; only the labels thin out when the strip is too narrow to hold them all.
-const LABEL_GAP = 30;
+// The air a per-second label wants between itself and the next, in pixels. Every second still
+// gets its tick; only the labels thin out when the strip is too narrow to hold them all.
+const LABEL_GAP = 12;
 
 /**
  * The ruler over the range line: a tick for every whole second of the clip, a label where the
@@ -71,14 +71,25 @@ export function renderRuler(): void {
   // own width stands in until the review opens.
   const width = timelineTrack().width || Math.max(0, el.timeline.clientWidth - 34);
   if (width <= 0) return;
+  // The ruler is monospace, so the length label's own box gives the advance of one character —
+  // measured rather than guessed, since the font is whatever the machine resolved.
+  const totalText = el.tClip.textContent ?? '';
+  const totalWidth = el.tClip.getBoundingClientRect().width;
+  const advance = totalText.length > 0 && totalWidth > 0 ? totalWidth / totalText.length : 5.4;
+  const textWidth = (text: string): number => text.length * advance;
   const perSec = width / total;
-  const step = Math.max(1, Math.ceil(LABEL_GAP / perSec));
+  const last = Math.floor(total);
+  // A label is as wide as the widest the ruler will draw; they are spaced to leave the gap after.
+  const step = Math.max(1, Math.ceil((textWidth(`${last}s`) + LABEL_GAP) / perSec));
   let html = '';
-  for (let s = 0; s <= Math.floor(total); s++) {
+  for (let s = 0; s <= last; s++) {
     const left = ((s / total) * 100).toFixed(3) + '%';
+    const centre = (s / total) * width;
     html += `<span class="tl-tick" aria-hidden="true" style="left:${left}"></span>`;
     if (s % step !== 0) continue;                          // too close to the last label
-    if ((total - s) * perSec < LABEL_GAP) continue;        // it would crowd the length at the end
+    // The length label is right-aligned at the far end; one that would run under it is left to
+    // its tick, so the last labels never overlap.
+    if (width - centre < totalWidth + textWidth(`${s}s`) / 2 + 6) continue;
     html += `<span class="tl-lbl" aria-hidden="true" style="left:${left}">${s}s</span>`;
   }
   host.insertAdjacentHTML('afterbegin', html);

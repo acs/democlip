@@ -428,6 +428,14 @@ test('the bottom line carries a ruler of seconds, its length at the end, and the
   if (!oneSecond || !box) throw new Error('no ruler geometry');
   expect((oneSecond.x + oneSecond.width / 2 - box.x) / box.width).toBeCloseTo(1 / 2.4, 1);
 
+  // The ruler costs no extra height: it lies in the range line's own room, above the line.
+  await expect(page.locator('.range-wrap #tl-ruler')).toHaveCount(1);
+  const line = await page.locator('.range-bg').boundingBox();
+  const range = await page.locator('.range-wrap').boundingBox();
+  if (!line || !range) throw new Error('no range geometry');
+  expect(oneSecond.y + oneSecond.height).toBeLessThanOrEqual(line.y + 1);   // labels over the line
+  expect(range.height).toBeLessThanOrEqual(20);                            // no separate ruler row
+
   // The exact position is the playhead's badge: it reads a seconds figure, and moves with the
   // playhead when the clip is brought to another moment.
   const badge = page.locator('#t-now');
