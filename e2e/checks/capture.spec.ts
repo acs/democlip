@@ -730,6 +730,13 @@ test('the capture panel opens with a session, Record starts the take, and the ne
   await expect(page.locator('#rec-btn')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#s-text')).not.toContainText('Recording');
 
+  // The transport flanks the record button from the start — but with no clip there is nothing
+  // to play, so both are out of action.
+  await expect(page.locator('#rew-btn')).toBeVisible();
+  await expect(page.locator('#play-btn')).toBeVisible();
+  await expect(page.locator('#rew-btn')).toBeDisabled();
+  await expect(page.locator('#play-btn')).toBeDisabled();
+
   // A source chosen, then Record: the take starts, and the panel is put away while it records
   // so it never covers the picture.
   await page.locator('#webcam-btn').click();
@@ -737,11 +744,21 @@ test('the capture panel opens with a session, Record starts the take, and the ne
   await page.locator('#rec-btn').click();
   await expect(page.locator('#s-text')).toHaveText('Recording');
   await expect(page.locator('#capture-panel')).toBeHidden();
+  // The transport stays around the record button while the take runs, but there is nothing to
+  // play yet, so it is out of action.
+  await expect(page.locator('#rew-btn')).toBeVisible();
+  await expect(page.locator('#play-btn')).toBeVisible();
+  await expect(page.locator('#rew-btn')).toBeDisabled();
+  await expect(page.locator('#play-btn')).toBeDisabled();
 
-  // Stop, then press again: the panel opens rather than a take starting at once — every take
-  // is armed on purpose.
+  // Stop: the take is the review's, and the transport comes alive.
   await page.locator('#rec-btn').click();
   await expect(page.locator('#s-text')).not.toContainText('Recording');
+  await expect(page.locator('#play-btn')).toBeEnabled();
+  await expect(page.locator('#rew-btn')).toBeEnabled();
+
+  // Then press again: the panel opens rather than a take starting at once — every take
+  // is armed on purpose.
   await page.locator('#rec-btn').click();
   await expect(page.locator('#capture-panel')).toBeVisible();
   await expect(page.locator('#s-text')).not.toContainText('Recording');

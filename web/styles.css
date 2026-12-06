@@ -292,12 +292,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .tl-live{display:none;align-items:center;gap:5px;font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--crimson);}
 .tl-live.on{display:inline-flex;}
 .tl-live-dot{width:6px;height:6px;border-radius:50%;background:var(--crimson);box-shadow:0 0 8px var(--crimson-glow);animation:blink 1.4s ease-in-out infinite;}
-/* Rewind and play are put away until there is a clip to play — and while one is being
-   recorded or exported, when there is nothing to play. The record button is not one of
-   them: it is always on the bar. */
-.timeline:not(.on) .transport .tl-play,
-.timeline.recording .tl-play,
-.timeline.encoding .tl-play{display:none;}
+/* Rewind and play flank the record button from the start — the transport is one family — but
+   they mean something only in the review. With no clip, while a take records, or while one
+   is exported, they stay in place and go out of action rather than away (record-flow.ts).
+   The readout is put away until there is a clip to read. */
 .timeline:not(.on) .tl-times,
 .timeline.recording .tl-times{display:none;}
 .timeline.recording .tl-marks{display:none;}
