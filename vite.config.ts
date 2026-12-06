@@ -20,13 +20,13 @@ function thirdPartyNotices(): string {
     });
 }
 
-// `npm run dev` serves over HTTPS on a loopback host — `--mode https`, which adds
-// `@vitejs/plugin-basic-ssl`. Its certificate is self-signed, so a browser warns until
-// it is trusted. Plain HTTP on a loopback host is a secure context already — screen
-// capture works — and is the one origin atproto's OAuth lets a dev server sign in from,
-// so `npm run dev:http` keeps that path for publishing to Bluesky with nothing deployed.
-// `npm run dev:https` is the same certificate with no `--host`, on the whole network, for
-// a phone across the LAN; `preview:https` gives the built site the same.
+// `npm run dev` serves over HTTPS on **every interface** (`0.0.0.0`) — `--mode https`,
+// which adds `@vitejs/plugin-basic-ssl` — so the same server is reachable from a phone or
+// another machine on the network, as well as at `https://127.0.0.1:5173`. Its certificate
+// is self-signed, so a browser warns until it is trusted. Plain HTTP on a loopback host is
+// a secure context already — screen capture works — and is the one origin atproto's OAuth
+// lets a dev server sign in from, so `npm run dev:http` keeps that path for publishing to
+// Bluesky with nothing deployed. `preview:https` gives the built site the same certificate.
 export default defineConfig(({ mode }) => ({
   // The web shell — `index.html`, `styles.css` and `public/` — lives in `web/`, so the
   // repository root holds the project's config and docs and no application files. The

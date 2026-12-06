@@ -8,9 +8,8 @@ npm install
 
 | Command | Does |
 |---|---|
-| `npm run dev` | Starts the Vite dev server at **https://127.0.0.1:5173** — HTTPS on a loopback host, with a self-signed certificate — with hot module replacement |
+| `npm run dev` | Starts the Vite dev server over HTTPS on **every interface** — reach it at **https://127.0.0.1:5173** locally, or from a phone or another machine at `https://<this machine's address>:5173` — with hot module replacement |
 | `npm run dev:http` | The same over plain HTTP on `127.0.0.1` — a secure context already, and the origin atproto's OAuth lets a dev server sign in from |
-| `npm run dev:https` | The same over HTTPS with no `--host`, on the whole network, for opening it on a phone across the LAN |
 | `npm run build` | Type-checks and builds the production site into `dist/` |
 | `npm run preview` | Serves the built site (`dist/`) over plain HTTP on 127.0.0.1, with the PWA/service worker active |
 | `npm run preview:https` | The same over HTTPS |
@@ -22,11 +21,12 @@ npm install
 The dev server disables the service worker — its cache-first strategy would
 shadow HMR — so use `npm run preview` to exercise the real PWA locally.
 
-HTTPS is the default — `npm run dev`, and `preview:https` for the built site — using a
-self-signed certificate from `@vitejs/plugin-basic-ssl`. Browsers warn until that
-certificate is trusted, and the service worker will not register on an untrusted
-one — so trust it (add it to your keychain) if you need HTTPS for install or
-offline testing.
+HTTPS is the default, and the dev server listens on **every interface** (`0.0.0.0`), so
+the same server is reachable from a phone or another machine on the network — `npm run
+dev`, and `preview:https` for the built site — using a self-signed certificate from
+`@vitejs/plugin-basic-ssl`. Browsers warn until that certificate is trusted, and the
+service worker will not register on an untrusted one — so trust it (add it to your
+keychain) if you need HTTPS for install or offline testing.
 
 Plain HTTP is still there, `npm run dev:http` on `127.0.0.1`. That is a **secure
 context** already, so screen capture works, and it is the only origin atproto's
