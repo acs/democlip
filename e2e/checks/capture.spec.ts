@@ -716,37 +716,49 @@ test('the microphone is lifted over the shared tab’s audio, and the tab is tri
   expect(voice).toBeGreaterThan(tab * 0.25);
 });
 
-// The capture panel: the record sources live behind the record button now, so pressing it is
-// a two-step — the first press shows the panel, the second starts the take.
-test('the sources are hidden until Record, whose first press shows the panel and whose second starts', async ({ page }) => {
+// The capture panel: the record sources live in a panel above the bar. It is shown when a
+// session begins, put away while a take records, and the record button brings it back.
+test('the capture panel opens with a session, Record starts the take, and the next press arms again', async ({ page }) => {
   const app = boot(page);
   await app.goto();
   await expect(page.locator('#webcam-btn')).toBeEnabled();
 
-  // Nothing of the capture panel is on screen: the sources are not in the bar, and the record
-  // button says it has something to open rather than that a take is running.
-  await expect(page.locator('#capture-panel')).toBeHidden();
-  await expect(page.locator('#screen-btn')).toBeHidden();
-  await expect(page.locator('#rec-btn')).toHaveAttribute('aria-expanded', 'false');
-
-  // The first press opens the panel, and no take has begun.
-  await page.locator('#rec-btn').click();
+  // A session begins with the sources shown, and the record button saying so — nothing is
+  // recording yet.
   await expect(page.locator('#capture-panel')).toBeVisible();
+  await expect(page.locator('#screen-btn')).toBeVisible();
   await expect(page.locator('#rec-btn')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#s-text')).not.toContainText('Recording');
 
-  // A source chosen, then the second press: the take starts, and the panel is put away while
-  // it records so it never covers the picture.
+  // The transport flanks the record button from the start — but with no clip there is nothing
+  // to play, so both are out of action.
+  await expect(page.locator('#rew-btn')).toBeVisible();
+  await expect(page.locator('#play-btn')).toBeVisible();
+  await expect(page.locator('#rew-btn')).toBeDisabled();
+  await expect(page.locator('#play-btn')).toBeDisabled();
+
+  // A source chosen, then Record: the take starts, and the panel is put away while it records
+  // so it never covers the picture.
   await page.locator('#webcam-btn').click();
   await expect(page.locator('#s-text')).toContainText('Live');
   await page.locator('#rec-btn').click();
   await expect(page.locator('#s-text')).toHaveText('Recording');
   await expect(page.locator('#capture-panel')).toBeHidden();
+  // The transport stays around the record button while the take runs, but there is nothing to
+  // play yet, so it is out of action.
+  await expect(page.locator('#rew-btn')).toBeVisible();
+  await expect(page.locator('#play-btn')).toBeVisible();
+  await expect(page.locator('#rew-btn')).toBeDisabled();
+  await expect(page.locator('#play-btn')).toBeDisabled();
 
-  // Stop, then press again: the panel opens rather than a take starting at once — every take
-  // is armed on purpose.
+  // Stop: the take is the review's, and the transport comes alive.
   await page.locator('#rec-btn').click();
   await expect(page.locator('#s-text')).not.toContainText('Recording');
+  await expect(page.locator('#play-btn')).toBeEnabled();
+  await expect(page.locator('#rew-btn')).toBeEnabled();
+
+  // Then press again: the panel opens rather than a take starting at once — every take
+  // is armed on purpose.
   await page.locator('#rec-btn').click();
   await expect(page.locator('#capture-panel')).toBeVisible();
   await expect(page.locator('#s-text')).not.toContainText('Recording');
@@ -754,4 +766,9 @@ test('the sources are hidden until Record, whose first press shows the panel and
   // Escape puts it away again without starting anything.
   await page.keyboard.press('Escape');
   await expect(page.locator('#capture-panel')).toBeHidden();
+
+  // New begins a session, and the sources are shown for it again.
+  await page.locator('#btn-new').click();
+  await expect(page.locator('#capture-panel')).toBeVisible();
+  await expect(page.locator('#rec-btn')).toHaveAttribute('aria-expanded', 'true');
 });

@@ -10,6 +10,7 @@ import { capture } from '../../infra/capture.js';
 import { el, setStatus } from '../dom.js';
 import { t } from '../i18n/index.js';
 import { syncSources, stopRecording, toggleScreen } from '../recording/record-flow.js';
+import { capturePanel } from '../recording/capture-panel.js';
 import { finishRecording } from './finish-session.js';
 
 export async function startNewSession(): Promise<void> {
@@ -30,6 +31,8 @@ export async function startNewSession(): Promise<void> {
   // screen.
   if (screenWasOn) void toggleScreen();
   else syncSources();
+  // A new session begins with the sources shown: the capture panel is open to choose from.
+  capturePanel.show();
   // Sync decides what the preview shows, and clears the status when nothing is on; a
   // session that has just started is ready whatever the sources say.
   if (currentPhase() === 'idle') setStatus(t('status.ready'));

@@ -21,7 +21,7 @@ export const es_ES: Record<TranslationKey, string> = {
   'header.profiles.title': 'Perfiles',
 
   // The preview and the clip's settings control
-  'preview.idle.hint': 'Pulsa el botón rojo para elegir una fuente, o importa un archivo',
+  'preview.idle.hint': 'Activa Pantalla, Cámara o Micrófono, o importa un archivo',
   'clip.props.label': 'CLIP',
   'clip.props.aria': 'Propiedades del clip',
   'clip.props.title': 'Lo que el clip dice de sí mismo: su título, su descripción, su tamaño y el tamaño al que se escribe el archivo',
@@ -30,7 +30,7 @@ export const es_ES: Record<TranslationKey, string> = {
   // The record sources and the record button
   'record.badge': 'REC',
   'sources.panel.title': 'Qué grabar',
-  'sources.panel.hint': 'Luego pulsa el botón rojo otra vez para empezar',
+  'sources.panel.hint': 'Elige una fuente y luego pulsa el botón rojo para empezar',
   'sources.group.aria': 'Fuentes de grabación',
   'sources.screen.label': 'Pantalla',
   'sources.screen.title': 'Pantalla',
@@ -170,7 +170,7 @@ export const es_ES: Record<TranslationKey, string> = {
   'guide.heading': 'Cómo se usa',
   'guide.sub': 'DemoClip · Referencia rápida',
   'guide.choose.title': '1. Elige qué grabar',
-  'guide.choose.intro': 'Nada se captura hasta que actives una fuente. Las fuentes se eligen en el panel que abre el botón rojo: púlsalo una vez y el panel aparece sobre la barra, con Pantalla, Cámara y Micrófono. Pantalla y Cámara son interruptores que siguen en la grabación; apagar la pantalla suelta la compartición, y nada vuelve a pedir la pantalla hasta que la vuelvas a activar.',
+  'guide.choose.intro': 'Nada se captura hasta que actives una fuente. Las fuentes están en el panel sobre la barra: está abierto cuando empieza una sesión, y el botón rojo lo recupera si lo cierras. Pantalla y Cámara son interruptores que siguen en la grabación; apagar la pantalla suelta la compartición, y nada vuelve a pedir la pantalla hasta que la vuelvas a activar.',
   'guide.choose.screen': 'Pulsa <strong>Pantalla</strong> para elegir una pantalla, ventana o pestaña (la pantalla completa viene preseleccionada) y marca <strong>Compartir audio de la pestaña</strong> / <strong>Compartir audio del sistema</strong> para el sonido: el navegador decide si esa casilla está y si empieza marcada, así que merece un vistazo cada vez.',
   'guide.choose.webcam': '<strong>Cámara</strong> pone una burbuja de cámara sobre la pantalla — o toda la imagen por sí sola cuando la pantalla está apagada. Si el dispositivo tiene más de una cámara, un selector junto a <strong>Cámara</strong> elige cuál.',
   'guide.choose.mic': '<strong>Micrófono</strong> añade tu voz: su nivel se ve en el pequeño medidor y se mezcla con el audio de la pestaña, y por sí solo graba un clip <strong>solo de sonido</strong> — sin imagen alguna, revisado como una forma de onda. Cámara y Micrófono aparecen atenuados si no hay dispositivo, y los tres quedan fuera mientras se prepara o se graba una toma.',
@@ -178,7 +178,7 @@ export const es_ES: Record<TranslationKey, string> = {
   'guide.choose.editing': 'Un clip que salió por <strong>Exportar ▾ → WebM para editar</strong> dejó un <strong>.json</strong> junto al vídeo: elige ambos a la vez y las anotaciones vuelven con el clip.',
   'guide.choose.new': '<strong>Nuevo</strong> empieza un clip nuevo.',
   'guide.record.title': '2. Pulsa grabar',
-  'guide.record.button': 'Pulsa el botón carmesí en el centro de la barra una vez y se abre el panel de captura; elige ahí una fuente y púlsalo una segunda vez para empezar a grabar: empieza al instante. Púlsalo otra vez para parar.',
+  'guide.record.button': 'Pulsa el botón carmesí de la barra para empezar a grabar: empieza al instante. Púlsalo otra vez para parar. Si el panel de captura está cerrado, la primera pulsación lo abre y la segunda empieza.',
   'guide.record.append': '<strong>Púlsalo una vez más tras una grabación y la nueva toma se añade al final del clip</strong>, tantas veces como quieras. La compartición se mantiene entre tomas, así que todas vienen de la misma pestaña, ventana o pantalla, y no hay un segundo selector.',
   'guide.record.crop': 'El recuadro rojo sobre la vista previa muestra exactamente lo que se grabará: cubre toda la pantalla por defecto, arrástralo para elegir una región menor, y haz clic para volver a la pantalla completa.',
   'guide.record.timeline': 'La línea de tiempo está ahí mientras grabas, llenándose con la imagen y el sonido según se capturan, y la duración de la grabación cuenta en ella; se convierte en la línea de tiempo sobre la que cortas cuando paras.',
@@ -205,9 +205,9 @@ export const es_ES: Record<TranslationKey, string> = {
 
   // The in-app help panel's steps (src/ui/shell/help-steps.html)
   'help.step.choose.title': 'Elige qué grabar',
-  'help.step.choose.desc': 'Nada se captura hasta que actives una fuente. Pulsa el <strong>botón rojo</strong> y se abre un panel con <strong>Pantalla</strong>, <strong>Cámara</strong> y <strong>Micrófono</strong>. <strong>Pantalla</strong> elige una pantalla, ventana o pestaña (la pantalla completa viene preseleccionada) con o sin audio si está disponible. <strong>Cámara</strong> pone una burbuja de cámara sobre la pantalla — o toda la imagen por sí sola cuando la pantalla está apagada. <strong>Micrófono</strong> añade tu voz: su nivel se ve en el pequeño medidor y se mezcla con el audio de la pestaña, y por sí solo graba un clip <strong>solo de sonido</strong>, sin imagen. Pulsa <strong>Importar</strong> para traer un archivo WebM o MP4 — un vídeo, o un archivo de sonido — que ya tengas en tu equipo.',
+  'help.step.choose.desc': 'Nada se captura hasta que actives una fuente. El <strong>panel de captura</strong> sobre la barra está abierto cuando empieza una sesión, con <strong>Pantalla</strong>, <strong>Cámara</strong> y <strong>Micrófono</strong> para elegir — el botón rojo lo recupera si lo cierras. <strong>Pantalla</strong> elige una pantalla, ventana o pestaña (la pantalla completa viene preseleccionada) con o sin audio si está disponible. <strong>Cámara</strong> pone una burbuja de cámara sobre la pantalla — o toda la imagen por sí sola cuando la pantalla está apagada. <strong>Micrófono</strong> añade tu voz: su nivel se ve en el pequeño medidor y se mezcla con el audio de la pestaña, y por sí solo graba un clip <strong>solo de sonido</strong>, sin imagen. Pulsa <strong>Importar</strong> para traer un archivo WebM o MP4 — un vídeo, o un archivo de sonido — que ya tengas en tu equipo.',
   'help.step.record.title': 'Pulsa grabar',
-  'help.step.record.desc': 'Pulsa el botón rojo, elige una fuente en el panel que abre, y púlsalo otra vez para empezar a grabar. Púlsalo otra vez para parar. Púlsalo una vez más tras una grabación y la nueva toma se añade al final del clip, para que puedas unir varias grabaciones. En la línea de tiempo verás las imágenes y el sonido según se capturan.',
+  'help.step.record.desc': 'Con una fuente activada, pulsa el botón rojo para empezar a grabar: empieza al instante. Púlsalo otra vez para parar. Púlsalo una vez más tras una grabación y la nueva toma se añade al final del clip, para que puedas unir varias grabaciones. En la línea de tiempo verás las imágenes y el sonido según se capturan.',
   'help.step.cut.title': 'Detén y corta',
   'help.step.cut.desc': 'Una vez detenido, pulsa <strong>▶</strong> (o <strong>P</strong>) para reproducir el clip, o <strong>R</strong> para pasarlo hacia atrás. Haz clic en la línea de tiempo para situarte en un momento exacto; marca dónde empieza y termina una parte y pulsa las <strong>tijeras</strong> para cortarla: la línea de tiempo se cierra sobre el hueco. Pulsa la <strong>flecha</strong>, la <strong>imagen</strong>, el <strong>texto</strong>, el <strong>sonido</strong> o la <strong>lupa</strong> junto al lápiz del clip para señalar algo sobre un tramo, y sus <strong>ajustes</strong> fijan cuánto se muestra — un <strong>sonido</strong> reproduce uno de los sonidos propios de la app sobre él, mezclado con la grabación, y eliges cuál en un desplegable de sus ajustes, con un botón de reproducción para oír el sonido elegido; una <strong>lupa</strong> se arrastra desde el detalle hacia fuera, muestra ese detalle ampliado dentro de una lente redonda y oscurece el resto, y sus ajustes cambian el color del borde y el aumento.',
   'help.step.export.title': 'Exporta y publica',

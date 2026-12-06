@@ -5,7 +5,7 @@
 // domain value objects. The microphone on its own is a **sound-only** take: the
 // preview shows what is being made instead of a picture.
 
-import { currentPhase, setPhase } from '../../state.js';
+import { currentPhase, onPhaseChange, setPhase } from '../../state.js';
 import { session } from '../../session.js';
 import { capture, webcamPort, microphonePort } from '../../infra/capture.js';
 import { compositor } from '../../infra/compositor.js';
@@ -139,12 +139,26 @@ function sizePreview(): void {
 }
 
 /**
+ * The transport that flanks the record button: rewind and play mean something only in the
+ * review, where there is a clip to play. Everywhere else — with no clip yet, while a take is
+ * being set up or records, while one is exported — they stay in place and go out of action
+ * rather than away, so the record button always has its two companions.
+ */
+export function refreshTransport(): void {
+  const canPlay = currentPhase() === 'review';
+  el.rewBtn.disabled = !canPlay;
+  el.playBtn.disabled = !canPlay;
+}
+
+/**
  * Wire the preview to the capture's real size. Called once, at startup: an element
  * fires `resize` when its first frame lands and whenever its picture changes size, and
  * the preview follows it — the screen while it is on, the webcam while it is the whole
  * picture.
  */
 export function initRecordFlow(): void {
+  onPhaseChange(refreshTransport);
+  refreshTransport();
   el.sv.addEventListener('resize', () => {
     if (!capture.sources.screen || currentPhase() === 'review') return;
     sizePreview();
