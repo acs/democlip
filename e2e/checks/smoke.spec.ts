@@ -123,13 +123,13 @@ test.describe('on a landscape phone', () => {
 
 // A finger needs about 44px to land a press, and a control under that is a control a
 // person cannot use on a phone. The cursor keeps the tighter layout; this is the coarse
-// pointer's. The record row also stays **one line** — a phone's row holds seven controls
-// once a clip exists — which is why the icon buttons give up some of that width: the row
-// has to fit across, and the height is what a thumb needs most.
+// pointer's. The bar holds the sources, the transport, the readout and the actions once a
+// clip exists — more than one phone row can hold — so it wraps to a second line rather than
+// running off the window, and the height is what a thumb needs most.
 test.describe('on a touch screen', () => {
   test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
 
-  test('every control is a finger’s target, and the record row is one line', async ({ page }) => {
+  test('every control is a finger’s target, and the bar wraps rather than overflow', async ({ page }) => {
     // A phone has no getDisplayMedia, so the Screen source is hidden; and it has front and
     // back cameras, so the camera caret shows. The row is the seven controls a person sees,
     // and it is on that row this is measured.
@@ -160,10 +160,10 @@ test.describe('on a touch screen', () => {
     const caret = (await page.locator('#cam-pick-btn').boundingBox())!;
     expect(caret.height).toBeGreaterThanOrEqual(44);
 
-    // The record row stays one line:
-    // camera · caret · mic · record · import · new · export.
+    // The bar wraps to a second line rather than crowding: two rows is as far as it goes
+    // (sources · caret · mic · transport · readout, then the actions).
     const ctrl = (await page.locator('.ctrl').boundingBox())!;
-    expect(ctrl.height).toBeLessThan(90);
+    expect(ctrl.height).toBeLessThan(160);
 
     // And nothing runs off the window.
     const spill = await page.evaluate(() => {

@@ -185,12 +185,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .annotate-lbl,.clip-props-lbl{pointer-events:none;white-space:nowrap;}
 
 /* ── TIMELINE ── */
-.timeline{width:100%;max-width:1160px;flex-shrink:0;background:var(--surface-2);backdrop-filter:blur(20px);border:1px solid var(--glass-b);border-radius:12px;padding:11px 16px;margin-bottom:9px;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none;}
-.timeline.on{opacity:1;transform:translateY(0);pointer-events:all;}
+/* The bar: the recording controls and the playback transport in one panel, with the clip's
+   own room below it. The panel is always here — it holds the record button — and only the
+   clip's room is put away when there is no clip (`.tl-clip`). The clip's state classes live
+   on the panel (`on`, `recording`, `encoding`, `sound-only`), so the transport above and the
+   strip below answer to the same one. */
+.timeline{width:100%;max-width:1160px;flex-shrink:0;background:var(--surface-2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-b);border-radius:12px;margin-bottom:9px;position:relative;transition:border-color .3s;}
+.timeline.recording{border-color:rgba(229,62,62,.25);}
+/* The clip's own room: collapsed to nothing — its inset with it — until there is a clip. */
+.tl-clip{padding:0 16px;max-height:0;overflow:hidden;opacity:0;transition:opacity .35s;}
+.timeline.on .tl-clip{padding-bottom:11px;max-height:280px;opacity:1;}
 .tl-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:8px;flex-wrap:wrap;}
 .tl-left{display:flex;align-items:center;gap:12px;}
 .tl-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.2em;color:var(--text-dim);text-transform:uppercase;}
-.tl-times{display:flex;gap:10px;font-family:var(--font-mono);font-size:11px;}
+.tl-times{display:flex;gap:10px;font-family:var(--font-mono);font-size:11px;flex:0 0 auto;}
 .tl-dur{color:var(--text-dim);}
 #t-cut{color:var(--crimson);}
 
@@ -276,27 +284,31 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .tl-live{display:none;align-items:center;gap:5px;font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--crimson);}
 .tl-live.on{display:inline-flex;}
 .tl-live-dot{width:6px;height:6px;border-radius:50%;background:var(--crimson);box-shadow:0 0 8px var(--crimson-glow);animation:blink 1.4s ease-in-out infinite;}
+/* Rewind and play are put away until there is a clip to play — and while one is being
+   recorded or exported, when there is nothing to play. The record button is not one of
+   them: it is always on the bar. */
+.timeline:not(.on) .transport .tl-play,
+.timeline.recording .tl-play,
+.timeline.encoding .tl-play{display:none;}
+.timeline:not(.on) .tl-times,
 .timeline.recording .tl-times{display:none;}
-.timeline.recording .tl-play{display:none;}
 .timeline.recording .tl-marks{display:none;}
 .timeline.recording .range-playhead{top:0;bottom:0;height:auto;}
 
 /* While the export is being written the timeline shows the playhead travelling
    across the clip, as playback does, with the time left in the header. */
-.timeline.encoding .tl-play{display:none;}
 .timeline.encoding .tl-marks{display:none;}
 .timeline.recording .thumb-frame{background:var(--glass);}
 
 /* ── CONTROLS ── */
-/* One row under the preview: what to record, the record button, then the
-   actions. The recording's duration is not here — it is on the timeline. */
-/* Sources on the left, the record button centred in the row, the actions on the
-   right: three columns, the outer two taking what is left either side. */
-.ctrl{width:100%;max-width:1160px;flex-shrink:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;background:var(--surface-2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-b);border-radius:12px;padding:9px 14px;margin-bottom:9px;position:relative;transition:border-color .3s;}
-.ctrl.recording{border-color:rgba(229,62,62,.25);}
+/* The bar's one row: the sources, the transport (rewind · record · play), the playback
+   readout, and the clip's actions. The panel around it is the timeline's. */
+.ctrl{display:flex;align-items:center;gap:12px;padding:10px 16px;position:relative;}
+/* Rewind and play flank the record button, so recording and playing are one family. */
+.transport{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;}
 
 /* The record sources: what goes into the take. Screen is on by default. */
-.srcs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;}
+.srcs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1 0 auto;}
 .src-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:var(--radius);border:1px solid var(--control-line);background:var(--control);color:var(--control-text);cursor:pointer;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;transition:all .2s;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
 .src-btn svg{flex-shrink:0;pointer-events:none;}
 .src-btn:hover:not(:disabled){background:var(--control-hover);color:var(--text);}
@@ -539,7 +551,7 @@ select.prop-input option,select.pdef-select option{background:var(--bg);color:va
 /* Reset, Import and Export at the end of the row — a two-row grid, so the three buttons sit on one
    line whatever the export size line beneath Export does, and that line hangs under Export's own
    column without moving anything. A hidden New and a hidden Export collapse their cells to nothing. */
-.ctrl-actions{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;align-items:center;justify-items:center;column-gap:7px;row-gap:3px;justify-self:end;}
+.ctrl-actions{display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto;align-items:center;justify-items:center;column-gap:7px;row-gap:3px;flex:1 0 auto;justify-content:flex-end;}
 .ctrl-actions > #file-btn{grid-column:1;grid-row:1;}
 .ctrl-actions > #btn-new{grid-column:2;grid-row:1;}
 .act-btn{padding:7px 16px;border-radius:var(--radius);border:1px solid var(--control-line);background:var(--control);color:var(--control-text);font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;cursor:pointer;transition:all .2s;white-space:nowrap;}

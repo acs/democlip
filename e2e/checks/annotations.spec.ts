@@ -794,10 +794,16 @@ test.describe('on a phone', () => {
     await page.evaluate(async url => (await import(/* @vite-ignore */ url)).playback.hold(0), HOOKS);
     await expect.poll(time).toBeLessThan(0.05);
 
+    // The picture's box is read again at each press: the bar's height moves as the clip's own
+    // room opens and closes, so a box read once aims at where the picture used to be.
+    const previewBox = async () => (await page.locator('#preview').boundingBox())!;
+    const at = async (fx: number, fy: number) => {
+      const p = await previewBox();
+      return { x: p.x + p.width * fx, y: p.y + p.height * fy };
+    };
+
     await page.locator('#annotate-bar .annotate-row[data-kind="arrow"]').click();
-    const preview = (await page.locator('#preview').boundingBox())!;
-    const at = (fx: number, fy: number) => ({ x: preview.x + preview.width * fx, y: preview.y + preview.height * fy });
-    await drag(page, at(0.25, 0.3), at(0.75, 0.6));
+    await drag(page, await at(0.25, 0.3), await at(0.75, 0.6));
     await expect(page.locator('#tl-annots > *')).toHaveCount(1);
     expect(await shown()).toBe(1);
 
@@ -814,14 +820,27 @@ test.describe('on a phone', () => {
         return s ? { x: s.x, y: s.y } : null;
       }, [HOOKS, wanted] as [string, string]);
       expect(spot).not.toBeNull();
-      await page.touchscreen.tap(preview.x + preview.width * spot!.x, preview.y + preview.height * spot!.y);
+      const p = await previewBox();
+      await page.touchscreen.tap(p.x + p.width * spot!.x, p.y + p.height * spot!.y);
       await page.waitForTimeout(120);
     };
 
     // A finger on the arrow's own body picks it up: it is not taken as a press on the × or
     // the copy, which sit just off its middle. It is still the one annotation afterwards.
-    const body = at(0.5, 0.45);
-    await page.touchscreen.tap(body.x, body.y);
+    // The body is the arrow's **own** middle — asked of the model, not assumed from a
+    // fraction of the picture — so the press is on the body wherever the arrow landed.
+    const body = await page.evaluate(async (url) => {
+      const { session, canvas } = await import(/* @vite-ignore */ url);
+      const cv = document.getElementById('preview') as HTMLCanvasElement;
+      const r = cv.getBoundingClientRect();
+      const one = canvas.selectedId ? session.clip.annotations.byId(canvas.selectedId) : null;
+      const g = one ? (one as unknown as { from: { x: number; y: number }; to: { x: number; y: number } }) : null;
+      if (!g) return null;
+      const x = (g.from.x + g.to.x) / 2, y = (g.from.y + g.to.y) / 2;
+      return { x: r.left + r.width * x, y: r.top + r.height * y };
+    }, HOOKS);
+    expect(body).not.toBeNull();
+    await page.touchscreen.tap(body!.x, body!.y);
     await page.waitForTimeout(120);
     expect(await count()).toBe(1);
 

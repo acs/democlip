@@ -128,105 +128,119 @@
     </div>
   </div>
 
-  <!-- CONTROLS: the record sources, the record button, and the actions -->
-  <div class="ctrl" id="ctrl">
-    <div class="srcs" role="group" data-i18n-aria-label="sources.group.aria" aria-label="Record sources">
-      <button class="src-btn" id="screen-btn" type="button" aria-pressed="false" data-i18n-title="sources.screen.title" title="Screen">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
-        </svg>
-        <span class="src-lbl" data-i18n="sources.screen.label">Screen</span>
-        <span class="src-pin"></span>
-      </button>
-      <button class="src-btn" id="webcam-btn" type="button" aria-pressed="false" data-i18n-title="sources.webcam.title" title="Webcam" disabled>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-        </svg>
-        <span class="src-lbl" data-i18n="sources.webcam.label">Webcam</span>
-        <span class="src-pin"></span>
-      </button>
-      <button class="cam-pick-btn" id="cam-pick-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="sources.camera.aria" aria-label="Camera" data-i18n-title="sources.camera.title" title="Camera" hidden>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
-      <button class="src-btn" id="mic-btn" type="button" aria-pressed="false" data-i18n-title="sources.mic.title" title="Microphone" disabled>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
-        </svg>
-        <span class="src-lbl" data-i18n="sources.mic.label">Mic</span>
-        <span class="src-pin"></span>
-      </button>
-      <div class="vu" id="vu" aria-hidden="true"><div class="vu-fill" id="vu-fill"></div></div>
-    </div>
-
-    <div class="rec-cell">
-      <div class="rec-btn-wrap">
-        <div class="ring ring-1"></div>
-        <div class="ring ring-2"></div>
-        <div class="ring ring-3" id="ring-3"></div>
-        <button id="rec-btn" data-i18n-aria-label="record.button.aria" aria-label="Start or stop recording">
-          <div class="rec-btn-core"></div>
-        </button>
-      </div>
-      <span class="rec-btn-lbl" id="rec-lbl" data-i18n="record.button.start">Record</span>
-    </div>
-
-    <div class="ctrl-actions">
-      <!-- Import and Export are the same mark: the tray is the app, at the foot in
-           both, and only the arrow's head turns round — down into the tray for a file
-           coming in, up out of it for the clip going out. -->
-      <button class="act-btn import" id="file-btn" type="button" data-i18n-aria-label="sources.import.aria" aria-label="Import" data-i18n-title="sources.import.title" title="Import a video or sound file (WebM or MP4)">
-        <svg class="act-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-        <span class="act-lbl" data-i18n="sources.import.label">Import</span>
-      </button>
-      <button class="act-btn" id="btn-new" style="display:none" data-i18n="actions.new">New</button>
-      <!-- The clip's size, under the button that writes it: the figure means "the file this clip
-           will export" because the button above it says so, so it carries no label of its own. -->
-      <div class="exp-stack" id="exp-stack" style="display:none">
-        <button class="act-btn export" id="btn-exp" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="export.button.aria" aria-label="Export">
-          <svg class="act-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 8l5-5 5 5"/><path d="M12 15V3"/></svg>
-          <span class="act-lbl" data-i18n="export.button.label">Export ▾</span>
-        </button>
-        <span class="exp-size" id="t-size" data-i18n-title="export.size.title" title="The size of the file this clip will export">—</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- TIMELINE -->
+  <!-- THE BAR: the recording controls and the playback transport, one panel. The record
+       button sits at the centre of the transport — rewind · record · play — so recording and
+       playing read as one family; the clip's strip and lane are below, and they are put away
+       when there is no clip. The panel carries the clip's state classes (`on`, `recording`),
+       so the transport and the strip answer to the same one. -->
   <div class="timeline" id="timeline">
-    <div class="tl-header">
-      <div class="tl-left">
+    <div class="ctrl" id="ctrl">
+      <div class="srcs" role="group" data-i18n-aria-label="sources.group.aria" aria-label="Record sources">
+        <button class="src-btn" id="screen-btn" type="button" aria-pressed="false" data-i18n-title="sources.screen.title" title="Screen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+          </svg>
+          <span class="src-lbl" data-i18n="sources.screen.label">Screen</span>
+          <span class="src-pin"></span>
+        </button>
+        <button class="src-btn" id="webcam-btn" type="button" aria-pressed="false" data-i18n-title="sources.webcam.title" title="Webcam" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+          </svg>
+          <span class="src-lbl" data-i18n="sources.webcam.label">Webcam</span>
+          <span class="src-pin"></span>
+        </button>
+        <button class="cam-pick-btn" id="cam-pick-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="sources.camera.aria" aria-label="Camera" data-i18n-title="sources.camera.title" title="Camera" hidden>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <button class="src-btn" id="mic-btn" type="button" aria-pressed="false" data-i18n-title="sources.mic.title" title="Microphone" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+          <span class="src-lbl" data-i18n="sources.mic.label">Mic</span>
+          <span class="src-pin"></span>
+        </button>
+        <div class="vu" id="vu" aria-hidden="true"><div class="vu-fill" id="vu-fill"></div></div>
+      </div>
+
+      <!-- The transport: rewind and play flank the record button, so recording and playing are
+           one family rather than a row and a playback bar. Rewind and play are put away until
+           there is a clip to play; the record button is always here. -->
+      <div class="transport">
         <button class="tl-play" id="rew-btn" data-i18n-aria-label="timeline.rewind.aria" aria-label="Rewind" data-i18n-title="timeline.rewind.title" title="Play the clip backwards"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5v14L5 12z"/></svg></button>
+
+        <div class="rec-cell">
+          <div class="rec-btn-wrap">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3" id="ring-3"></div>
+            <button id="rec-btn" data-i18n-aria-label="record.button.aria" aria-label="Start or stop recording">
+              <div class="rec-btn-core"></div>
+            </button>
+          </div>
+          <span class="rec-btn-lbl" id="rec-lbl" data-i18n="record.button.start">Record</span>
+        </div>
+
         <button class="tl-play" id="play-btn" data-i18n-aria-label="timeline.play.aria" aria-label="Play" data-i18n-title="timeline.play.title" title="Play / pause"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
-        <span class="tl-label" id="tl-label" data-i18n="timeline.label">Timeline</span>
-        <span class="tl-live" id="t-live" aria-hidden="true"><span class="tl-live-dot"></span>REC <span id="t-live-time">00:00</span></span>
-        <span class="tl-cut" id="t-cut-wrap">
-          <span id="t-cut"></span>
-          <button class="tl-act undo" id="cut-undo" data-i18n-title="timeline.undo.title" title="Put the last change back" data-i18n-aria-label="timeline.undo.aria" aria-label="Put the last change back">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-5"/></svg>
+      </div>
+
+      <div class="tl-times" id="t-labels">
+        <span class="tl-now-wrap"><span data-i18n="timeline.now">NOW</span> <span id="t-now">0.00s</span></span>
+        <span class="tl-dur">·</span>
+        <span class="tl-dur"><span id="t-clip">0.00s</span></span>
+      </div>
+
+      <div class="ctrl-actions">
+        <!-- Import and Export are the same mark: the tray is the app, at the foot in
+             both, and only the arrow's head turns round — down into the tray for a file
+             coming in, up out of it for the clip going out. -->
+        <button class="act-btn import" id="file-btn" type="button" data-i18n-aria-label="sources.import.aria" aria-label="Import" data-i18n-title="sources.import.title" title="Import a video or sound file (WebM or MP4)">
+          <svg class="act-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          <span class="act-lbl" data-i18n="sources.import.label">Import</span>
+        </button>
+        <button class="act-btn" id="btn-new" style="display:none" data-i18n="actions.new">New</button>
+        <!-- The clip's size, under the button that writes it: the figure means "the file this clip
+             will export" because the button above it says so, so it carries no label of its own. -->
+        <div class="exp-stack" id="exp-stack" style="display:none">
+          <button class="act-btn export" id="btn-exp" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="export.button.aria" aria-label="Export">
+            <svg class="act-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 8l5-5 5 5"/><path d="M12 15V3"/></svg>
+            <span class="act-lbl" data-i18n="export.button.label">Export ▾</span>
           </button>
-        </span>
-        <div class="tl-times" id="t-labels">
-          <span class="tl-now-wrap"><span data-i18n="timeline.now">NOW</span> <span id="t-now">0.00s</span></span>
-          <span class="tl-dur">·</span>
-          <span class="tl-dur"><span id="t-clip">0.00s</span></span>
+          <span class="exp-size" id="t-size" data-i18n-title="export.size.title" title="The size of the file this clip will export">—</span>
         </div>
       </div>
     </div>
-    <div class="tl-track">
-      <div class="thumb-strip" id="thumbs"></div>
-      <canvas class="wave-strip" id="waveform" style="display:none"></canvas>
-      <div class="range-wrap">
-        <div class="range-bg"></div>
-        <div class="range-playhead" id="playhead"></div>
+
+    <!-- The clip's own room on the bar: put away until there is a clip, and closed up when the
+         session ends. The collapse is here, so the bar above it never moves. -->
+    <div class="tl-clip">
+      <div class="tl-header">
+        <div class="tl-left">
+          <span class="tl-label" id="tl-label" data-i18n="timeline.label">Timeline</span>
+          <span class="tl-live" id="t-live" aria-hidden="true"><span class="tl-live-dot"></span>REC <span id="t-live-time">00:00</span></span>
+          <span class="tl-cut" id="t-cut-wrap">
+            <span id="t-cut"></span>
+            <button class="tl-act undo" id="cut-undo" data-i18n-title="timeline.undo.title" title="Put the last change back" data-i18n-aria-label="timeline.undo.aria" aria-label="Put the last change back">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-5"/></svg>
+            </button>
+          </span>
+        </div>
       </div>
-      <div class="tl-marks" id="tl-marks"></div>
-      <div class="tl-annots" id="tl-annots"></div>
-      <div class="tl-card" id="tl-card" hidden><span class="tl-card-lbl" data-i18n="timeline.card" data-i18n-title="timeline.card.title" title="The logo and title card at the head of the clip — it plays, but it cannot be cut or annotated">Logo &amp; title</span></div>
-      <div class="tl-card tl-outro" id="tl-outro" hidden><span class="tl-card-lbl" data-i18n="timeline.outroCard" data-i18n-title="timeline.outroCard.title" title="The logo and date card at the end of the clip — it plays, but it cannot be cut or annotated">Logo &amp; date</span></div>
+      <div class="tl-track">
+        <div class="thumb-strip" id="thumbs"></div>
+        <canvas class="wave-strip" id="waveform" style="display:none"></canvas>
+        <div class="range-wrap">
+          <div class="range-bg"></div>
+          <div class="range-playhead" id="playhead"></div>
+        </div>
+        <div class="tl-marks" id="tl-marks"></div>
+        <div class="tl-annots" id="tl-annots"></div>
+        <div class="tl-card" id="tl-card" hidden><span class="tl-card-lbl" data-i18n="timeline.card" data-i18n-title="timeline.card.title" title="The logo and title card at the head of the clip — it plays, but it cannot be cut or annotated">Logo &amp; title</span></div>
+        <div class="tl-card tl-outro" id="tl-outro" hidden><span class="tl-card-lbl" data-i18n="timeline.outroCard" data-i18n-title="timeline.outroCard.title" title="The logo and date card at the end of the clip — it plays, but it cannot be cut or annotated">Logo &amp; date</span></div>
+      </div>
     </div>
   </div>
-
   </div>
 
 <!-- HELP MODAL — the brief tutorial; its text lives in src/ui/shell/help-steps.html
