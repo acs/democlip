@@ -8,7 +8,10 @@
 export default {
   app: {
     url: 'http://127.0.0.1:5173',
-    command: ['npm', 'run', 'dev'],
+    // The harness drives a plain-http loopback dev server: `npm run dev` serves
+    // HTTPS now (a self-signed certificate the recording browser does not trust),
+    // and `dev:http` is the app's own loopback-http server.
+    command: ['npm', 'run', 'dev:http'],
     cwd: '..',
   },
   flowsDir: 'flows',

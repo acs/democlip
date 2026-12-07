@@ -13,6 +13,11 @@ steps:
     caption: Import it — the clip opens in the review.
   - action: waitFor
     selector: '#props-btn'
+  # The record sources (the capture panel) are shown when a session begins, so the
+  # preview opens with them over it. The review is what matters now, so close them.
+  - action: click
+    selector: '#capture-close'
+    hold: 400
   # The recording opens on Graditone's home screen and the score loads before the
   # first note, so its lead-in is silent. Step the playhead into the music (Shift+→
   # steps a whole second) before annotating.
