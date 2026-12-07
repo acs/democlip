@@ -9,36 +9,40 @@
 // drawing is baked into the recording and the raw frame is never written down. That is
 // also why it is the private option — what leaves the browser is the drawing alone.
 //
-// It is drawn by one GPU pass per frame: an edge-preserving (bilateral) blur flattens
-// the picture into patches while the eyes, mouth and outline stay sharp, the colour is
-// posterised, and a Sobel edge over the flattened luma inks the outlines. Because the
-// look is applied to the pixels of every frame, an expression — a blink, a smile, a
-// turn of the head — is carried through with no face model and no tracking.
+// The drawing is made to **obscure**, not to flatter: the camera is first flattened
+// into a small picture — a face becomes a handful of broad patches — and only then is
+// the line drawn over it, so the detail that says *which* face is gone before a stroke
+// is laid. On the flattened picture a posterised colour is flat regions, the luma is
+// Sobel-edged into an outline, and the two are combined. Because the look is applied to
+// the pixels of every frame, an expression — a blink, a smile, a turn of the head — is
+// carried through with no face model and no tracking.
 
 /** The looks the app draws. A look from a later build is refused, not kept. */
 export type WebcamLook = 'none' | 'cartoon';
 
+// The short side, in pixels, of the picture the camera is flattened into before it is
+// drawn. This is the obfuscation: at about an eighth of a 720p frame a face is a shape
+// and not a likeness, and the drawing that follows can only put back what is in it. A
+// larger number keeps more of the face; a smaller one hides more.
+const LOOK_SIDE = 96;
+// How far the Sobel and the flattening reach, in flattened pixels.
+const KERNEL = 2;
 // Posterise to this many levels per channel: the flat cel look.
-const LEVELS = 4;
+const LEVELS = 3;
 // How hard the bilateral filter holds an edge: a small difference in luma is smoothed
-// away, a large one is left alone. This is what flattens a face into patches while the
-// eyes, mouth and outline stay sharp.
+// away, a large one is left alone.
 const EDGE_KEEP = 9;
 // The Sobel response — the luminance change per pixel — that counts as a line, and how
 // sharply one is inked. The floor matters more than the gain: without it a *smooth*
-// gradient (a cheek, a wall) has a small but constant response, so the whole picture was
-// washed with a grey ink and a face came out shadowed. With the floor, only a jump worth
-// drawing is inked, and the rest is left as flat colour.
+// gradient (a cheek, a wall) has a small but constant response, so the whole picture is
+// washed with a grey ink and a face comes out shadowed. With the floor, only a jump
+// worth drawing is inked, and the rest is left as flat colour.
 const EDGE_FLOOR = 0.035;
 const EDGE_GAIN = 22;
 // The least a line may darken a pixel to. An edge that painted the whole way to the ink
-// turned a face into a shading of black — a drawn line reads better light, so the ink is
+// turns a face into a shading of black — a drawn line reads better light, so the ink is
 // laid at four fifths.
 const EDGE_INK = 0.8;
-// The smoothing radius, in source pixels: at least this, and otherwise a share of the
-// shorter side, so a 480p face and a 1080p face are flattened by the same amount.
-const MIN_RADIUS = 2;
-const RADIUS_PER_PIXEL = 1 / 160;
 // The colour of an ink line — a soft grey-blue, not a black, so it reads as a drawn line
 // over the flat colour rather than a shadow.
 const INK = 'vec3(0.14, 0.14, 0.18)';
@@ -137,7 +141,7 @@ function compile(gl: WebGLRenderingContext, type: number, source: string): WebGL
   return shader;
 }
 
-/** The look's GPU program, or null when this browser has no WebGL to draw it with. */
+/** The look's GPU program, or throws when this browser cannot compile one. */
 function buildProgram(gl: WebGLRenderingContext): WebGLProgram {
   const program = gl.createProgram();
   if (!program) throw new Error('DemoClip: could not create a program');
@@ -157,13 +161,16 @@ function buildProgram(gl: WebGLRenderingContext): WebGLProgram {
 }
 
 /**
- * One looked webcam stream: the raw camera drawn through the shader into a canvas, and
- * that canvas as a stream. The app reads the looked stream everywhere — the preview,
- * the live strip and the compositor — so what is recorded is what is shown, and the raw
- * frame exists only between the camera and this canvas.
+ * One looked webcam stream: the raw camera flattened into a small canvas and drawn from
+ * it through the shader into the output canvas, and that canvas as a stream. The app
+ * reads the looked stream everywhere — the preview, the live strip and the compositor —
+ * so what is recorded is what is shown, and the raw frame exists only between the camera
+ * and this canvas.
  */
 export class WebcamLookStream {
   private readonly canvas: HTMLCanvasElement;
+  private readonly small: HTMLCanvasElement;
+  private readonly smallCtx: CanvasRenderingContext2D | null;
   private readonly video: HTMLVideoElement;
   private readonly output: MediaStream;
   private readonly gl: WebGLRenderingContext | null;
@@ -177,6 +184,15 @@ export class WebcamLookStream {
     this.canvas = document.createElement('canvas');
     this.canvas.width = Math.max(2, Math.round(width));
     this.canvas.height = Math.max(2, Math.round(height));
+
+    // The picture the shader draws from is a small one, so a face reaches it as a few
+    // broad patches and the likeness is already gone. The output stays the camera's own
+    // size, so the take keeps its size and the flattening is the drawing, not the frame.
+    this.small = document.createElement('canvas');
+    this.small.width = 2;
+    this.small.height = 2;
+    this.smallCtx = this.small.getContext('2d');
+    if (this.smallCtx) this.smallCtx.imageSmoothingQuality = 'high';
 
     // WebGL draws the look; a browser without it gets a flat, high-contrast pass from
     // the 2D context instead, so the look is never a silent no-op.
@@ -198,8 +214,8 @@ export class WebcamLookStream {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      // The video's rows run top to bottom; flipping at upload makes v=0 the picture's
-      // own bottom, so the drawn frame is upright.
+      // The picture's rows run top to bottom; flipping at upload makes v=0 its own
+      // bottom, so the drawn frame is upright.
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
       for (const name of ['uTex', 'uTexel', 'uRadius', 'uEdgeKeep', 'uLevels', 'uEdge']) {
@@ -244,40 +260,50 @@ export class WebcamLookStream {
     if (this.gl && this.program) this.gl.deleteProgram(this.program);
   }
 
+  /** The output is the camera's size; the picture drawn from is the small, flattened one. */
   private fitTo(width: number, height: number): void {
     if (!(width > 0) || !(height > 0)) return;
-    if (this.canvas.width === width && this.canvas.height === height) return;
-    this.canvas.width = width;
-    this.canvas.height = height;
+    if (this.canvas.width !== width || this.canvas.height !== height) {
+      this.canvas.width = width;
+      this.canvas.height = height;
+    }
+    const scale = Math.min(1, LOOK_SIDE / Math.min(width, height));
+    const smallWidth = Math.max(2, Math.round(width * scale));
+    const smallHeight = Math.max(2, Math.round(height * scale));
+    if (this.small.width !== smallWidth || this.small.height !== smallHeight) {
+      this.small.width = smallWidth;
+      this.small.height = smallHeight;
+    }
   }
 
   private draw(): void {
     const { videoWidth: width, videoHeight: height } = this.video;
     if (this.video.readyState < 2 || !(width > 0) || !(height > 0)) return;
     this.fitTo(width, height);
-    if (this.gl && this.program && this.texture) this.drawGl(width, height);
+    // Flatten first: the small picture is all the shader — and so the drawing — will
+    // ever see, and the browser's own downscale is the blur that hides the likeness.
+    this.smallCtx?.drawImage(this.video, 0, 0, this.small.width, this.small.height);
+    if (this.gl && this.program && this.texture) this.drawGl();
     else if (this.ctx) this.draw2d();
   }
 
-  private drawGl(width: number, height: number): void {
+  private drawGl(): void {
     const gl = this.gl as WebGLRenderingContext;
     gl.useProgram(this.program);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.video);
-    const radius = Math.max(MIN_RADIUS, Math.round(Math.min(width, height) * RADIUS_PER_PIXEL));
-    gl.uniform2f(this.uniforms.get('uTexel') ?? null, radius / width, radius / height);
-    gl.uniform1f(this.uniforms.get('uRadius') ?? null, radius);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.small);
+    gl.uniform2f(this.uniforms.get('uTexel') ?? null, KERNEL / this.small.width, KERNEL / this.small.height);
+    gl.uniform1f(this.uniforms.get('uRadius') ?? null, KERNEL);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
   private draw2d(): void {
     const ctx = this.ctx as CanvasRenderingContext2D;
-    const { width, height } = this.canvas;
     ctx.save();
-    ctx.filter = 'blur(2px) saturate(1.7) contrast(1.5) brightness(1.06)';
-    ctx.drawImage(this.video, 0, 0, width, height);
+    ctx.filter = 'saturate(1.4) contrast(1.25) brightness(1.04)';
+    ctx.drawImage(this.small, 0, 0, this.canvas.width, this.canvas.height);
     ctx.restore();
   }
 }

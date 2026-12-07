@@ -32,7 +32,7 @@ https://github.com/user-attachments/assets/ec77d4d0-093c-4c6e-b705-95cf0afea35b
 The headline capabilities; the **[full list is in docs/FEATURES.md](docs/FEATURES.md)**.
 
 - **Screen, webcam and mic** — record a screen, window or tab with its audio, the camera, the microphone, or any combination of them — **the microphone on its own records a sound-only clip**
-- **A cartoon webcam** — draw the camera as a flat, inked cartoon, so a recording can be made without showing your real face. The look is baked into the take as it records, so the plain frame is never written down — the drawing *is* the recording
+- **A cartoon webcam** — draw the camera as a flat, inked cartoon, so a recording can be made without showing your real face. It obscures before it draws: the camera is flattened into a small picture first, so a face reaches the drawing as a few broad patches and the detail that says *which* face is gone. The look is baked into the take as it records, so the plain frame is never written down — the drawing *is* the recording
 - **Nothing captured until you ask** — every source starts off, so the app never opens a screen picker on its own
 - **Region crop** — drag a box over the preview to record just part of the screen, and click to reset
 - **Timeline cutting** — click twice to select a section, cut it out with the scissors, and undo it
