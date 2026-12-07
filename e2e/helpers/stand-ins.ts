@@ -133,9 +133,10 @@ export interface StandInCameraOptions {
    */
   topOut?: { width: number; height: number };
   /**
-   * Answer with a **smooth gradient** instead of a real device, at the size given. A
+   * Answer with a **smooth grey ramp** instead of a real device, at the size given. A
    * flat colour says nothing about a drawing, so the look's own check needs a picture
-   * with many colours: flattened, it is a few bands; plain, it is a full ramp.
+   * with a full range: flattened, it is a few bands; plain, it is the whole ramp. Grey,
+   * so the picture's own brightness can be read from it as well as its colours.
    */
   gradient?: { width: number; height: number };
 }
@@ -169,9 +170,8 @@ export async function installStandInCamera(page: Page, options: StandInCameraOpt
         const context = canvas.getContext('2d');
         if (context) {
           const ramp = context.createLinearGradient(0, 0, width, 0);
-          ramp.addColorStop(0, '#ff0000');
-          ramp.addColorStop(0.5, '#00ff00');
-          ramp.addColorStop(1, '#0000ff');
+          ramp.addColorStop(0, '#000000');
+          ramp.addColorStop(1, '#ffffff');
           context.fillStyle = ramp;
           context.fillRect(0, 0, width, height);
         }

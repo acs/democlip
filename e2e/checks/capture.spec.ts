@@ -84,6 +84,22 @@ const previewColours = (page: Page): Promise<number> =>
     return seen.size;
   });
 
+/** The mean brightness of the preview's middle line, 0..255 — how dark the drawing is. */
+const previewLuma = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const cv = document.getElementById('preview') as HTMLCanvasElement;
+    const context = cv.getContext('2d');
+    if (!context || !(cv.width > 0)) return 0;
+    const x0 = Math.floor(cv.width * 0.2);
+    const width = Math.max(1, Math.floor(cv.width * 0.6));
+    const { data } = context.getImageData(x0, Math.floor(cv.height / 2), width, 1);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    }
+    return data.length ? sum / (data.length / 4) : 0;
+  });
+
 test('the capture asks for the cursor, the frame rate and the focus, forces no pane, and reports a silent share', async ({ page }) => {
   await page.addInitScript(watchFocus);
   await installStandInShare(page);
@@ -813,13 +829,21 @@ test('the cartoon look draws the camera as flat, inked patches, and is off to be
   // The plain picture is the camera's own: a full ramp reaches the preview.
   await expect.poll(() => previewColours(page), { timeout: 10_000 }).toBeGreaterThan(60);
   const plain = await previewColours(page);
+  const plainLuma = await previewLuma(page);
 
   // The look on: the same picture, flattened into bands and outlined.
   await page.locator('#cartoon-btn').click();
   await expect(page.locator('#cartoon-btn')).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => previewColours(page), { timeout: 10_000 }).toBeLessThan(plain / 2);
   const cartoon = await previewColours(page);
+  const cartoonLuma = await previewLuma(page);
   expect(cartoon).toBeGreaterThan(0);
+  // A drawing, not a shadow of the picture. The ink now falls only on a real edge — a
+  // floor under the Sobel keeps it off the smooth shading — and the flat colour is
+  // lifted, so the looked picture comes out a touch *brighter* than the one it was made
+  // from. Before, the ink washed the smooth gradients and the drawing read darker than
+  // the picture, which is the "scary" this pins.
+  expect(cartoonLuma).toBeGreaterThan(plainLuma * 1.02);
 
   // ...and off again puts the camera's own picture back.
   await page.locator('#cartoon-btn').click();

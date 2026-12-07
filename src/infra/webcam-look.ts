@@ -24,14 +24,28 @@ const LEVELS = 4;
 // away, a large one is left alone. This is what flattens a face into patches while the
 // eyes, mouth and outline stay sharp.
 const EDGE_KEEP = 9;
-// How strongly the Sobel response inks a line.
-const EDGE_GAIN = 3.2;
+// The Sobel response — the luminance change per pixel — that counts as a line, and how
+// sharply one is inked. The floor matters more than the gain: without it a *smooth*
+// gradient (a cheek, a wall) has a small but constant response, so the whole picture was
+// washed with a grey ink and a face came out shadowed. With the floor, only a jump worth
+// drawing is inked, and the rest is left as flat colour.
+const EDGE_FLOOR = 0.035;
+const EDGE_GAIN = 22;
+// The least a line may darken a pixel to. An edge that painted the whole way to the ink
+// turned a face into a shading of black — a drawn line reads better light, so the ink is
+// laid at four fifths.
+const EDGE_INK = 0.8;
 // The smoothing radius, in source pixels: at least this, and otherwise a share of the
 // shorter side, so a 480p face and a 1080p face are flattened by the same amount.
 const MIN_RADIUS = 2;
 const RADIUS_PER_PIXEL = 1 / 160;
-// The unlit colour of an ink line, a little off-black so it reads beside the flat colour.
-const INK = 'vec3(0.05, 0.05, 0.08)';
+// The colour of an ink line — a soft grey-blue, not a black, so it reads as a drawn line
+// over the flat colour rather than a shadow.
+const INK = 'vec3(0.14, 0.14, 0.18)';
+// The flat colour is lifted before it is drawn, so the drawing comes out about as bright
+// as the picture it is made from. A little under one lifts the mid-tones and leaves the
+// darkest patch — and the ink — alone.
+const LIFT = 0.9;
 
 const VERTEX = `
 attribute vec2 aPos;
@@ -50,6 +64,7 @@ precision mediump float;
 varying vec2 vUv;
 uniform sampler2D uTex;
 uniform vec2 uTexel;
+uniform float uRadius;
 uniform float uEdgeKeep;
 uniform float uLevels;
 uniform float uEdge;
@@ -89,18 +104,24 @@ void main() {
   float wsum = w0 + w1 + w2 + w3 + w4 + w5 + w6 + w7 + w8;
   vec3 smooth = (s0*w0 + s1*w1 + s2*w2 + s3*w3 + s4*w4 + s5*w5 + s6*w6 + s7*w7 + s8*w8) / wsum;
 
-  // Sobel over the flattened luma: the ink outline, taken from the smoothed picture so
-  // it is a clean line rather than every wrinkle of a noisy frame.
+  // Sobel over the samples, a radius apart: the ink line. The response is divided by the
+  // spacing the samples were taken at, so it is the luminance change per pixel whatever
+  // the radius — and only a change over the floor is a line.
   float gx = -l0 - 2.0 * l3 - l6 + l2 + 2.0 * l5 + l8;
   float gy = -l0 - 2.0 * l1 - l2 + l6 + 2.0 * l7 + l8;
-  float edge = clamp(length(vec2(gx, gy)) * uEdge, 0.0, 1.0);
+  float e = length(vec2(gx, gy)) / (8.0 * uRadius);
+  float edge = clamp((e - ${EDGE_FLOOR}) * uEdge, 0.0, 1.0);
 
-  // Flatten the colour, then let it out a little, so the patches read as paint.
+  // Flatten the colour, then let it out a little, so the patches read as paint; lift it
+  // so the drawing comes out about as bright as the picture, not a shade of it.
   vec3 cel = floor(smooth * uLevels + 0.5) / uLevels;
   float g = luma(cel);
   cel = mix(vec3(g), cel, 1.35);
+  cel = pow(cel, vec3(${LIFT}));
 
-  gl_FragColor = vec4(mix(cel, ${INK}, edge), 1.0);
+  // ...and the line is a soft grey at four fifths, so an edge is a stroke of ink rather
+  // than a hole into black.
+  gl_FragColor = vec4(mix(cel, ${INK}, edge * ${EDGE_INK}), 1.0);
 }`;
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
@@ -181,7 +202,7 @@ export class WebcamLookStream {
       // own bottom, so the drawn frame is upright.
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
-      for (const name of ['uTex', 'uTexel', 'uEdgeKeep', 'uLevels', 'uEdge']) {
+      for (const name of ['uTex', 'uTexel', 'uRadius', 'uEdgeKeep', 'uLevels', 'uEdge']) {
         this.uniforms.set(name, gl.getUniformLocation(this.program, name));
       }
       gl.useProgram(this.program);
@@ -247,6 +268,7 @@ export class WebcamLookStream {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.video);
     const radius = Math.max(MIN_RADIUS, Math.round(Math.min(width, height) * RADIUS_PER_PIXEL));
     gl.uniform2f(this.uniforms.get('uTexel') ?? null, radius / width, radius / height);
+    gl.uniform1f(this.uniforms.get('uRadius') ?? null, radius);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
