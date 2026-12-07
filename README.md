@@ -23,7 +23,7 @@ No installation. No recording server. Just open DemoClip and start creating.
 
 A minute of DemoClip importing, annotating, cutting, playing and exporting a clip — recorded with DemoClip itself:
 
-https://github.com/user-attachments/assets/ec77d4d0-093c-4c6e-b705-95cf0afea35b
+https://github.com/user-attachments/assets/d57f4be9-abed-46c1-8788-160c2735d9a7
 
 ---
 

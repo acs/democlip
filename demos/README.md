@@ -20,7 +20,8 @@ Two flows:
 - **`demo-clip-tour`** — the studio, the light/dark switch, the quick reference,
   the projects and the profiles.
 - **`demo-clip-workflow`** — imports the caption-free Graditone recording
-  `../web/public/samples/play-a-score-raw.mp4`, points an arrow at the score, cuts
+  `../web/public/samples/play-a-score-raw.mp4`, closes the record sources the
+  session opens with, points an arrow at the score, cuts
   the clip's silent lead-in, plays it, and shows the properties/branding and the
   YouTube dialog. It finishes a real Graditone clip so the demo shows what
   DemoClip is for: finishing someone else's recording. The file is Graditone's
