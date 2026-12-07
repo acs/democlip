@@ -132,6 +132,12 @@ export interface StandInCameraOptions {
    * check can see what a plain camera does with it.
    */
   topOut?: { width: number; height: number };
+  /**
+   * Answer with a **smooth gradient** instead of a real device, at the size given. A
+   * flat colour says nothing about a drawing, so the look's own check needs a picture
+   * with many colours: flattened, it is a few bands; plain, it is a full ramp.
+   */
+  gradient?: { width: number; height: number };
 }
 
 interface AskedCameraWindow extends AskedWindow {
@@ -155,6 +161,22 @@ export async function installStandInCamera(page: Page, options: StandInCameraOpt
     media.getUserMedia = async (constraints: MediaStreamConstraints = {}) => {
       if (!constraints.video) return real(constraints);       // the microphone is the browser's
       (window as unknown as AskedCameraWindow).__e2eWebcamFor = constraints;
+      if (opts.gradient) {
+        const { width, height } = opts.gradient;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (context) {
+          const ramp = context.createLinearGradient(0, 0, width, 0);
+          ramp.addColorStop(0, '#ff0000');
+          ramp.addColorStop(0.5, '#00ff00');
+          ramp.addColorStop(1, '#0000ff');
+          context.fillStyle = ramp;
+          context.fillRect(0, 0, width, height);
+        }
+        return canvas.captureStream(30);
+      }
       const topOut = opts.topOut;
       if (!topOut) return real(constraints);
 

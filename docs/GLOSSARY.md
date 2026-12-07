@@ -25,6 +25,7 @@ beside it.
 | **clip** | all the takes, in order, plus what was cut out. What everything else asks what to show and what to export | `Clip`, the aggregate |
 | **take repository** | where a clip's takes come from, and the only owner of their object URLs | `TakeRepository` (the port), `InMemoryTakeRepository` |
 | **record source** | what a take is made of: the shared **screen**, the **webcam** and the **microphone**. Three independent toggles, **all off at start** — nothing is captured until one is pressed — chosen in the **capture panel** the record button opens. A take needs a source: a picture — the screen, or the webcam when the screen is off — or the microphone alone, which makes a **sound-only** take. With the screen off nothing reaches for a share | the source buttons (`#screen-btn`, `#webcam-btn`, `#mic-btn`) |
+| **webcam look** | how the **webcam** picture is drawn before it is recorded: the plain camera, or the **cartoon** — a flat, inked drawing of the person, so the face is not shown as itself. It is part of the **capture**, not of the clip: the webcam is drawn into the take as it records, so the look is baked into the picture and the raw frame is never written down. Chosen beside the camera, like the crop, and a take already made keeps the look it was made with | `WebcamLook` (`src/infra/webcam-look.ts`), `capture.setLook()` |
 | **capture panel** | the small surface that holds the **record sources** and the microphone's level meter, floating above the bar. It is **shown when a session begins** — so there is something to choose from at the start — and the record button brings it back if it has been closed: the first press shows it, the **second starts the take**. It is put away the moment the take starts, and closes on Escape or its own **Close**. It is view state, not model: whether a source is on is the **record source** set's | `ui/recording/capture-panel.ts` |
 | **sound-only** | a take, or a whole clip, of sound and no picture: the microphone is the only source. Its review is the **waveform** where the strip would be; its export is a **sound file** (`audio/webm` or `audio/mp4`, with no video track); and a video service refuses it. A clip may hold sound-only takes and picture takes, with black over the sound-only stretches of a video file | `SourceSet.soundOnly`, `Clip.hasPicture()`, `Clip.keepsPicture()`, `ExportPlan.soundOnly` |
 | **join** | the seam where one take ends and the next begins — where the sound fades and the picture dissolves | `FADE_S`, `DISSOLVE_S` |
@@ -32,6 +33,12 @@ beside it.
 | **take file** | a media file chosen to import — a video, or a **sound-only** file — WebM or MP4, the two containers the export reads back, which is why they are the only two taken | `TakeFile` (`src/domain/clip/TakeFile.ts`) |
 
 A clip's length is **the sum of its takes** — derived, never a field beside them.
+
+A **webcam look** is applied to the camera picture as it is captured, so it is not a
+property of the take but part of the picture the take holds — the plain frame is never
+written down, which is what makes it the private option as well as a style. A take is
+never re-encoded, so nothing after the fact could redraw a face out of it: the look is
+the capture's, and a take already made keeps the one it was made with.
 
 A take arrives one of two ways: a press of Record (**record source**) makes one, or a
 file is **imported**. An import is not a fourth source — a source is a live device, and

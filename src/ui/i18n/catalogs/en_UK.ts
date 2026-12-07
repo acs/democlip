@@ -41,6 +41,8 @@ export const en_UK = {
   'sources.webcam.title': 'Webcam',
   'sources.camera.aria': 'Camera',
   'sources.camera.title': 'Camera',
+  'sources.cartoon.aria': 'Cartoon webcam',
+  'sources.cartoon.title': 'Draw the webcam as a cartoon, so your face is not shown as itself',
   'sources.mic.label': 'Mic',
   'sources.mic.title': 'Microphone',
   'record.button.aria': 'Record — choose a source, then start or stop',
@@ -174,7 +176,7 @@ export const en_UK = {
   'guide.choose.title': '1. Choose what to record',
   'guide.choose.intro': 'Nothing is captured until you turn a source on. The sources live in the panel above the bar: it is open when a session begins, and the red button brings it back if you close it. Screen and Webcam are toggles that carry on in the recording; turning the screen off lets the share go, and nothing reaches for the screen again until you turn it back on.',
   'guide.choose.screen': 'Press <strong>Screen</strong> to pick a screen, window or tab (full screen is preselected) and tick <strong>Share tab audio</strong> / <strong>Share system audio</strong> for sound — the browser decides whether that box is there and whether it starts ticked, so it is worth a look every time.',
-  'guide.choose.webcam': '<strong>Webcam</strong> gives a camera bubble over the screen — or the whole picture on its own when the screen is off. If the device has more than one camera, a picker beside <strong>Webcam</strong> chooses which one.',
+  'guide.choose.webcam': '<strong>Webcam</strong> gives a camera bubble over the screen — or the whole picture on its own when the screen is off. If the device has more than one camera, a picker beside <strong>Webcam</strong> chooses which one, and the smiley beside it draws the camera as a cartoon, so you can record without showing your face as itself.',
   'guide.choose.mic': '<strong>Mic</strong> adds your voice: its level shows in the little meter and is mixed with the tab audio, and on its own it records a <strong>sound-only</strong> clip — no picture at all, reviewed as a waveform. Webcam and Mic are greyed out if there is no device, and all three are out while a take is being set up or records.',
   'guide.choose.import': 'Press <strong>Import</strong> to bring a <strong>WebM or MP4</strong> file already on your machine in as a take — a video, or a sound-only file — it joins the clip to cut and export like a recording, and nothing is re-recorded.',
   'guide.choose.editing': 'A clip that left through <strong>Export ▾ → WebM for editing</strong> left a <strong>.json</strong> beside the video: choose both at once and the annotations come back with the clip.',
@@ -207,7 +209,7 @@ export const en_UK = {
 
   // The in-app help panel's steps (src/ui/shell/help-steps.html)
   'help.step.choose.title': 'Choose what to record',
-  'help.step.choose.desc': 'Nothing is captured until you turn a source on. The <strong>capture panel</strong> above the bar is open when a session begins, with <strong>Screen</strong>, <strong>Webcam</strong> and <strong>Mic</strong> to choose from — the red button brings it back if you close it. <strong>Screen</strong> picks a screen, window or tab (full screen is preselected) with or without audio if available. <strong>Webcam</strong> gives a camera bubble over the screen — or the whole picture on its own when the screen is off. <strong>Mic</strong> adds your voice: its level shows in the little meter and is mixed with the tab audio, and on its own it records a <strong>sound-only</strong> clip, with no picture. Press <strong>Import</strong> to bring a WebM or MP4 file — a video, or a sound file — already on your machine.',
+  'help.step.choose.desc': 'Nothing is captured until you turn a source on. The <strong>capture panel</strong> above the bar is open when a session begins, with <strong>Screen</strong>, <strong>Webcam</strong> and <strong>Mic</strong> to choose from — the red button brings it back if you close it. <strong>Screen</strong> picks a screen, window or tab (full screen is preselected) with or without audio if available. <strong>Webcam</strong> gives a camera bubble over the screen — or the whole picture on its own when the screen is off; the smiley beside it draws the camera as a cartoon, so you can record without showing your face as itself. <strong>Mic</strong> adds your voice: its level shows in the little meter and is mixed with the tab audio, and on its own it records a <strong>sound-only</strong> clip, with no picture. Press <strong>Import</strong> to bring a WebM or MP4 file — a video, or a sound file — already on your machine.',
   'help.step.record.title': 'Hit record',
   'help.step.record.desc': 'With a source on, press the red button to start recording — it starts at once. Press again to stop. Press it once more after a recording and the new take is added to the end of the clip, so you can join several recordings. In the Timeline you will see the pictures and sound as they are captured.',
   'help.step.cut.title': 'Stop and cut',

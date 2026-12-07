@@ -37,7 +37,7 @@ import { startNewSession } from './ui/lifecycle/new-session-flow.js';
 import { playback, initPlaybackKeys } from './ui/clip/playback.js';
 import { waveform } from './ui/clip/waveform.js';
 import { initRegion } from './ui/recording/region.js';
-import { initWebcam, toggleWebcam, switchWebcam } from './ui/recording/webcam.js';
+import { initWebcam, toggleWebcam, switchWebcam, toggleLook } from './ui/recording/webcam.js';
 import { cameraMenu } from './ui/recording/camera-menu.js';
 import { initMic, toggleMic } from './ui/recording/mic.js';
 import { initSourceButtons, setScreenAvailable } from './ui/recording/source-buttons.js';
@@ -198,6 +198,9 @@ function init(): void {
   el.webcamBtn.addEventListener('click', async () => { await toggleWebcam(); syncSources(); });
   el.camPickBtn.addEventListener('click', () => cameraMenu.toggle());
   cameraMenu.init(async deviceId => { await switchWebcam(deviceId); syncSources(); });
+  // The camera's look is the webcam's own setting, so it is offered beside the camera
+  // itself and only means anything while the camera is on.
+  el.cartoonBtn.addEventListener('click', () => toggleLook());
   initWebcam();
   capture.onEnded(onScreenEnded);
 

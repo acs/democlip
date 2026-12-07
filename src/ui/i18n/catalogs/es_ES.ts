@@ -38,6 +38,8 @@ export const es_ES: Record<TranslationKey, string> = {
   'sources.webcam.title': 'Cámara',
   'sources.camera.aria': 'Cámara',
   'sources.camera.title': 'Cámara',
+  'sources.cartoon.aria': 'Cámara en cómic',
+  'sources.cartoon.title': 'Dibuja la cámara como un cómic, para que tu cara no se muestre tal cual',
   'sources.mic.label': 'Micrófono',
   'sources.mic.title': 'Micrófono',
   'record.button.aria': 'Grabar — elige una fuente y luego inicia o detén',
@@ -171,7 +173,7 @@ export const es_ES: Record<TranslationKey, string> = {
   'guide.choose.title': '1. Elige qué grabar',
   'guide.choose.intro': 'Nada se captura hasta que actives una fuente. Las fuentes están en el panel sobre la barra: está abierto cuando empieza una sesión, y el botón rojo lo recupera si lo cierras. Pantalla y Cámara son interruptores que siguen en la grabación; apagar la pantalla suelta la compartición, y nada vuelve a pedir la pantalla hasta que la vuelvas a activar.',
   'guide.choose.screen': 'Pulsa <strong>Pantalla</strong> para elegir una pantalla, ventana o pestaña (la pantalla completa viene preseleccionada) y marca <strong>Compartir audio de la pestaña</strong> / <strong>Compartir audio del sistema</strong> para el sonido: el navegador decide si esa casilla está y si empieza marcada, así que merece un vistazo cada vez.',
-  'guide.choose.webcam': '<strong>Cámara</strong> pone una burbuja de cámara sobre la pantalla — o toda la imagen por sí sola cuando la pantalla está apagada. Si el dispositivo tiene más de una cámara, un selector junto a <strong>Cámara</strong> elige cuál.',
+  'guide.choose.webcam': '<strong>Cámara</strong> pone una burbuja de cámara sobre la pantalla — o toda la imagen por sí sola cuando la pantalla está apagada. Si el dispositivo tiene más de una cámara, un selector junto a <strong>Cámara</strong> elige cuál, y la carita de al lado dibuja la cámara como un cómic, para grabar sin mostrar tu cara tal cual.',
   'guide.choose.mic': '<strong>Micrófono</strong> añade tu voz: su nivel se ve en el pequeño medidor y se mezcla con el audio de la pestaña, y por sí solo graba un clip <strong>solo de sonido</strong> — sin imagen alguna, revisado como una forma de onda. Cámara y Micrófono aparecen atenuados si no hay dispositivo, y los tres quedan fuera mientras se prepara o se graba una toma.',
   'guide.choose.import': 'Pulsa <strong>Importar</strong> para traer un archivo <strong>WebM o MP4</strong> que ya tengas en tu equipo como una toma — un vídeo, o un archivo solo de sonido: se une al clip para cortarlo y exportarlo como una grabación, y nada se vuelve a grabar.',
   'guide.choose.editing': 'Un clip que salió por <strong>Exportar ▾ → WebM para editar</strong> dejó un <strong>.json</strong> junto al vídeo: elige ambos a la vez y las anotaciones vuelven con el clip.',
@@ -204,7 +206,7 @@ export const es_ES: Record<TranslationKey, string> = {
 
   // The in-app help panel's steps (src/ui/shell/help-steps.html)
   'help.step.choose.title': 'Elige qué grabar',
-  'help.step.choose.desc': 'Nada se captura hasta que actives una fuente. El <strong>panel de captura</strong> sobre la barra está abierto cuando empieza una sesión, con <strong>Pantalla</strong>, <strong>Cámara</strong> y <strong>Micrófono</strong> para elegir — el botón rojo lo recupera si lo cierras. <strong>Pantalla</strong> elige una pantalla, ventana o pestaña (la pantalla completa viene preseleccionada) con o sin audio si está disponible. <strong>Cámara</strong> pone una burbuja de cámara sobre la pantalla — o toda la imagen por sí sola cuando la pantalla está apagada. <strong>Micrófono</strong> añade tu voz: su nivel se ve en el pequeño medidor y se mezcla con el audio de la pestaña, y por sí solo graba un clip <strong>solo de sonido</strong>, sin imagen. Pulsa <strong>Importar</strong> para traer un archivo WebM o MP4 — un vídeo, o un archivo de sonido — que ya tengas en tu equipo.',
+  'help.step.choose.desc': 'Nada se captura hasta que actives una fuente. El <strong>panel de captura</strong> sobre la barra está abierto cuando empieza una sesión, con <strong>Pantalla</strong>, <strong>Cámara</strong> y <strong>Micrófono</strong> para elegir — el botón rojo lo recupera si lo cierras. <strong>Pantalla</strong> elige una pantalla, ventana o pestaña (la pantalla completa viene preseleccionada) con o sin audio si está disponible. <strong>Cámara</strong> pone una burbuja de cámara sobre la pantalla — o toda la imagen por sí sola cuando la pantalla está apagada; la carita de al lado dibuja la cámara como un cómic, para grabar sin mostrar tu cara tal cual. <strong>Micrófono</strong> añade tu voz: su nivel se ve en el pequeño medidor y se mezcla con el audio de la pestaña, y por sí solo graba un clip <strong>solo de sonido</strong>, sin imagen. Pulsa <strong>Importar</strong> para traer un archivo WebM o MP4 — un vídeo, o un archivo de sonido — que ya tengas en tu equipo.',
   'help.step.record.title': 'Pulsa grabar',
   'help.step.record.desc': 'Con una fuente activada, pulsa el botón rojo para empezar a grabar: empieza al instante. Púlsalo otra vez para parar. Púlsalo una vez más tras una grabación y la nueva toma se añade al final del clip, para que puedas unir varias grabaciones. En la línea de tiempo verás las imágenes y el sonido según se capturan.',
   'help.step.cut.title': 'Detén y corta',

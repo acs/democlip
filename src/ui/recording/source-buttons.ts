@@ -46,6 +46,11 @@ export function refreshSourceButtons(): void {
     : 'Screen capture is not available in this browser — record the webcam instead';
   el.webcamBtn.disabled = off || !sources.camera;
   el.camPickBtn.disabled = off;
+  // The cartoon look is the camera's, and only means anything while the camera is on.
+  const cartoon = capture.currentLook() === 'cartoon';
+  el.cartoonBtn.disabled = off || !capture.sources.webcam;
+  el.cartoonBtn.classList.toggle('active', cartoon);
+  el.cartoonBtn.setAttribute('aria-pressed', cartoon ? 'true' : 'false');
   el.micBtn.disabled = off || !sources.mic;
   // Import is not a source toggle but it writes a take into the clip, so it is
   // held out of the way exactly while one is being set up or records.

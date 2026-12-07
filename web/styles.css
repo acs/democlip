@@ -387,6 +387,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 .cam-pick-btn:active:not(:disabled){transform:scale(.97);}
 .cam-pick-btn:disabled{opacity:.35;cursor:not-allowed;}
 .cam-pick-btn[aria-expanded="true"]{background:var(--control-hover);color:var(--text);}
+/* The camera's look, on: the same lit state a chosen source wears, so a look that is
+   applied is as visible as a source that is on. */
+.cam-pick-btn[aria-pressed="true"]{background:var(--control-hover);color:var(--text);border-color:rgba(229,62,62,.6);}
 .cam-pick-btn[hidden]{display:none;}
 
 /* The camera menu — a small popover above the caret, styled like the Export

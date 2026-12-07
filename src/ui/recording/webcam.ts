@@ -11,12 +11,13 @@
 
 import { capture } from '../../infra/capture.js';
 import { WebcamBubble } from '../../domain/capture/WebcamBubble.js';
+import type { WebcamLook } from '../../infra/webcam-look.js';
 import { currentPhase } from '../../state.js';
 import { t } from '../i18n/index.js';
 import { el, toast } from '../dom.js';
 import { cameraOptions, shouldShowPicker } from './camera-list.js';
 import { cameraMenu } from './camera-menu.js';
-import { setCameraPresent } from './source-buttons.js';
+import { setCameraPresent, refreshSourceButtons } from './source-buttons.js';
 
 let cameras: MediaDeviceInfo[] = [];
 let selectedId: string | null = null;
@@ -75,7 +76,7 @@ async function startWebcam(): Promise<void> {
     const stream = await capture.startWebcam(wanted);
     el.wcv.srcObject = stream;
     await el.wcv.play();
-    selectedId = stream.getVideoTracks()[0]?.getSettings().deviceId ?? wanted ?? null;
+    selectedId = capture.currentDeviceId() ?? wanted ?? null;
     el.webcamBtn.classList.add('active');
     el.webcamBtn.setAttribute('aria-pressed', 'true');
     await detectWebcam();                       // labels are only readable after permission
@@ -116,6 +117,20 @@ export function stopWebcam(): void {
   el.webcamBtn.classList.remove('active');
   el.webcamBtn.setAttribute('aria-pressed', 'false');
   renderCameras();
+}
+
+/**
+ * Turn the camera's look on or off. The looked picture is a **stream** of its own, so
+ * the element is handed the new one and started again; the preview and the next take
+ * both follow, because the look is applied where the camera is drawn and not where a
+ * take is read. A take already made keeps the look it was made with.
+ */
+export function toggleLook(): void {
+  const next: WebcamLook = capture.currentLook() === 'cartoon' ? 'none' : 'cartoon';
+  capture.setLook(next);
+  el.wcv.srcObject = capture.currentWebcam();
+  void el.wcv.play().catch(() => {});
+  refreshSourceButtons();
 }
 
 // The camera chosen last, if it is still present. The first start has none, so
