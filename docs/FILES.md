@@ -79,6 +79,7 @@ democlip/
 │   │                       #   RecordingStorePort, ProjectStorePort, the capture and export ones
 │   ├── infra/            # Browser boundary adapters
 │   │   ├── capture.ts      # Screen, webcam and microphone over getDisplayMedia/getUserMedia
+│   │   ├── webcam-look.ts  # The webcam drawn as a cartoon: one GPU pass per frame
 │   │   ├── clock.ts        # performance.now + setTimeout, behind ClockPort
 │   │   ├── compositor.ts   # The crop canvas and the audio mixer, behind CompositorPort
 │   │   ├── take-recorder.ts # MediaRecorder, behind TakeRecorderPort

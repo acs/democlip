@@ -132,6 +132,14 @@ export interface StandInCameraOptions {
    * check can see what a plain camera does with it.
    */
   topOut?: { width: number; height: number };
+  /**
+   * Answer with a **grey ramp under a fine chequer** instead of a real device, at the
+   * size given. A flat colour says nothing about a drawing, so the look's own check
+   * needs a picture with a full range *and* fine detail: flattened, the ramp is a few
+   * bands and the chequer is gone; plain, both are there. Grey, so the picture's own
+   * brightness can be read from it as well as its colours.
+   */
+  gradient?: { width: number; height: number };
 }
 
 interface AskedCameraWindow extends AskedWindow {
@@ -155,6 +163,30 @@ export async function installStandInCamera(page: Page, options: StandInCameraOpt
     media.getUserMedia = async (constraints: MediaStreamConstraints = {}) => {
       if (!constraints.video) return real(constraints);       // the microphone is the browser's
       (window as unknown as AskedCameraWindow).__e2eWebcamFor = constraints;
+      if (opts.gradient) {
+        const { width, height } = opts.gradient;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (context) {
+          const frame = context.createImageData(width, height);
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              const i = (y * width + x) * 4;
+              const ramp = (255 * x) / Math.max(1, width - 1);
+              const chequer = (((x >> 1) + (y >> 1)) & 1) === 0 ? 34 : -34;
+              const v = Math.max(0, Math.min(255, Math.round(ramp + chequer)));
+              frame.data[i] = v;
+              frame.data[i + 1] = v;
+              frame.data[i + 2] = v;
+              frame.data[i + 3] = 255;
+            }
+          }
+          context.putImageData(frame, 0, 0);
+        }
+        return canvas.captureStream(30);
+      }
       const topOut = opts.topOut;
       if (!topOut) return real(constraints);
 

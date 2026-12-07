@@ -8,6 +8,7 @@ import type { WebcamPort } from '../application/ports/WebcamPort.js';
 import type { MicrophonePort } from '../application/ports/MicrophonePort.js';
 import { SourceSet } from '../domain/capture/SourceSet.js';
 import { CropRegion } from '../domain/capture/CropRegion.js';
+import { WebcamLookStream, type WebcamLook } from './webcam-look.js';
 
 export type ScreenCapture = CaptureSession;
 
@@ -54,7 +55,12 @@ function webcamVideo(deviceId?: string): MediaTrackConstraints {
 
 export class CaptureAdapter implements CapturePort {
   private screenCapture: CaptureSession | null = null;
+  /** The camera's own stream, and the looked one the app reads when a look is on. */
+  private rawWebcam: MediaStream | null = null;
+  private lookStream: WebcamLookStream | null = null;
   private webcamStream: MediaStream | null = null;
+  private webcamDeviceId: string | null = null;
+  private look: WebcamLook = 'none';
   private micStream: MediaStream | null = null;
   private endedListeners = new Set<() => void>();
 
@@ -134,36 +140,27 @@ export class CaptureAdapter implements CapturePort {
   }
 
   async startWebcam(deviceId?: string): Promise<MediaStream> {
-    const stream = await navigator.mediaDevices.getUserMedia({
+    const raw = await navigator.mediaDevices.getUserMedia({
       video: webcamVideo(deviceId),
       audio: false,
     });
-    this.webcamStream = stream;
-    this.sources = this.sources.withWebcam(true);
-    const settings = stream.getVideoTracks()[0]?.getSettings();
-    this.width = settings?.width ?? this.width;
-    this.height = settings?.height ?? this.height;
-    return stream;
+    this.adoptWebcam(raw);
+    return this.webcamStream as MediaStream;
   }
 
   // A phone's camera hardware can only be open once, so the old stream is stopped
   // before the chosen one opens. If the new camera cannot be read, the previous
   // one is opened again so the preview is not left dead.
   async switchWebcam(deviceId: string): Promise<MediaStream> {
-    const previousId = this.webcamStream?.getVideoTracks()[0]?.getSettings().deviceId;
-    this.webcamStream?.getTracks().forEach(track => track.stop());
-    this.webcamStream = null;
+    const previousId = this.webcamDeviceId;
+    this.releaseWebcam();
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const raw = await navigator.mediaDevices.getUserMedia({
         video: webcamVideo(deviceId),
         audio: false,
       });
-      this.webcamStream = stream;
-      this.sources = this.sources.withWebcam(true);
-      const settings = stream.getVideoTracks()[0]?.getSettings();
-      this.width = settings?.width ?? this.width;
-      this.height = settings?.height ?? this.height;
-      return stream;
+      this.adoptWebcam(raw);
+      return this.webcamStream as MediaStream;
     } catch (error) {
       if (previousId) {
         try {
@@ -171,16 +168,12 @@ export class CaptureAdapter implements CapturePort {
             video: webcamVideo(previousId),
             audio: false,
           });
-          this.webcamStream = restored;
-          this.sources = this.sources.withWebcam(true);
-          const settings = restored.getVideoTracks()[0]?.getSettings();
-          this.width = settings?.width ?? this.width;
-          this.height = settings?.height ?? this.height;
+          this.adoptWebcam(restored);
         } catch {
           // The previous camera is gone too; leave the source stopped.
         }
       }
-      if (!this.webcamStream) this.sources = this.sources.withWebcam(false);
+      if (!this.rawWebcam) this.sources = this.sources.withWebcam(false);
       throw error;
     }
   }
@@ -189,10 +182,77 @@ export class CaptureAdapter implements CapturePort {
     return this.webcamStream;
   }
 
+  /** The device the camera is really on, for the camera picker. */
+  currentDeviceId(): string | null {
+    return this.webcamDeviceId;
+  }
+
+  /** The look the camera is drawn with: `none` is the plain picture. */
+  currentLook(): WebcamLook {
+    return this.look;
+  }
+
+  /**
+   * Draw the camera with another look. It is applied to the stream the app holds, so
+   * the preview and the next take both change at once; a take already recorded is
+   * untouched, because the look was part of its picture.
+   */
+  setLook(look: WebcamLook): void {
+    if (this.look === look) return;
+    this.look = look;
+    if (this.rawWebcam) this.applyLook();
+  }
+
   stopWebcam(): void {
-    this.webcamStream?.getTracks().forEach(track => track.stop());
-    this.webcamStream = null;
+    this.releaseWebcam();
     this.sources = this.sources.withWebcam(false);
+  }
+
+  /** Take up a camera's raw stream, recording what it says about itself. */
+  private adoptWebcam(raw: MediaStream): void {
+    this.releaseWebcam();
+    this.rawWebcam = raw;
+    const settings = raw.getVideoTracks()[0]?.getSettings();
+    this.webcamDeviceId = settings?.deviceId ?? null;
+    this.width = settings?.width ?? this.width;
+    this.height = settings?.height ?? this.height;
+    this.sources = this.sources.withWebcam(true);
+    this.applyLook();
+  }
+
+  /** Let go of the camera and the looked stream drawn from it. */
+  private releaseWebcam(): void {
+    this.lookStream?.stop();
+    this.lookStream = null;
+    this.rawWebcam?.getTracks().forEach(track => track.stop());
+    this.rawWebcam = null;
+    this.webcamStream = null;
+    this.webcamDeviceId = null;
+  }
+
+  /**
+   * What the app reads as the camera: the raw picture for `none`, or the raw picture
+   * drawn through the look. The look is a browser drawing, so it lives here, at the
+   * boundary, and everything above sees one stream either way.
+   */
+  private applyLook(): void {
+    this.lookStream?.stop();
+    this.lookStream = null;
+    if (!this.rawWebcam) {
+      this.webcamStream = null;
+      return;
+    }
+    if (this.look === 'none') {
+      this.webcamStream = this.rawWebcam;
+      return;
+    }
+    const settings = this.rawWebcam.getVideoTracks()[0]?.getSettings();
+    this.lookStream = new WebcamLookStream(
+      this.rawWebcam,
+      settings?.width ?? this.width ?? 1280,
+      settings?.height ?? this.height ?? 720,
+    );
+    this.webcamStream = this.lookStream.stream;
   }
 
   async startMic(): Promise<MediaStream> {

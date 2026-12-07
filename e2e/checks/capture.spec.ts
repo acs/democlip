@@ -67,6 +67,53 @@ const takeSize = (page: Page): Promise<{ width: number; height: number } | null>
     return { width: video.videoWidth, height: video.videoHeight };
   }, HOOKS);
 
+/** How many distinct colours sit along the preview's middle line — a picture's own
+ *  "flatness". A smooth gradient is a full ramp; a posterised drawing is a few bands. */
+const previewColours = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const cv = document.getElementById('preview') as HTMLCanvasElement;
+    const context = cv.getContext('2d');
+    if (!context || !(cv.width > 0)) return 0;
+    const x0 = Math.floor(cv.width * 0.2);
+    const width = Math.max(1, Math.floor(cv.width * 0.6));
+    const { data } = context.getImageData(x0, Math.floor(cv.height / 2), width, 1);
+    const seen = new Set<number>();
+    for (let i = 0; i < data.length; i += 4) {
+      seen.add((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
+    }
+    return seen.size;
+  });
+
+/** The mean brightness of the preview's middle line, 0..255 — how dark the drawing is. */
+const previewLuma = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const cv = document.getElementById('preview') as HTMLCanvasElement;
+    const context = cv.getContext('2d');
+    if (!context || !(cv.width > 0)) return 0;
+    const x0 = Math.floor(cv.width * 0.2);
+    const width = Math.max(1, Math.floor(cv.width * 0.6));
+    const { data } = context.getImageData(x0, Math.floor(cv.height / 2), width, 1);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    }
+    return data.length ? sum / (data.length / 4) : 0;
+  });
+
+/** How much the preview's middle line changes from one pixel to the next: its fine detail. */
+const previewBusyness = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const cv = document.getElementById('preview') as HTMLCanvasElement;
+    const context = cv.getContext('2d');
+    if (!context || !(cv.width > 2)) return 0;
+    const x0 = Math.floor(cv.width * 0.2);
+    const width = Math.max(2, Math.floor(cv.width * 0.6));
+    const { data } = context.getImageData(x0, Math.floor(cv.height / 2), width, 1);
+    let sum = 0;
+    for (let i = 4; i < data.length; i += 4) sum += Math.abs(data[i] - data[i - 4]);
+    return sum / (data.length / 4 - 1);
+  });
+
 test('the capture asks for the cursor, the frame rate and the focus, forces no pane, and reports a silent share', async ({ page }) => {
   await page.addInitScript(watchFocus);
   await installStandInShare(page);
@@ -774,4 +821,51 @@ test('the capture panel opens with a session, Record starts the take, and the ne
   await page.locator('#btn-new').click();
   await expect(page.locator('#capture-panel')).toBeVisible();
   await expect(page.locator('#rec-btn')).toHaveAttribute('aria-expanded', 'true');
+});
+
+// The camera's look: the plain picture, or a cartoon drawing of the person, so their
+// face is not shown as itself. It is drawn where the camera is, so the same look is on
+// the preview, the live strip and the recording — and it is the capture's, not the
+// clip's, because the webcam is baked into a take as it records.
+test('the cartoon look draws the camera as flat, inked patches, and is off to begin with', async ({ page }) => {
+  await installStandInCamera(page, { gradient: { width: 480, height: 270 } });
+  const app = boot(page);
+  await app.goto();
+
+  // The look is the camera's, so it is out until the camera is on.
+  await expect(page.locator('#cartoon-btn')).toBeDisabled();
+  await app.sources();
+  await expect(page.locator('#cartoon-btn')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#webcam-btn').click();
+  await expect(page.locator('#webcam-btn')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#cartoon-btn')).toBeEnabled();
+
+  // The plain picture is the camera's own: a full ramp under fine detail reaches the preview.
+  await expect.poll(() => previewColours(page), { timeout: 10_000 }).toBeGreaterThan(60);
+  const plain = await previewColours(page);
+  const plainLuma = await previewLuma(page);
+  const plainBusy = await previewBusyness(page);
+
+  // The look on: the same picture, flattened into bands and outlined.
+  await page.locator('#cartoon-btn').click();
+  await expect(page.locator('#cartoon-btn')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => previewColours(page), { timeout: 10_000 }).toBeLessThan(plain / 2);
+  const cartoon = await previewColours(page);
+  const cartoonLuma = await previewLuma(page);
+  const cartoonBusy = await previewBusyness(page);
+  expect(cartoon).toBeGreaterThan(0);
+  // The flattening is the obfuscation: a face reaches the drawing as a few broad patches,
+  // so the fine detail of the picture is gone and what is left cannot say *which* face.
+  expect(cartoonBusy).toBeLessThan(plainBusy / 2);
+  // A drawing, not a shadow of the picture. The ink now falls only on a real edge — a
+  // floor under the Sobel keeps it off the smooth shading — and the flat colour is
+  // lifted, so the looked picture comes out a touch *brighter* than the one it was made
+  // from. Before, the ink washed the smooth gradients and the drawing read darker than
+  // the picture, which is the "scary" this pins.
+  expect(cartoonLuma).toBeGreaterThan(plainLuma * 1.02);
+
+  // ...and off again puts the camera's own picture back.
+  await page.locator('#cartoon-btn').click();
+  await expect(page.locator('#cartoon-btn')).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => previewColours(page), { timeout: 10_000 }).toBeGreaterThan(plain / 2);
 });
