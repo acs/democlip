@@ -27,6 +27,7 @@ interface AgentSurface {
   readonly version: string;
   describe(): ClipDescription;
   sources(): { screen: boolean; webcam: boolean; microphone: boolean };
+  newClip(): Promise<Result>;
   readonly takes: { start(): Result; stop(): Promise<Result<{ take: TakeSummary }>> };
   readonly edit: {
     cut(from: number, to: number): Result;
@@ -62,6 +63,11 @@ type Result<T = Record<string, never>> = ({ ok: true } & T) | { ok: false; reaso
   the browser's picker, which needs the person's activation, so the server delivers that
   one press as a real input event (D2). Turning one off is the app's own toggle and may be
   called here;
+- **`newClip` is the app's own New** — the same flow the button runs — so the recording it
+  became stays finished in its project and the clip in front of the person is cleared. It is
+  how a hand-off starts from a clean clip rather than appending to one left open, and it
+  refuses while the app is busy (a take in flight, a share being asked for, the clip being
+  written) rather than half-starting, one step at a time;
 - **nothing reaches outside the clip**: no code evaluation, no page scripting, no file
   system, no network. The surface's methods are the whole of it (FR-015);
 - **the version is the app's**, read from the build, so the server can refuse a page it

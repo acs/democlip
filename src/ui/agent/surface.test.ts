@@ -72,6 +72,7 @@ describe('the gate', () => {
       version: '1.2.3',
       describe: () => describeClip(clipOf()),
       sources: () => ({ screen: false, webcam: false, microphone: false }),
+      newClip: async () => ({ ok: true }),
       takes: { start: () => ({ ok: true }), stop: async () => ({ ok: false, reason: 'none' }) },
       edit: {
         cut: () => ({ ok: true, removed: 0 }),
@@ -106,7 +107,7 @@ describe('the gate', () => {
       },
     });
     expect(surface.version).toBe('1.2.3');
-    expect(Object.keys(surface).sort()).toEqual(['describe', 'edit', 'out', 'profiles', 'projects', 'sources', 'takes', 'version', 'view']);
+    expect(Object.keys(surface).sort()).toEqual(['describe', 'edit', 'newClip', 'out', 'profiles', 'projects', 'sources', 'takes', 'version', 'view']);
   });
 });
 

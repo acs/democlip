@@ -372,3 +372,23 @@ test('a source press carries the activation the picker needs, and an export thro
   expect(duration).toBeGreaterThan(2);
   expect(duration).toBeLessThan(4);
 });
+
+test('new_clip starts over — the clip is cleared, the app’s own New behind it', async ({ page }) => {
+  // A clip is open in the review, with a take and an edit on it.
+  await reviewed(page);
+  await call(page, 'edit.annotate', 'arrow', { span: { s: 0.1, e: 0.9 }, ...arrowPoints(0.3, 0.4, 0.7, 0.6) });
+  const before = await call<{ takes: unknown[]; annotations: unknown[] }>(page, 'describe');
+  expect(before.takes).toHaveLength(1);
+  expect(before.annotations.length).toBeGreaterThan(0);
+
+  // The app's own New: the clip in front of the person is cleared.
+  expect(await call<{ ok: boolean }>(page, 'newClip')).toEqual({ ok: true });
+  const after = await call<{ length: number; takes: unknown[]; annotations: unknown[] }>(page, 'describe');
+  expect(after.length).toBe(0);
+  expect(after.takes).toEqual([]);
+  expect(after.annotations).toEqual([]);
+
+  // What a person sees: the review's own controls are put away — no Export, no clip settings.
+  await expect(page.locator('#exp-stack')).toBeHidden();
+  await expect(page.locator('#props-btn')).toBeHidden();
+});

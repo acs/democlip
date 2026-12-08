@@ -4,6 +4,7 @@ import { el, setStatus, toast } from './ui/dom.js';
 import { t } from './ui/i18n/index.js';
 import { initVersion, appVersion } from './ui/shell/version.js';
 import { agentAskedFor, createAgentSurface } from './ui/agent/surface.js';
+import { createStarter } from './ui/agent/session.js';
 import { describeClip } from './ui/agent/describe.js';
 import { createEditor } from './ui/agent/edit.js';
 import { makeAnnotation } from './ui/agent/make.js';
@@ -251,6 +252,7 @@ function init(): void {
       profiles: createAgentProfiles(),
       describe: () => describeClip(session.clip, controlling),
       sources: () => recording.sources(),
+      newClip: createStarter({ start: startNewSession }, currentPhase).newClip,
       takes: createTakes(session.clip, recording),
       edit: createEditor(session.clip, makeAnnotation, controlling),
       view: createViewer(playback, currentPhase, () => session.clip.total()),
