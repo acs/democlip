@@ -1,38 +1,69 @@
 # DemoClip demos
 
-These are DemoClip's own demo flows. They are driven by the project-agnostic
-demo harness in the Graditone repository — Playwright records the app, and
-DemoClip itself imports, brands and exports the clip.
+DemoClip's own demo videos. They are driven by **[flowclip](https://github.com/acs/flowclip)**
+(`@democlip/flowclip`): Playwright drives the app through a described flow and records video
+and real audio, and DemoClip itself imports, brands and exports the clip. A flow is data — the
+same YAML that produces the video also *is* the description of the flow.
 
-Run from the Graditone checkout:
+## Run it
 
 ```bash
-cd <graditone>/demos
-DEMO_CONFIG=~/devel/democlip/demos/demo.config.ts node src/run.ts demo-clip-tour
+cd demos
+npm install                      # flowclip, and nothing else to install by hand
+
+npm run demo demo-clip-tour      # one demo (English is the default)
+npm run demo demo-clip-workflow
+npm run demo:all                 # every demo
+npm run demo:list                # the catalog
+npm run demo:check               # tools, the app and its audio — check before a run
 ```
 
-`demo.config.ts` starts DemoClip's dev server on `127.0.0.1:5173` when nothing
-answers, sets `postprocess: democlip` and brands the clip with the DemoClip
-logo. Outputs land in `demos/out/` (ignored).
+flowclip needs **ffmpeg** on `PATH`, a **working audio output device** (Chromium's Web Audio
+clock drives the recording — without one the clip is silent), and a **DemoClip build** for the
+finishing step. It takes the newest one it can find (a local `~/devel/democlip/dist`, or the
+build in an npx-cached `democlip-mcp`); name one outright with `DEMOCLIP_APP=/path/to/dist`.
 
-Two flows:
+`demo.config.ts` names the app: it starts DemoClip's own loopback-http dev server
+(`npm run dev:http`) on `127.0.0.1:5173` when nothing answers, refuses a page that is not
+DemoClip (`app.expect`), and has flowclip brand each clip with the DemoClip logo. Every path in
+it is relative to that file.
 
-- **`demo-clip-tour`** — the studio, the light/dark switch, the quick reference,
-  the projects and the profiles.
-- **`demo-clip-workflow`** — imports the caption-free Graditone recording
-  `../web/public/samples/play-a-score-raw.mp4`, closes the record sources the
-  session opens with, points an arrow at the score, cuts
-  the clip's silent lead-in, plays it, and shows the properties/branding and the
-  YouTube dialog. It finishes a real Graditone clip so the demo shows what
-  DemoClip is for: finishing someone else's recording. The file is Graditone's
-  `play-a-score` capture, re-encoded to a small H.264/AAC file — the raw,
-  caption-free one, not Graditone's finished `play-a-score.mp4`, whose captions
-  and branding are already drawn into the picture. It lives **with the app**
-  (`web/public/samples/`), served beside it, so one copy both travels with a fresh
-  clone and is the sample DemoClip preloads into the Default project (README →
-  Features → *A sample to start from*).
-- Playing the clip is what gives the demo its **sound**. The review only routes a
-  clip's audio through Web Audio — the same graph the demo harness records — while
-  it is playing a boosted clip, so a flow that never presses play records silence.
-  That is why the workflow cuts the lead-in and then plays: the music lands in the
-  demo.
+Outputs land in `demos/out/` (ignored — never committed): the muxed `<id>.webm`, the finished
+`<id>.mp4` from DemoClip, and the editable pair in `out/edit/` (the same clip, caption-free,
+with a `.democlip.json` sidecar holding its annotations). The flow YAML is the artifact to
+commit — `out/` never is; re-run the flow to rebuild the video.
+
+## The demos
+
+- **`demo-clip-workflow`** — **the main demo video**, and the clip shown on the project's
+  front page. It imports the caption-free Graditone recording
+  `../web/public/samples/play-a-score-raw.mp4`, closes the record sources the session opens
+  with, points an arrow at the score, cuts the clip's silent lead-in, plays it, and shows the
+  properties/branding and the YouTube dialog. It finishes a real Graditone clip, so the demo
+  shows what DemoClip is for: finishing someone else's recording. **Playing the clip is what
+  gives the demo its sound** — a flow that never presses play records silence.
+- **`demo-clip-tour`** — the studio, the light/dark switch, the quick reference, the projects
+  and the profiles. **Silent by design**: it never plays a clip, and the review only routes a
+  clip's audio through Web Audio while a clip is playing.
+
+The recording lives **with the app** (`web/public/samples/play-a-score-raw.mp4`), served beside
+it, so one copy both travels with a fresh clone and is the sample DemoClip preloads into the
+Default project. It is Graditone's `play-a-score` capture re-encoded to a small H.264/AAC file
+— the raw, caption-free one, not Graditone's finished `play-a-score.mp4`, whose captions and
+branding are already drawn into the picture.
+
+## Writing a flow
+
+A flow lives at `flows/<category>/<id>.<lang>.yaml`; both demos are under `flows/tour/`, in
+English (`demo-clip-tour.en.yaml`, `demo-clip-workflow.en.yaml`). Steps are `click`, `clickAt`,
+`drag`, `fill`, `select`, `setInputFiles`, `waitFor`, `waitForFunction`, `press`, `evaluate`,
+`goto`, plus `caption`/`hold` modifiers.
+
+A `caption` is **not** drawn into the recording: each becomes a DemoClip **text annotation**
+over its step's stretch, so it can be moved, reworded or restyled in DemoClip afterwards — the
+capture itself stays annotation-free, and only the exported clip carries them. A flow's
+`democlip` block may also brand the clip and add annotations, and `actionCues: true` marks every
+action with an arrow and a sound. The full reference is flowclip's own README.
+
+To keep the runner current, bump the `@democlip/flowclip` version in `package.json` — the
+package is where the engine lives, and this project is one of its clients.

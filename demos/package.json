@@ -1,0 +1,19 @@
+{
+  "name": "democlip-demos",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "DemoClip's own demo videos — flows for flowclip (@democlip/flowclip)",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "demo": "flowclip --config demo.config.ts",
+    "demo:all": "flowclip --config demo.config.ts --all",
+    "demo:list": "flowclip --config demo.config.ts --list",
+    "demo:check": "flowclip --config demo.config.ts --check"
+  },
+  "devDependencies": {
+    "@democlip/flowclip": "^0.1.2"
+  }
+}
