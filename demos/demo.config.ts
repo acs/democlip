@@ -1,18 +1,20 @@
 /**
- * DemoClip's own demos, driven by the Graditone demo harness.
+ * DemoClip's own demos, driven by flowclip (the published `@democlip/flowclip`).
  *
- * The harness lives in the Graditone repo; run it from there with
- *   DEMO_CONFIG=~/devel/democlip/demos/demo.config.ts node src/run.ts <id>
- * Every path here is relative to this file.
+ * Run them from this directory with `npm run demo <id>` (see README.md); flowclip
+ * resolves every path here relative to this file.
  */
 export default {
   app: {
     url: 'http://127.0.0.1:5173',
-    // The harness drives a plain-http loopback dev server: `npm run dev` serves
+    // flowclip starts the app here when nothing answers. `npm run dev` serves
     // HTTPS now (a self-signed certificate the recording browser does not trust),
     // and `dev:http` is the app's own loopback-http server.
     command: ['npm', 'run', 'dev:http'],
     cwd: '..',
+    // Tell the app apart from any other server on the port: flowclip refuses a
+    // page that is not DemoClip rather than driving it and failing on a selector.
+    expect: { title: 'DemoClip' },
   },
   flowsDir: 'flows',
   outDir: 'out',
