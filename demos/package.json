@@ -14,9 +14,10 @@
     "demo:check": "flowclip --config demo.config.ts --check",
     "demo:walk": "flowclip --config demo.config.ts --dry",
     "demo:record": "DEMO_SKIP_DEMOCLIP=1 flowclip --config demo.config.ts",
-    "demo:fast": "DEMO_NO_EDITABLE=1 DEMOCLIP_HEADLESS=1 flowclip --config demo.config.ts"
+    "demo:fast": "DEMO_NO_EDITABLE=1 DEMOCLIP_HEADLESS=1 flowclip --config demo.config.ts",
+    "demo:finish": "flowclip --config demo.config.ts --finish"
   },
   "devDependencies": {
-    "@democlip/flowclip": "^0.1.2"
+    "@democlip/flowclip": "^0.1.3"
   }
 }
