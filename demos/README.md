@@ -66,6 +66,10 @@ commit — `out/` never is; re-run the flow to rebuild the video.
   It plays the recording first (that is what gives it sound), then places the lens while the
   playhead is parked — a lens over a *playing* stretch reads a coarser copy of the picture in
   the review, so a parked lens is the crisp way to show what the tool does.
+- **`demo-clip-sound`** — the **sound** annotation: bound a section on the timeline, add one of
+  the app's own sounds over it, choose which from the drop-down, and play it back mixed with the
+  recording. A sound is heard and never drawn, so nothing appears over the picture — and the
+  demo's own sound is that sound landing over the music.
 
 The recording lives **with the app** (`web/public/samples/play-a-score-raw.mp4`), served beside
 it, so one copy both travels with a fresh clone and is the sample DemoClip preloads into the
@@ -75,8 +79,9 @@ branding are already drawn into the picture.
 
 ## Writing a flow
 
-A flow lives at `flows/<category>/<id>.<lang>.yaml` — the studio flows under `flows/tour/` and
-the magnifier under `flows/annotate/` — each in English (`<id>.en.yaml`). Steps are `click`, `clickAt`,
+A flow lives at `flows/<category>/<id>.<lang>.yaml` — the studio flows under `flows/tour/`, and
+the magnifier and the sound demo under `flows/annotate/` — each in English (`<id>.en.yaml`).
+Steps are `click`, `clickAt`,
 `drag`, `fill`, `select`, `setInputFiles`, `waitFor`, `waitForFunction`, `press`, `evaluate`,
 `goto`, plus `caption`/`hold` modifiers.
 

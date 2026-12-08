@@ -1,0 +1,66 @@
+# Add a sound — one of the app's own — over a section of a clip.
+#
+# A sound is heard, not drawn: the kind is placed at once over the **section** bounded
+# on the timeline (two presses on the strip mark where it starts and ends), in the app's
+# default sound, and its preferences open where which sound it is is chosen from a
+# drop-down — with one play button to hear the chosen one. Nothing of it appears over the
+# picture. The last press lands on the section's end, which is outside its stretch, so the
+# canvas brings the playhead back to the section's start — playing from there hears the
+# sound land over the recording (the review only routes a clip's audio through Web Audio
+# while it is playing, so the play is also what puts the sound in the demo).
+id: demo-clip-sound
+title: Add a sound to a clip
+description: Import a recording, add one of the app's own sounds over a section and hear it play.
+steps:
+  - action: hold
+    caption: A recording is ready to be finished.
+    hold: 1200
+  - action: setInputFiles
+    selector: '#file-input'
+    file: ../web/public/samples/play-a-score-raw.mp4
+    hold: 2000
+    caption: Import it — the clip opens in the review.
+  - action: waitFor
+    selector: '#props-btn'
+  # The record sources are shown when a session begins, so the preview opens with them
+  # over it. Close them: the timeline is what the sound is placed on.
+  - action: click
+    selector: '#capture-close'
+    hold: 400
+  # Bound a section on the strip: two presses, one where it starts and one where it ends.
+  - action: clickAt
+    selector: '#thumbs'
+    to: { x: 0.35, y: 0.5 }
+    hold: 500
+    caption: Bound a section on the timeline — where the sound goes.
+  - action: clickAt
+    selector: '#thumbs'
+    to: { x: 0.55, y: 0.5 }
+    hold: 800
+  # The kind is placed at once, over that section, in the app's default sound, and its
+  # preferences open — a sound has nothing to draw, so it needs no press on the picture.
+  - action: click
+    selector: '#annotate-bar .annotate-row[data-kind="sound"]'
+    hold: 900
+    caption: Add a sound over it — one of the app's own.
+  - action: waitFor
+    selector: '#prop-menu.on'
+  - action: select
+    selector: '#prop-menu .prop-sound-select'
+    value: whoosh
+    hold: 1200
+    caption: Choose which sound it is.
+  - action: click
+    selector: '#prop-menu .prop-sound-play'
+    hold: 1600
+    caption: Hear it before playing the clip.
+  - action: press
+    key: Escape
+    hold: 500
+  - action: click
+    selector: '#play-btn'
+    hold: 7000
+    caption: Play it — the sound lands over its section.
+  - action: click
+    selector: '#play-btn'
+    hold: 800
