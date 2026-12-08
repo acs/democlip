@@ -70,6 +70,10 @@ commit — `out/` never is; re-run the flow to rebuild the video.
   the app's own sounds over it, choose which from the drop-down, and play it back mixed with the
   recording. A sound is heard and never drawn, so nothing appears over the picture — and the
   demo's own sound is that sound landing over the music.
+- **`demo-clip-projects`** — **projects**: make one (a name and what it is for), import a
+  recording into it, finish the session, then reload the page and **recover the clip** from the
+  project's overview. It shows a clip outliving the sitting, and is silent like the tour — it
+  never plays.
 
 The recording lives **with the app** (`web/public/samples/play-a-score-raw.mp4`), served beside
 it, so one copy both travels with a fresh clone and is the sample DemoClip preloads into the
@@ -79,8 +83,9 @@ branding are already drawn into the picture.
 
 ## Writing a flow
 
-A flow lives at `flows/<category>/<id>.<lang>.yaml` — the studio flows under `flows/tour/`, and
-the magnifier and the sound demo under `flows/annotate/` — each in English (`<id>.en.yaml`).
+A flow lives at `flows/<category>/<id>.<lang>.yaml` — the studio flows under `flows/tour/`, the
+magnifier and the sound demo under `flows/annotate/`, and the projects demo under
+`flows/projects/` — each in English (`<id>.en.yaml`).
 Steps are `click`, `clickAt`,
 `drag`, `fill`, `select`, `setInputFiles`, `waitFor`, `waitForFunction`, `press`, `evaluate`,
 `goto`, plus `caption`/`hold` modifiers.
