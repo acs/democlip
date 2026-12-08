@@ -7,9 +7,10 @@ on:
 
 jobs:
   # Whether the change can reach the app at all. The end-to-end suite drives the real app in
-  # a browser, so a change that cannot — documentation (a Markdown file or `docs/`), or the CI
-  # that runs the suite (`.github/`) — does not need it. Everything else does: code, tests, the
-  # pages, the scripts and the build config included.
+  # a browser, so a change that cannot — documentation (a Markdown file or `docs/`), the CI
+  # that runs the suite (`.github/`), or the demos project (`demos/`, a separate client that
+  # drives the app over HTTP and shares none of its code) — does not need it. Everything else
+  # does: code, tests, the pages, the scripts and the build config included.
   changes:
     name: Changed files
     runs-on: ubuntu-latest
@@ -34,7 +35,7 @@ jobs:
           while IFS= read -r file; do
             if [ -n "$file" ]; then
               case "$file" in
-                docs/*|*.md|.github/*) ;;
+                docs/*|demos/*|*.md|.github/*) ;;
                 *) code=true ;;
               esac
             fi
