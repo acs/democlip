@@ -35,15 +35,16 @@ commit — `out/` never is; re-run the flow to rebuild the video.
 
 ## The demos
 
-- **`demo-clip-tour`** — the studio, the light/dark switch, the quick reference, the projects
-  and the profiles. **Silent by design**: it never plays a clip, and the review only routes a
-  clip's audio through Web Audio while a clip is playing.
-- **`demo-clip-workflow`** — imports the caption-free Graditone recording
+- **`demo-clip-workflow`** — **the main demo video**, and the clip shown on the project's
+  front page. It imports the caption-free Graditone recording
   `../web/public/samples/play-a-score-raw.mp4`, closes the record sources the session opens
   with, points an arrow at the score, cuts the clip's silent lead-in, plays it, and shows the
   properties/branding and the YouTube dialog. It finishes a real Graditone clip, so the demo
   shows what DemoClip is for: finishing someone else's recording. **Playing the clip is what
   gives the demo its sound** — a flow that never presses play records silence.
+- **`demo-clip-tour`** — the studio, the light/dark switch, the quick reference, the projects
+  and the profiles. **Silent by design**: it never plays a clip, and the review only routes a
+  clip's audio through Web Audio while a clip is playing.
 
 The recording lives **with the app** (`web/public/samples/play-a-score-raw.mp4`), served beside
 it, so one copy both travels with a fresh clone and is the sample DemoClip preloads into the
