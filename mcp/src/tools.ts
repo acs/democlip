@@ -228,6 +228,15 @@ const turnSourceOff: Tool = {
   run: (session, args) => callSurface(session, 'takes.turnSourceOff', args.source),
 };
 
+/** Start over: the app's own New — a clean clip. */
+const newClip: Tool = {
+  name: 'new_clip',
+  description:
+    'Start a new clip \u2014 the app\u2019s own New. The recording it became stays finished in its project; the clip in front of the person is cleared and a fresh draft begins. It is how a hand-off starts from a clean clip instead of appending to one left open by an earlier run. Refused while a take is in flight, the browser is asking what to share, or the clip is being written \u2014 the app\u2019s own reading of a busy app, one step at a time.',
+  inputSchema: objectSchema(),
+  run: session => callSurface(session, 'newClip'),
+};
+
 /** Bring a video file already on the machine in as a take. */
 const importTake: Tool = {
   name: 'import_take',
@@ -502,6 +511,7 @@ export function toolList(): readonly Tool[] {
     stopTake,
     turnSourceOn,
     turnSourceOff,
+    newClip,
     importTake,
     exportClip,
     publishClip,

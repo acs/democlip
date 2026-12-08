@@ -21,6 +21,7 @@ Named in the app's vocabulary, so a person reading the chat recognises what was 
 | `seek` | `seconds` | where the playhead now is |
 | `start_take` / `stop_take` | — | the take that started / the take that arrived, with its length |
 | `turn_source_on` / `turn_source_off` | `source`: `screen`, `webcam` or `microphone` | the sources that are on |
+| `new_clip` | — | the clip in front of the person is empty afterwards |
 | `import_take` | `path`: a video file on this machine, as an absolute path | the take that arrived, with its index and its length — and the annotations beside it, when a **sidecar** was written there |
 | `export_clip` | `target`: `webm` or `mp4`; `annotations` (optional): `drawn` or `carried` | the path the file was written to, its size, and — when carried — the path of the sidecar written beside it |
 | `publish_clip` | `text`, `alt` | the post's address |
@@ -42,6 +43,11 @@ Named in the app's vocabulary, so a person reading the chat recognises what was 
   input, because a page cannot read a disk. Every other tool goes through the surface;
 - **an app-level no is a result, not an error**: the tool answers with the reason, so the
   agent can read it and try something else (FR-008);
+- **`new_clip` is the app's own New**: it ends the session the way the button does — the
+  recording it became stays finished in its project, and a fresh draft begins — so a
+  hand-off starts from a clean clip instead of appending to one left open by an earlier
+  run. It refuses while the app is busy (a take in flight, a share being asked for, the
+  clip being written) rather than half-starting;
 - **`export_clip` answers with a path** the person can reach, taken from the browser's own
   download (D5) — or, with `annotations: "carried"`, with **two**: the video, and the
   **sidecar** written beside it holding the annotations as data. The app names it, the

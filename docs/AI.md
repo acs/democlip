@@ -34,8 +34,8 @@ recordings, and a session closing no longer throws them away — past clips stay
 The debugging port still lives only as long as the session.
 
 The agent's reach is the app's own operations and nothing more — cut, annotate,
-place the picture on your clipboard, set a property, remove, undo, seek, record a
-take, import a video file as a take, export, publish, read the
+place the picture on your clipboard, set a property, remove, undo, seek, start a
+new clip, record a take, import a video file as a take, export, publish, read the
 clip, and organise the projects and the **profiles** it is made under. A profile is
 a named set of the clip's own properties an agent may make and fix — the logo, the
 URL, the annotation colour, the title card, the export resolution, the sound boost — so

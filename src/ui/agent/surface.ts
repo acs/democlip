@@ -166,6 +166,13 @@ export interface AgentSurface {
   describe(): ClipDescription;
   /** Which sources are on. Read-only — turning the screen on is the server's own press. */
   sources(): SourceState;
+  /**
+   * Start over — the app's own **New**. The recording it became stays finished in its
+   * project; the clip in front of the person is cleared and a fresh draft begins, so a
+   * hand-off starts from a clean clip rather than appending to one left open. Refused
+   * while a take is in flight, a share is being asked for, or the clip is being written.
+   */
+  newClip(): Promise<Result>;
   /** The takes, through the app's own recording flow. */
   readonly takes: {
     start(): Result;
@@ -222,6 +229,7 @@ export interface AgentParts {
   readonly version: string;
   readonly describe: () => ClipDescription;
   readonly sources: () => SourceState;
+  readonly newClip: () => Promise<Result>;
   readonly takes: AgentSurface['takes'];
   readonly edit: AgentSurface['edit'];
   readonly view: AgentSurface['view'];
@@ -236,6 +244,7 @@ export function createAgentSurface(parts: AgentParts): AgentSurface {
     version: parts.version,
     describe: parts.describe,
     sources: parts.sources,
+    newClip: parts.newClip,
     takes: parts.takes,
     edit: parts.edit,
     view: parts.view,

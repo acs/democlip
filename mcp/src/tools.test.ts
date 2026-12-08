@@ -23,6 +23,7 @@ describe('the tool list', () => {
       'stop_take',
       'turn_source_on',
       'turn_source_off',
+      'new_clip',
       'import_take',
       'export_clip',
       'publish_clip',
