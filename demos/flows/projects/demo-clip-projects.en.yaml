@@ -1,0 +1,136 @@
+# Projects — make one, put a recording in it, and open that clip again later.
+#
+# A project is a body of work: a name, what it is for, and the profile its recordings start
+# under. A recording belongs to the project it is made in, and it is kept in the browser — so
+# a later sitting, on a fresh page, opens the clip again from the project's own list. This demo
+# makes a project, imports the Graditone sample into it, finishes the session, reloads the page
+# and recovers the clip from the project's overview.
+#
+# It never plays the clip, so it records silence — like the tour. The review only routes a
+# clip's audio through Web Audio while it is playing.
+id: demo-clip-projects
+title: Keep clips in a project
+description: Make a project, add a recording to it, and open the clip again from the project later.
+steps:
+  - action: hold
+    caption: DemoClip keeps recordings in projects.
+    hold: 1400
+  - action: click
+    selector: '#project-btn'
+    hold: 400
+    caption: Projects are in the header.
+  - action: waitFor
+    selector: '#project-menu.on'
+  - action: click
+    selector: '#project-menu .profile-new-btn'
+    hold: 500
+  - action: waitFor
+    selector: '#project-def-bd.on'
+  # The dialog's three fields, in order: the name, the motivation, the objectives.
+  - action: fill
+    selector: '#project-def-rows .pdef-row:nth-child(1) .pdef-input'
+    text: Launch
+  - action: fill
+    selector: '#project-def-rows .pdef-row:nth-child(2) .pdef-input'
+    text: The launch needs one video.
+  - action: fill
+    selector: '#project-def-rows .pdef-row:nth-child(3) .pdef-input'
+    text: Explain the feature.
+  - action: hold
+    caption: Name it and say what it is for.
+    hold: 1500
+  - action: click
+    selector: '#project-def-done'
+    hold: 900
+  - action: hold
+    caption: New recordings go into the project the app is in.
+    hold: 1300
+  - action: setInputFiles
+    selector: '#file-input'
+    file: ../web/public/samples/play-a-score-raw.mp4
+    hold: 2000
+    caption: Import a recording — it belongs to the project.
+  - action: waitFor
+    selector: '#props-btn'
+  - action: click
+    selector: '#capture-close'
+    hold: 500
+  # The recording opens on Graditone's blank first frame; step into the score so the clip
+  # reads as a clip (Shift+→ steps a whole second).
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 900
+  - action: hold
+    caption: It is the project's own recording.
+    hold: 1400
+  - action: click
+    selector: '#btn-new'
+    hold: 1300
+    caption: Finish it — the clip clears for the next one.
+  # A later sitting: the page reloads, and nothing is open. The pill still wears the
+  # project's initials once the app has restored it, so that is what the step waits for.
+  - action: goto
+    caption: Later — a fresh page, with nothing open.
+  - action: waitForFunction
+    script: "document.getElementById('project-initials')?.textContent?.trim() === 'Lau'"
+    timeout: 15000
+  - action: hold
+    hold: 1200
+  - action: click
+    selector: '#project-btn'
+    hold: 400
+  - action: waitFor
+    selector: '#project-menu.on'
+  # The person's own project is the row with a bin on it; Default has none. Its overview
+  # lists every recording the project holds.
+  - action: click
+    selector: '#project-menu .project-row:has(.profile-ico[data-act="remove"]) .profile-ico[data-act="overview"]'
+    hold: 500
+  - action: waitFor
+    selector: '#project-ov-bd.on'
+  - action: waitFor
+    selector: '.proj-row'
+  - action: hold
+    caption: The clip is still in the project's savings.
+    hold: 1800
+  # The row's first button is Open (the danger one is Delete).
+  - action: click
+    selector: '.proj-row .proj-btn:not(.proj-btn-danger)'
+    hold: 1000
+    caption: Open it — the clip comes back.
+  - action: waitFor
+    selector: '#props-btn'
+  # Reopening the recording begins a session, so the record sources show again. Close them
+  # and step into the score, so the recovered clip is the clip.
+  - action: click
+    selector: '#capture-close'
+    hold: 400
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 900
+  - action: hold
+    hold: 1500
