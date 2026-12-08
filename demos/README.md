@@ -19,6 +19,16 @@ npm run demo:list                # the catalog
 npm run demo:check               # tools, the app and its audio — check before a run
 ```
 
+A demo is **recorded in real time** — the flow's own `hold`s are the footage — so a full
+run costs about as long as the clip. While a flow is being written, the cheap halves keep
+the loop short:
+
+```bash
+npm run demo:walk <id>           # drive every step against the app, record nothing (~5 s)
+npm run demo:record <id>         # record and mux, but skip the DemoClip finish
+npm run demo:fast <id>           # finish too, smallest: no editable pair, no DemoClip window
+```
+
 flowclip needs **ffmpeg** on `PATH`, a **working audio output device** (Chromium's Web Audio
 clock drives the recording — without one the clip is silent), and a **DemoClip build** for the
 finishing step. It takes the newest one it can find (a local `~/devel/democlip/dist`, or the
