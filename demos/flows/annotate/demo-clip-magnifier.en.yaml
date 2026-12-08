@@ -1,0 +1,83 @@
+# The magnifier — enlarge a detail of a recording over a stretch of the clip.
+#
+# The magnifier is placed by a drag from the detail outward: the press lands on the
+# detail (the centre), the drag's distance out sets the radius, and the rest of the
+# picture dims. Its two grips sit on the rim, so dragging one widens or narrows the
+# lens. This demo imports the Graditone sample, plays it (which is also what gives the
+# demo its sound, since the review only routes a clip's audio through Web Audio while it
+# is playing), then drops one lens on a group of notes and widens it.
+#
+# The lens is placed while the playhead is parked: a lens over a *playing* stretch reads
+# a coarser copy of the picture in the review, so it is shown crisp here with the clip
+# paused.
+id: demo-clip-magnifier
+title: Magnify a detail
+description: Import a recording, play it, and drop a magnifier on a detail to enlarge it.
+steps:
+  - action: hold
+    caption: A recording is ready to be finished.
+    hold: 1200
+  - action: setInputFiles
+    selector: '#file-input'
+    file: ../web/public/samples/play-a-score-raw.mp4
+    hold: 2000
+    caption: Import it — the clip opens in the review.
+  - action: waitFor
+    selector: '#props-btn'
+  # The record sources are shown when a session begins, so the preview opens with them
+  # over it. Close them: the picture is what the lens goes on.
+  - action: click
+    selector: '#capture-close'
+    hold: 400
+  # The recording opens on Graditone's home screen; step the playhead into the score
+  # (Shift+→ steps a whole second) and listen.
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+    caption: Scrub into the score.
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 120
+  - action: press
+    key: Shift+ArrowRight
+    hold: 900
+  - action: click
+    selector: '#play-btn'
+    hold: 5000
+    caption: Play it — the recording has sound.
+  - action: click
+    selector: '#play-btn'
+    hold: 600
+  - action: click
+    selector: '#annotate-bar .annotate-row[data-kind="magnifier"]'
+    hold: 600
+    caption: Pick the magnifier — the tool that enlarges a detail.
+  # Press the detail, drag outward: the distance out sets the lens's radius (0.08 of the
+  # width on this 16:10 picture is a 0.13 lens of the shorter side), the rest dims.
+  - action: drag
+    selector: '#preview'
+    from: { x: 0.45, y: 0.5 }
+    to: { x: 0.53, y: 0.5 }
+    hold: 1200
+    caption: Drag from the detail outward.
+  - action: hold
+    caption: A round lens enlarges the detail and dims the rest.
+    hold: 1600
+  # Its two grips sit on the rim; dragging the right one outward widens the lens.
+  - action: drag
+    selector: '#preview'
+    from: { x: 0.53, y: 0.5 }
+    to: { x: 0.60, y: 0.5 }
+    hold: 1600
+    caption: Drag its rim to widen the lens.
+  - action: hold
+    hold: 1000

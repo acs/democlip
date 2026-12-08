@@ -11,8 +11,9 @@ same YAML that produces the video also *is* the description of the flow.
 cd demos
 npm install                      # flowclip, and nothing else to install by hand
 
-npm run demo demo-clip-tour      # one demo (English is the default)
-npm run demo demo-clip-workflow
+npm run demo demo-clip-workflow  # one demo (English is the default)
+npm run demo demo-clip-tour
+npm run demo demo-clip-magnifier
 npm run demo:all                 # every demo
 npm run demo:list                # the catalog
 npm run demo:check               # tools, the app and its audio — check before a run
@@ -45,6 +46,11 @@ commit — `out/` never is; re-run the flow to rebuild the video.
 - **`demo-clip-tour`** — the studio, the light/dark switch, the quick reference, the projects
   and the profiles. **Silent by design**: it never plays a clip, and the review only routes a
   clip's audio through Web Audio while a clip is playing.
+- **`demo-clip-magnifier`** — the **magnifier** annotation: pick it, drag from a detail outward
+  for a round lens that enlarges the detail and dims the rest, then drag its rim to widen it.
+  It plays the recording first (that is what gives it sound), then places the lens while the
+  playhead is parked — a lens over a *playing* stretch reads a coarser copy of the picture in
+  the review, so a parked lens is the crisp way to show what the tool does.
 
 The recording lives **with the app** (`web/public/samples/play-a-score-raw.mp4`), served beside
 it, so one copy both travels with a fresh clone and is the sample DemoClip preloads into the
@@ -54,8 +60,8 @@ branding are already drawn into the picture.
 
 ## Writing a flow
 
-A flow lives at `flows/<category>/<id>.<lang>.yaml`; both demos are under `flows/tour/`, in
-English (`demo-clip-tour.en.yaml`, `demo-clip-workflow.en.yaml`). Steps are `click`, `clickAt`,
+A flow lives at `flows/<category>/<id>.<lang>.yaml` — the studio flows under `flows/tour/` and
+the magnifier under `flows/annotate/` — each in English (`<id>.en.yaml`). Steps are `click`, `clickAt`,
 `drag`, `fill`, `select`, `setInputFiles`, `waitFor`, `waitForFunction`, `press`, `evaluate`,
 `goto`, plus `caption`/`hold` modifiers.
 
