@@ -14,6 +14,11 @@ words, and the words we do not use.
   version, so never bump `package.json` by hand — and the
   **Verification** skill: a rule in `src/domain/` is proved by a unit test, and
   anything drawn, played or encoded needs a browser harness.
+- **The demo videos:** the **Demo video** skill — the flows under `demos/` that
+  **flowclip** (`@democlip/flowclip`) turns into DemoClip's own videos, the short
+  authoring loop (walk → record → finish), the flow DSL, the controls a flow cannot
+  press, and the traps. `demos/README.md` owns the commands; flowclip's README owns
+  the DSL.
 - **The logo and the name:** the **Branding** skill — the mark is an image and the
   name is live text, so the app sets its font; the colours come from `logo.svg`,
   and the files that carry the text banner are only for places with no CSS.
